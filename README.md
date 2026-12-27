@@ -1,47 +1,117 @@
-# Obim Editor
+<h1 align="center">
+  <img src="docs/images/obim.png" width="88" height="88" alt=""><br>
+  Obim Editor
+</h1>
 
-Obim is a native Markdown editor for macOS, built with Rust and GPUI. Open a folder to write notes, read PDFs and plan tasks. Notes and tasks live in Markdown files, and boards use JSON Canvas.
+<p align="center">
+  <strong>A native Markdown editor for macOS.</strong><br>
+  Write notes, cite PDF passages and track tasks in plain text.
+</p>
 
-![A selected passage in a PDF alongside a Markdown reading note that cites it](docs/images/reading.png)
+<p align="center">
+  <a href="#build-and-run"><img src="docs/images/mac.svg" alt="Apple Silicon"></a>
+  <a href="#development"><img src="docs/images/rust.svg" alt="Rust and GPUI"></a>
+  <a href="LICENSE"><img src="docs/images/license.svg" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#build-and-run"><strong>Get started</strong></a> &nbsp;·&nbsp;
+  <a href="docs/editor.md">User guide</a> &nbsp;·&nbsp;
+  <a href="docs/editor.md#everyday-controls">Shortcuts</a>
+</p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/editor-dark.png">
+  <img src="docs/images/editor.png" alt="Obim Editor showing a field journal with a coastal illustration, linked observations and a checklist beside the workspace files">
+</picture>
+
+Open a folder on your Mac and start writing. Obim edits your Markdown files in place and stores tasks as Markdown notes. Reading notes live beside their PDFs, and visual boards use [JSON Canvas](docs/canvas.md#storage-and-compatibility).
 
 ## Build and run
 
-Use an Apple Silicon Mac with a recent stable Rust toolchain, Git and either Xcode or the macOS Command Line Tools. The first build downloads the dependencies pinned in `Cargo.lock`, including GPUI. Metal shaders compile at runtime.
-
-Run these commands from the repository root to build the app and open a blank note.
+Build Obim from source on an **Apple Silicon Mac** with Git, a recent stable Rust toolchain and Xcode or the macOS Command Line Tools.
 
 ```sh
+git clone https://github.com/Coderbeep/obim-rs.git
+cd obim-rs
 scripts/iterate.sh package --final
-"dist/Obim Editor.app/Contents/MacOS/obim-editor" --empty
+open "dist/Obim Editor.app"
 ```
 
-The build produces `dist/Obim Editor.app` with an ad hoc signature and the Calendar and Reminders helpers. Launch it from Finder or pass a file or directory to the executable.
+The first build downloads the dependencies pinned in `Cargo.lock`, bundles the Apple Calendar and Reminders helpers, and signs the app locally with an ad hoc signature. You can move **Obim Editor.app** from `dist` to Applications.
 
-Press **⇧⌘O** to open a folder, **⌘P** to find a file and **⇧⌘P** to find a command. **⌘/** shows the keyboard shortcuts. [Autosave](docs/editor.md#autosave) is on by default for existing editable files in the workspace.
+On first launch, try the welcome note or press <kbd>⇧⌘O</kbd> to open a folder. Use <kbd>⌘P</kbd> to find a file, <kbd>⇧⌘P</kbd> to search commands and <kbd>⌘/</kbd> to see shortcuts. [Autosave](docs/editor.md#autosave) is on by default for existing editable files in your workspace.
+
+## Write with your sources open
+
+Select a passage in a workspace PDF and press <kbd>⌃⌘N</kbd> to preview a [reading note](docs/editor.md#write-from-a-passage). Press Return to save the quote and its citation beside the paper. To quote the passage in an existing draft, press <kbd>⇧⌘C</kbd> and paste it into the draft.
+
+![A field report and its Markdown reading note side by side, with a highlighted passage and a link back to the source](docs/images/reading.png)
+
+Click a citation to return to the selected words. For quotes copied this way, Obim checks the PDF edition, page text and selection. If it can’t verify the passage, it leaves your reading position unchanged.
+
+## Notes, tasks and canvases
+
+### [Write and connect notes](docs/editor.md#reading-and-editing-markdown)
+
+Edit tables, equations and Mermaid diagrams in place. Switch to Markdown source with <kbd>⌃⌘/</kbd>. When a paragraph grows into a topic of its own, [extract it into a new note](docs/editor.md#extract-a-linked-note). Obim links the two notes in both directions.
+
+<details>
+<summary>See backlinks in the note inspector</summary>
+
+![The note inspector showing references to the field journal with the surrounding text from each source](docs/images/backlinks.png)
+
+</details>
+
+### [Plan work on the Task Board](docs/tasks.md)
+
+Select text and press <kbd>⌃⌘T</kbd> to create a task. Include the selection and a link to the source note if you need the context later. Open the board with <kbd>⌥⌘T</kbd> to track progress, see blockers and review deadlines.
+
+<details>
+<summary>See the Task Board</summary>
+
+![A survey project with tasks grouped by stage, due dates, priorities and subtasks](docs/images/tasks.png)
+
+</details>
+
+### [Arrange ideas on a canvas](docs/canvas.md)
+
+Drag notes, images and PDFs onto a board. Label the connections between cards. Open a note card to edit the original, then return to the board to see the updated preview.
+
+<details>
+<summary>See a project canvas</summary>
+
+![A canvas connecting a coastal illustration and a tide chart to field observations and a plan for the next survey](docs/images/canvas.png)
+
+</details>
 
 ## Guides
 
 | Guide | Topics |
 | --- | --- |
-| [Editor and workspace](docs/editor.md) | Markdown, search, daily notes, backlinks, templates, split views and draft recovery |
-| [PDF reader](docs/editor.md#reading-pdfs) | Imports, highlights, comments, reading notes and citations |
-| [Tasks and Calendar](docs/tasks.md) | Projects, dependencies, reminders and two-way sync |
-| [Canvas](docs/canvas.md) | Cards, connectors, gestures and file compatibility |
-| [Context menus](docs/menus.md) | Commands and keyboard navigation by view |
-| [Obim MCP](docs/mcp.md) | Optional agent access, workspace permissions and client setup |
+| [Writing](docs/editor.md) | [Daily notes](docs/editor.md#daily-notes) · [Templates](docs/editor.md#knap-templates) · [Links and images](docs/editor.md#links-and-images) · [Draft recovery](docs/editor.md#draft-recovery) |
+| [Research](docs/editor.md#reading-pdfs) | [Import a paper](docs/editor.md#import-a-paper) · [Highlights](docs/editor.md#passages-and-highlights) · [Companion notes](docs/editor.md#companion-notes) |
+| [Planning](docs/tasks.md) | [Task dependencies](docs/tasks.md#link-tasks) · [Calendar](docs/tasks.md#task-calendar) · [Apple Reminders](docs/tasks.md#apple-reminders) |
+| Reference | [Context menus](docs/menus.md) · [Canvas controls](docs/canvas.md#working-on-a-board) · [Optional MCP access](docs/mcp.md) |
 
-## Lower-load development on macOS
+## Development
 
-Run [the iteration helper](scripts/iterate.sh) from one checkout. It reuses the Cargo target directory, runs a single build job and serializes tests. For agent-assisted changes, follow [AGENTS.md](AGENTS.md) and put `--coordinator` immediately after the script name. The commands below are for an ordinary terminal.
+Obim uses Rust and GPUI. The [editing core](src/lib.rs) uses Ropey snapshots, byte-range transactions and [per-view undo history](src/session/views.rs). The [Markdown layer](src/markdown/mod.rs) plans edits, the [GPUI surface](src/surface/rich/mod.rs) handles layout and input, and the [macOS app](src/standalone.rs) manages files and workspaces.
 
 ```sh
 scripts/iterate.sh check-app
-scripts/iterate.sh suite input oracle
-scripts/iterate.sh test research_saved_quote_links_survive
-scripts/iterate.sh ui editor
+scripts/iterate.sh lint
+scripts/iterate.sh verify
 ```
 
-| Command | What it checks |
+<details>
+<summary>Focused tests, virtual UI checks and local previews</summary>
+
+### Lower-load development on macOS
+
+Run [the iteration helper](scripts/iterate.sh) from one checkout. It reuses the Cargo target directory, runs a single build job and serializes tests. For agent-assisted changes, follow [AGENTS.md](AGENTS.md) and put `--coordinator` immediately after the script name.
+
+| Command after `scripts/iterate.sh` | What it checks |
 | --- | --- |
 | `check-app` / `check` | The packaged app's feature set or all development features |
 | `test FILTER` / `lib FILTER` / `suite NAME FILTER` | Matching tests in the app, library or named integration suite |
@@ -50,10 +120,18 @@ scripts/iterate.sh ui editor
 | `drivers` | Build and packaging scripts with temporary test tools |
 | `lint` / `verify` | Clippy or the complete Rust test suite |
 
-For a quick manual check, run `scripts/iterate.sh preview` once and launch `target/preview/obim-editor --empty`. The preview uses the normal editor settings and omits the packaged Apple helpers. Virtual checks can save screenshots to a directory, for example `scripts/iterate.sh ui canvas artifacts/canvas`.
+```sh
+scripts/iterate.sh suite input oracle
+scripts/iterate.sh test research_saved_quote_links_survive
+scripts/iterate.sh ui canvas artifacts/canvas
+```
 
-The [editing core](src/lib.rs) uses Ropey snapshots, byte-range transactions and [per-view undo history](src/session/views.rs). Run `cargo test --locked` in an ordinary terminal for the headless tests. The [Markdown layer](src/markdown/mod.rs) plans edits, the [GPUI surface](src/surface/rich/mod.rs) handles layout and input, and the [standalone app](src/standalone.rs) manages files and workspaces. [Reference scripts](scripts/reference) capture comparison data for the [regression data](tests/data).
+For a manual check, run `scripts/iterate.sh preview` once and launch `target/preview/obim-editor --empty`. The preview uses the normal editor settings and omits the packaged Apple helpers.
+
+Run `cargo test --locked` in an ordinary terminal for headless tests. The [reference scripts](scripts/reference) capture [expected results](tests/data) for regression tests.
+
+</details>
 
 ## License
 
-The project's original code is available under the [MIT license](LICENSE). Parts of the native input code are adapted from GPUI under [Apache 2.0](LICENSE-APACHE). See [NOTICE](NOTICE) and [third-party licenses](licenses) for attributions.
+Obim Editor’s original code is available under the [MIT license](LICENSE). Parts of the native input code are adapted from GPUI under [Apache 2.0](LICENSE-APACHE). See [NOTICE](NOTICE) and [third-party licenses](licenses) for attributions.

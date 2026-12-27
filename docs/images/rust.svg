@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="105" height="26" viewBox="0 0 105 26" role="img" aria-label="Rust + GPUI">
+  <rect x=".5" y=".5" width="104" height="25" rx="6" fill="#26292e" stroke="#42464c"/>
+  <g transform="translate(9 5) scale(.89)" fill="none" stroke="#f1aba4" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 5 1 9l4 4m8-8 4 4-4 4m-2-11L7 16"/>
+  </g>
+  <text text-anchor="middle" x="64" y="17.25" fill="#fff" font-family="system-ui,-apple-system,Helvetica,Arial,sans-serif" font-size="12" font-weight="600">Rust + GPUI</text>
+</svg>

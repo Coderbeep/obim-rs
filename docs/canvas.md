@@ -2,7 +2,7 @@
 
 To start a new board, choose **File → New Canvas**, hover over **+** above Files, or right-click a folder and select **New canvas**.
 
-![Orion board with a linked note, a drawing and a plan for the next clear night](images/canvas.png)
+![A coastal illustration and a tide chart connected to field observations and a checklist](images/canvas.png)
 
 To compare two papers, drag both PDFs from Files onto the board. Write your claim and [checked PDF quotations](editor.md#write-from-a-passage) in a Markdown note. Drag the note onto the board and connect it to both papers. Label the connections with the disagreement or missing evidence. Open the note to follow each passage. The PDF reader finds citations in Markdown notes. It does not scan text stored only in Canvas cards.
 

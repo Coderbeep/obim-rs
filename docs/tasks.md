@@ -2,7 +2,7 @@
 
 Open **Obim Editor**, press **⇧⌘O** and choose a folder for your notes and tasks. Press **⌥⌘T** to open the Task Board. Select a project tab to see Backlog, Doing, Review and Done. The board gets an icon tab on first use. Press **C** to open Calendar alongside the board. The [workspace session](editor.md#restoring-a-workspace) remembers whether the board was open and selected. Returning to a note brings back the editor panes. **⌘W** closes its tab. To create your first task, click **+** in a column or press **N** for Backlog.
 
-![A project board with a blocked task, a subtask and due dates](images/tasks.png)
+![A survey project with Doing and Review expanded and Backlog and Done collapsed](images/tasks.png)
 
 ## Review across projects
 
