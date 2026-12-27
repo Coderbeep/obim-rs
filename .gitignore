@@ -1,0 +1,35 @@
+# Rust builds, profiling and macOS bundles
+target/
+/dist/
+*.rs.bk
+*.profraw
+*.profdata
+*.dSYM/
+
+# Local notes, test captures and development archives
+/.development/
+/artifacts/
+/validation/
+/handoffs/
+.obim/
+.obim-move-*.tmp
+.obim-task-*.tmp
+
+# Local environment and signing credentials
+.env
+.env.*
+!.env.example
+*.p12
+*.p8
+*.mobileprovision
+
+# macOS, editors and script caches
+.DS_Store
+._*
+xcuserdata/
+.idea/
+.vscode/
+*.swp
+*~
+__pycache__/
+node_modules/

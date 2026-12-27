@@ -1,0 +1,7240 @@
+[
+  {
+    "action": "Bold",
+    "doc": "az",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a****z",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "Bold",
+    "doc": "word",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "**word**",
+    "to": [
+      2,
+      6
+    ]
+  },
+  {
+    "action": "Bold",
+    "doc": "A Łódź 🪴 Z",
+    "from": [
+      14,
+      2
+    ],
+    "insert": null,
+    "expected": "A **Łódź 🪴** Z",
+    "to": [
+      16,
+      4
+    ]
+  },
+  {
+    "action": "Bold",
+    "doc": " 🌲🌳 ",
+    "from": [
+      0,
+      10
+    ],
+    "insert": null,
+    "expected": " **🌲🌳** ",
+    "to": [
+      3,
+      11
+    ]
+  },
+  {
+    "action": "Italic",
+    "doc": "az",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a**z",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "Italic",
+    "doc": "word",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "*word*",
+    "to": [
+      1,
+      5
+    ]
+  },
+  {
+    "action": "Italic",
+    "doc": "A Łódź 🪴 Z",
+    "from": [
+      14,
+      2
+    ],
+    "insert": null,
+    "expected": "A *Łódź 🪴* Z",
+    "to": [
+      15,
+      3
+    ]
+  },
+  {
+    "action": "Italic",
+    "doc": " 🌲🌳 ",
+    "from": [
+      0,
+      10
+    ],
+    "insert": null,
+    "expected": " *🌲🌳* ",
+    "to": [
+      2,
+      10
+    ]
+  },
+  {
+    "action": "InlineCode",
+    "doc": "az",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a``z",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "InlineCode",
+    "doc": "word",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "`word`",
+    "to": [
+      1,
+      5
+    ]
+  },
+  {
+    "action": "InlineCode",
+    "doc": "A Łódź 🪴 Z",
+    "from": [
+      14,
+      2
+    ],
+    "insert": null,
+    "expected": "A `Łódź 🪴` Z",
+    "to": [
+      15,
+      3
+    ]
+  },
+  {
+    "action": "InlineCode",
+    "doc": " 🌲🌳 ",
+    "from": [
+      0,
+      10
+    ],
+    "insert": null,
+    "expected": " `🌲🌳` ",
+    "to": [
+      2,
+      10
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "az",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a[]()z",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "word",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "[word]()",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "A Łódź 🪴 Z",
+    "from": [
+      14,
+      2
+    ],
+    "insert": null,
+    "expected": "A [Łódź 🪴]() Z",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": " 🌲🌳 ",
+    "from": [
+      0,
+      10
+    ],
+    "insert": null,
+    "expected": "[ 🌲🌳 ]()",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "Bold",
+    "doc": "**word**",
+    "from": [
+      2,
+      6
+    ],
+    "insert": null,
+    "expected": "word",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "Italic",
+    "doc": "*word*",
+    "from": [
+      1,
+      5
+    ],
+    "insert": null,
+    "expected": "word",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "Bold",
+    "doc": "\n  word  \n",
+    "from": [
+      0,
+      10
+    ],
+    "insert": null,
+    "expected": "\n  **word**  \n",
+    "to": [
+      5,
+      9
+    ]
+  },
+  {
+    "action": "InlineCode",
+    "doc": "a`b",
+    "from": [
+      0,
+      3
+    ],
+    "insert": null,
+    "expected": "``a`b``",
+    "to": [
+      2,
+      5
+    ]
+  },
+  {
+    "action": "InlineCode",
+    "doc": "`code`",
+    "from": [
+      0,
+      6
+    ],
+    "insert": null,
+    "expected": "`` `code` ``",
+    "to": [
+      3,
+      9
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[text](note.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": null,
+    "expected": "text",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](note.md)",
+    "from": [
+      0,
+      16
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      0,
+      5
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "a [b] c",
+    "from": [
+      0,
+      7
+    ],
+    "insert": null,
+    "expected": "[a \\[b\\] c]()",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "heading-1",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "# ",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "heading-1",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "# Ab",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "heading-1",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "# A\n# B\nC",
+    "to": [
+      7,
+      0
+    ]
+  },
+  {
+    "action": "heading-1",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "# Pre a|bpost",
+    "to": [
+      0,
+      13
+    ]
+  },
+  {
+    "action": "heading-3",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "### ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "heading-3",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "### Ab",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "heading-3",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "### A\n### B\nC",
+    "to": [
+      11,
+      0
+    ]
+  },
+  {
+    "action": "heading-3",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "### Pre a|bpost",
+    "to": [
+      0,
+      15
+    ]
+  },
+  {
+    "action": "heading-6",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "###### ",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "heading-6",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "###### Ab",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "heading-6",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "###### A\n###### B\nC",
+    "to": [
+      17,
+      0
+    ]
+  },
+  {
+    "action": "heading-6",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "###### Pre a|bpost",
+    "to": [
+      0,
+      18
+    ]
+  },
+  {
+    "action": "task-list",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "- [ ] ",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "task-list",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "- [ ] ## Ab",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "task-list",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "- [ ] A\n- [ ] B\nC",
+    "to": [
+      15,
+      0
+    ]
+  },
+  {
+    "action": "task-list",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "- [ ] Pre a|bpost",
+    "to": [
+      0,
+      17
+    ]
+  },
+  {
+    "action": "bullet-list",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "- ",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "bullet-list",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "- ## Ab",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "bullet-list",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "- A\n- B\nC",
+    "to": [
+      7,
+      0
+    ]
+  },
+  {
+    "action": "bullet-list",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "- Pre a|bpost",
+    "to": [
+      0,
+      13
+    ]
+  },
+  {
+    "action": "numbered-list",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "1. ",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "numbered-list",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "1. ## Ab",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "numbered-list",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "1. A\n2. B\nC",
+    "to": [
+      9,
+      0
+    ]
+  },
+  {
+    "action": "numbered-list",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "1. Pre a|bpost",
+    "to": [
+      0,
+      14
+    ]
+  },
+  {
+    "action": "quote",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "> ",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "quote",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "> ## Ab",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "quote",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "> A\n> B\nC",
+    "to": [
+      7,
+      0
+    ]
+  },
+  {
+    "action": "quote",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "> Pre a|bpost",
+    "to": [
+      0,
+      13
+    ]
+  },
+  {
+    "action": "table",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "| Heading 1 | Heading 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |\n| Cell 3 | Cell 4 |\n\n",
+    "to": [
+      2,
+      11
+    ]
+  },
+  {
+    "action": "table",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "## A\n\n| Heading 1 | Heading 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |\n| Cell 3 | Cell 4 |\n\nb",
+    "to": [
+      8,
+      17
+    ]
+  },
+  {
+    "action": "table",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "| A B | Heading 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |\n| Cell 3 | Cell 4 |\n\nC",
+    "to": [
+      5,
+      2
+    ]
+  },
+  {
+    "action": "table",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "Pre \n\n| a\\|b | Heading 2 |\n| --- | --- |\n| Cell 1 | Cell 2 |\n| Cell 3 | Cell 4 |\n\npost",
+    "to": [
+      8,
+      12
+    ]
+  },
+  {
+    "action": "code-block",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "```\nCode\n```\n\n",
+    "to": [
+      4,
+      8
+    ]
+  },
+  {
+    "action": "code-block",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "## A\n\n```\nCode\n```\n\nb",
+    "to": [
+      10,
+      14
+    ]
+  },
+  {
+    "action": "code-block",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "```\nA\nB\n```\n\nC",
+    "to": [
+      7,
+      4
+    ]
+  },
+  {
+    "action": "code-block",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "Pre \n\n```\na|b\n```\n\npost",
+    "to": [
+      10,
+      13
+    ]
+  },
+  {
+    "action": "image",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "![Image description](image-url)",
+    "to": [
+      21,
+      30
+    ]
+  },
+  {
+    "action": "image",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "## A![Image description](image-url)b",
+    "to": [
+      25,
+      34
+    ]
+  },
+  {
+    "action": "image",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "![A B](image-url)\nC",
+    "to": [
+      16,
+      7
+    ]
+  },
+  {
+    "action": "image",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "Pre ![a|b](image-url)post",
+    "to": [
+      11,
+      20
+    ]
+  },
+  {
+    "action": "divider",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "---\n\n",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "divider",
+    "doc": "## Ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "## Ab\n\n---\n\n",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "divider",
+    "doc": "A\nB\nC",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "A\nB\n\n---\n\nC",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "divider",
+    "doc": "Pre a|bpost",
+    "from": [
+      4,
+      7
+    ],
+    "insert": null,
+    "expected": "Pre a|bpost\n\n---\n\n",
+    "to": [
+      18,
+      18
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "- a",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "- a\n- ",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "* [x] work",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "* [x] work\n* [ ] ",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "+ [ ] work",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "+ [ ] work\n+ [ ] ",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "- [ ] ",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "- a\n    - b",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "- a\n    - b\n    - ",
+    "to": [
+      18,
+      18
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "- parent\n    - ",
+    "from": [
+      15,
+      15
+    ],
+    "insert": null,
+    "expected": "- parent\n- ",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "1. abc\n2. def",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "1. abc\n2. \n3. def",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "9) [x] task",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "9) [x] task\n10) [ ] ",
+    "to": [
+      20,
+      20
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "999999999. big",
+    "from": [
+      14,
+      14
+    ],
+    "insert": null,
+    "expected": "999999999. big\n999999999. ",
+    "to": [
+      26,
+      26
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "- a\n  more",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "- a\n  more\n- ",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "7. a\n8. next",
+    "from": [
+      12,
+      12
+    ],
+    "insert": null,
+    "expected": "7. a\n8. next\n9. ",
+    "to": [
+      16,
+      16
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "- a   ",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "- a\n- ",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "Enter",
+    "doc": "1. one\n2. two\n   - child\n3. three\n\n1. other",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "1. one\n2. \n3. two\n   - child\n4. three\n\n5. other",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "Shift-Enter",
+    "doc": "- a",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "- a\n  ",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "Shift-Enter",
+    "doc": "- [ ] item",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "- [ ] item\n      ",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Shift-Enter",
+    "doc": "- helloworld",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "- hello\n  world",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "Shift-Enter",
+    "doc": "1) text",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "1) text\n   ",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "Shift-Enter",
+    "doc": "- a\n    - b",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "- a\n    - b\n      ",
+    "to": [
+      18,
+      18
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- a\n- b",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "- a\n    - b",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- [ ] a\n- [x] b",
+    "from": [
+      15,
+      15
+    ],
+    "insert": null,
+    "expected": "- [ ] a\n    - [x] b",
+    "to": [
+      19,
+      19
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- first",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "- first",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "1. a\n2. b",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "1. a\n   1. b",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "1. a\n2. b\n3. c",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "1. a\n   1. b\n2. c",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "1. [ ] p\n2. [ ] c",
+    "from": [
+      17,
+      17
+    ],
+    "insert": null,
+    "expected": "1. [ ] p\n   1. [ ] c",
+    "to": [
+      20,
+      20
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- p\n  1. a\n  2. b",
+    "from": [
+      17,
+      17
+    ],
+    "insert": null,
+    "expected": "- p\n  1. a\n     1. b",
+    "to": [
+      20,
+      20
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- p\n  1. a\n  1. b\n  2. c",
+    "from": [
+      24,
+      24
+    ],
+    "insert": null,
+    "expected": "- p\n  1. a\n  2. b\n     1. c",
+    "to": [
+      27,
+      27
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "1. first\n7. custom\n8. after\n9. child\n10. sibling",
+    "from": [
+      36,
+      36
+    ],
+    "insert": null,
+    "expected": "1. first\n7. custom\n8. after\n   1. child\n9. sibling",
+    "to": [
+      39,
+      39
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- [ ] a\n- [ ] b\n- [ ] c",
+    "from": [
+      8,
+      23
+    ],
+    "insert": null,
+    "expected": "- [ ] a\n    - [ ] b\n    - [ ] c",
+    "to": [
+      12,
+      31
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "- a\n    - b\n- c",
+    "from": [
+      15,
+      15
+    ],
+    "insert": null,
+    "expected": "- a\n    - b\n    - c",
+    "to": [
+      19,
+      19
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "1. a\n2. b\n3. c\n4. tail",
+    "from": [
+      5,
+      14
+    ],
+    "insert": null,
+    "expected": "1. a\n   1. b\n   2. c\n2. tail",
+    "to": [
+      8,
+      20
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "1. a\n   1. b",
+    "from": [
+      12,
+      12
+    ],
+    "insert": null,
+    "expected": "1. a\n2. b",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "- a\n    - b",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "- a\n- b",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "- a",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "- a",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "- p\n  1. a\n     1. b",
+    "from": [
+      20,
+      20
+    ],
+    "insert": null,
+    "expected": "- p\n  1. a\n  2. b",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "1. first\n7. custom\n8. after\n   1. child\n9. sibling",
+    "from": [
+      39,
+      39
+    ],
+    "insert": null,
+    "expected": "1. first\n7. custom\n8. after\n9. child\n10. sibling",
+    "to": [
+      36,
+      36
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "> 1. a\n> 2. [ ] b",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "> 1. a\n>    1. [ ] b",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "> 1. a\n>    1. [ ] b",
+    "from": [
+      20,
+      20
+    ],
+    "insert": null,
+    "expected": "> 1. a\n> 2. [ ] b",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": ">> 1. a\n>> 2. [ ] b",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": ">> 1. a\n>>    1. [ ] b",
+    "to": [
+      14,
+      14
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": ">> 1. a\n>>    1. [ ] b",
+    "from": [
+      22,
+      22
+    ],
+    "insert": null,
+    "expected": ">> 1. a\n>> 2. [ ] b",
+    "to": [
+      19,
+      19
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": " > > 1. a\n > > 2. [ ] b",
+    "from": [
+      15,
+      15
+    ],
+    "insert": null,
+    "expected": " > > 1. a\n > >    1. [ ] b",
+    "to": [
+      18,
+      18
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": " > > 1. a\n > >    1. [ ] b",
+    "from": [
+      26,
+      26
+    ],
+    "insert": null,
+    "expected": " > > 1. a\n > > 2. [ ] b",
+    "to": [
+      23,
+      23
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": ">1. a\n>2. [ ] b",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": ">1. a\n>    1. [ ] b",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": ">1. a\n>    1. [ ] b",
+    "from": [
+      19,
+      19
+    ],
+    "insert": null,
+    "expected": ">1. a\n>2. [ ] b",
+    "to": [
+      15,
+      15
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. one\n2. two\n   - child\n3. three\n\n1. other",
+    "from": [
+      0,
+      1
+    ],
+    "insert": "8",
+    "expected": "8. one\n9. two\n   - child\n10. three\n\n11. other",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. a\n2. b\n\n3. other",
+    "from": [
+      5,
+      6
+    ],
+    "insert": "8",
+    "expected": "1. a\n8. b\n\n9. other",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "> 1. one\n> 2. two",
+    "from": [
+      2,
+      3
+    ],
+    "insert": "5",
+    "expected": "> 5. one\n> 6. two",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. a\n2. b\n3. c",
+    "from": [
+      0,
+      1
+    ],
+    "insert": "999999998",
+    "expected": "999999998. a\n999999999. b\n999999999. c",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. a\n2) b",
+    "from": [
+      0,
+      1
+    ],
+    "insert": "7",
+    "expected": "7. a\n2) b",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. one\n2. two\n3. three",
+    "from": [
+      0,
+      7
+    ],
+    "insert": "",
+    "expected": "1. two\n2. three",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "5. a\n6. b\n7. c\n8. d",
+    "from": [
+      0,
+      10
+    ],
+    "insert": "",
+    "expected": "5. c\n6. d",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. one\n2. two\n3. three",
+    "from": [
+      0,
+      2
+    ],
+    "insert": "paragraph",
+    "expected": "paragraph one\n1. two\n2. three",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "10. a\n11. b\n12. c",
+    "from": [
+      0,
+      1
+    ],
+    "insert": "",
+    "expected": "0. a\n1. b\n2. c",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "Type",
+    "doc": "1. a\n\ntext\n\n1. x\n2. y",
+    "from": [
+      0,
+      1
+    ],
+    "insert": "9",
+    "expected": "9. a\n\ntext\n\n1. x\n2. y",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](a file.md)",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[https://example.test/a_(b)?x=1&z=2](a file.md)",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](a file.md)",
+    "from": [
+      1,
+      6
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      0,
+      5
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](a file.md)",
+    "from": [
+      0,
+      18
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[\\[label\\](a file.md)](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      61,
+      61
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](a file.md)",
+    "from": [
+      0,
+      18
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      0,
+      5
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](a file.md)",
+    "from": [
+      8,
+      17
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](a file.md)",
+    "from": [
+      8,
+      17
+    ],
+    "insert": null,
+    "expected": "[label]([a file.md]())",
+    "to": [
+      20,
+      20
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](  a file.md  )",
+    "from": [
+      10,
+      19
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](  https://example.test/a_(b)?x=1&z=2  )",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](  a file.md  )",
+    "from": [
+      10,
+      19
+    ],
+    "insert": null,
+    "expected": "[label](  [a file.md]()  )",
+    "to": [
+      22,
+      22
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](a file.md \"title\")",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[https://example.test/a_(b)?x=1&z=2](a file.md \"title\")",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](a file.md \"title\")",
+    "from": [
+      1,
+      6
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      0,
+      5
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](a file.md \"title\")",
+    "from": [
+      26,
+      0
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[\\[label\\](a file.md \"title\")](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      69,
+      69
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](a file.md \"title\")",
+    "from": [
+      26,
+      0
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      5,
+      0
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](unfinished",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "https://example.test/a_(b)?x=1&z=2[label](unfinished",
+    "to": [
+      34,
+      34
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](unfinished",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "[]()[label](unfinished",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](unfinished",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[https://example.test/a_(b)?x=1&z=2](unfinished",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](unfinished",
+    "from": [
+      1,
+      6
+    ],
+    "insert": null,
+    "expected": "[[label]()](unfinished",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](a file.md \"East\")",
+    "from": [
+      8,
+      17
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> \"East\")",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](a file.md \"East\")",
+    "from": [
+      8,
+      17
+    ],
+    "insert": null,
+    "expected": "[label]([a file.md]() \"East\")",
+    "to": [
+      20,
+      20
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](<a file.md> \"Title\")",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> \"Title\")",
+    "to": [
+      54,
+      54
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](<a file.md> \"Title\")",
+    "from": [
+      1,
+      6
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      0,
+      5
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[name](old.md  )",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2>  )",
+    "to": [
+      47,
+      47
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[name](old.md  )",
+    "from": [
+      1,
+      5
+    ],
+    "insert": null,
+    "expected": "name",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md#A paragraph)",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[https://example.test/a_(b)?x=1&z=2](old.md#A paragraph)",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](old.md#A paragraph)",
+    "from": [
+      1,
+      6
+    ],
+    "insert": null,
+    "expected": "label",
+    "to": [
+      0,
+      5
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md#A paragraph)",
+    "from": [
+      15,
+      26
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](old.md#https://example.test/a_(b)?x=1&z=2)",
+    "to": [
+      49,
+      49
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](old.md#A paragraph)",
+    "from": [
+      15,
+      26
+    ],
+    "insert": null,
+    "expected": "[label](old.md#[A paragraph]())",
+    "to": [
+      29,
+      29
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md#A paragraph)",
+    "from": [
+      8,
+      26
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[label](old.md#A paragraph)",
+    "from": [
+      8,
+      26
+    ],
+    "insert": null,
+    "expected": "[label]([old.md#A paragraph]())",
+    "to": [
+      29,
+      29
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![photo](night sky.jpg)",
+    "from": [
+      2,
+      7
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![https://example.test/a_(b)?x=1&z=2](night sky.jpg)",
+    "to": [
+      36,
+      36
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "![photo](night sky.jpg)",
+    "from": [
+      2,
+      7
+    ],
+    "insert": null,
+    "expected": "![[photo]()](night sky.jpg)",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![photo](night sky.jpg)",
+    "from": [
+      9,
+      22
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![photo](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "![photo](night sky.jpg)",
+    "from": [
+      9,
+      22
+    ],
+    "insert": null,
+    "expected": "![photo]([night sky.jpg]())",
+    "to": [
+      25,
+      25
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![photo](night\n sky.jpg)",
+    "from": [
+      9,
+      23
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![photo]([night\n sky.jpg](<https://example.test/a_(b)?x=1\\&z=2>))",
+    "to": [
+      64,
+      64
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "![photo](night\n sky.jpg)",
+    "from": [
+      9,
+      23
+    ],
+    "insert": null,
+    "expected": "![photo]([night\n sky.jpg]())",
+    "to": [
+      26,
+      26
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![photo](a night sky.jpg)",
+    "from": [
+      11,
+      16
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![photo](a https://example.test/a_(b)?x=1&z=2 sky.jpg)",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "![photo](a night sky.jpg)",
+    "from": [
+      11,
+      16
+    ],
+    "insert": null,
+    "expected": "![photo](a [night]() sky.jpg)",
+    "to": [
+      19,
+      19
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![photo](folder/file.png)",
+    "from": [
+      16,
+      24
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![photo](folder/https://example.test/a_(b)?x=1&z=2)",
+    "to": [
+      50,
+      50
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "![photo](folder/file.png)",
+    "from": [
+      16,
+      24
+    ],
+    "insert": null,
+    "expected": "![photo](folder/[file.png]())",
+    "to": [
+      27,
+      27
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![alt](path.png)",
+    "from": [
+      0,
+      16
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "to": [
+      34,
+      34
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "![alt](path.png)",
+    "from": [
+      0,
+      16
+    ],
+    "insert": null,
+    "expected": "[!\\[alt\\](path.png)]()",
+    "to": [
+      21,
+      21
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[a\\]b](a.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[a\\]b](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[a\\]b](a.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": null,
+    "expected": "a\\]b",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[a\\]b](a.md)",
+    "from": [
+      0,
+      12
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[a\\]b](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[a\\]b](a.md)",
+    "from": [
+      0,
+      12
+    ],
+    "insert": null,
+    "expected": "a\\]b",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[a [b] c](nested (path).md)",
+    "from": [
+      1,
+      8
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[[a \\[b\\] c](<https://example.test/a_(b)?x=1\\&z=2>)](nested (path).md)",
+    "to": [
+      51,
+      51
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[a [b] c](nested (path).md)",
+    "from": [
+      1,
+      8
+    ],
+    "insert": null,
+    "expected": "a [b] c",
+    "to": [
+      0,
+      7
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[name](a.md) and [other](b.md)",
+    "from": [
+      0,
+      30
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[\\[name\\](a.md) and \\[other\\](b.md)](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      75,
+      75
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[name](a.md) and [other](b.md)",
+    "from": [
+      0,
+      30
+    ],
+    "insert": null,
+    "expected": "[\\[name\\](a.md) and \\[other\\](b.md)]()",
+    "to": [
+      37,
+      37
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[a](foo) and [a](foo)",
+    "from": [
+      13,
+      21
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[a](foo) and [a](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      55,
+      55
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[a](foo) and [a](foo)",
+    "from": [
+      13,
+      21
+    ],
+    "insert": null,
+    "expected": "[a](foo) and a",
+    "to": [
+      13,
+      14
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "`[label](old note.md)`",
+    "from": [
+      2,
+      7
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "`[https://example.test/a_(b)?x=1&z=2](old note.md)`",
+    "to": [
+      36,
+      36
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "`[label](old note.md)`",
+    "from": [
+      2,
+      7
+    ],
+    "insert": null,
+    "expected": "`label`",
+    "to": [
+      1,
+      6
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[empty]()",
+    "from": [
+      0,
+      9
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[empty](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[empty]()",
+    "from": [
+      0,
+      9
+    ],
+    "insert": null,
+    "expected": "[\\[empty\\]()]()",
+    "to": [
+      14,
+      14
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[empty]()",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[empty](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[empty]()",
+    "from": [
+      1,
+      6
+    ],
+    "insert": null,
+    "expected": "[[empty]()]()",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[broken](foo tail",
+    "from": [
+      0,
+      12
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[\\[broken\\](foo](<https://example.test/a_(b)?x=1\\&z=2>) tail",
+    "to": [
+      55,
+      55
+    ]
+  },
+  {
+    "action": "Link",
+    "doc": "[broken](foo tail",
+    "from": [
+      0,
+      12
+    ],
+    "insert": null,
+    "expected": "[\\[broken\\](foo]() tail",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "ordinary prose",
+    "from": [
+      0,
+      14
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[ordinary prose](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      55,
+      55
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "Here Łódź 🪴 now",
+    "from": [
+      17,
+      5
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "Here [Łódź 🪴](<https://example.test/a_(b)?x=1\\&z=2>) now",
+    "to": [
+      58,
+      58
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "a [b] c",
+    "from": [
+      0,
+      7
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[a \\[b\\] c](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      50,
+      50
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "line\nbreak",
+    "from": [
+      0,
+      10
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[line\nbreak](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      51,
+      51
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md \"Title\")",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> \"Title\")",
+    "to": [
+      54,
+      54
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md \"Title\")",
+    "from": [
+      0,
+      23
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> \"Title\")",
+    "to": [
+      54,
+      54
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md \"Title\")",
+    "from": [
+      8,
+      14
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> \"Title\")",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](<old.md> 'Title')",
+    "from": [
+      9,
+      15
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> 'Title')",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](<old.md> \"Title\")",
+    "from": [
+      8,
+      16
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2> \"Title\")",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md)",
+    "from": [
+      8,
+      11
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](https://example.test/a_(b)?x=1&z=2.md)",
+    "to": [
+      42,
+      42
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[**label**](old.md)",
+    "from": [
+      3,
+      8
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[**https://example.test/a_(b)?x=1&z=2**](old.md)",
+    "to": [
+      37,
+      37
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[**label**](old.md)",
+    "from": [
+      1,
+      10
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[**label**](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      50,
+      50
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](\nold.md\n\"Title\")",
+    "from": [
+      9,
+      15
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](\n<https://example.test/a_(b)?x=1\\&z=2>\n\"Title\")",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label]()",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](<old.md>)",
+    "from": [
+      1,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](old.md",
+    "from": [
+      8,
+      14
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2>",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[label](<old.md>",
+    "from": [
+      9,
+      15
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[label](<https://example.test/a_(b)?x=1\\&z=2>",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[ref]: old.md",
+    "from": [
+      7,
+      13
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[ref]: <https://example.test/a_(b)?x=1\\&z=2>",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![map](old.md \"Caption\")",
+    "from": [
+      7,
+      13
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![map](<https://example.test/a_(b)?x=1\\&z=2> \"Caption\")",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![map](old.md)",
+    "from": [
+      2,
+      5
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![https://example.test/a_(b)?x=1&z=2](old.md)",
+    "to": [
+      36,
+      36
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "<https://example.test>",
+    "from": [
+      1,
+      21
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "<https://example.test/a_(b)?x=1&z=2>",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "<a href=\"old.md\">here</a>",
+    "from": [
+      9,
+      15
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "<a href=\"https://example.test/a_(b)?x=1&z=2\">here</a>",
+    "to": [
+      43,
+      43
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[[code|name]]",
+    "from": [
+      2,
+      6
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "[[https://example.test/a_(b)?x=1&z=2|name]]",
+    "to": [
+      36,
+      36
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "![[code.png]]",
+    "from": [
+      3,
+      7
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "![[https://example.test/a_(b)?x=1&z=2.png]]",
+    "to": [
+      37,
+      37
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "`code`",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "`https://example.test/a_(b)?x=1&z=2`",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "```js\nlet code;\n```",
+    "from": [
+      10,
+      14
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "```js\nlet https://example.test/a_(b)?x=1&z=2;\n```",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "    code",
+    "from": [
+      4,
+      8
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "    https://example.test/a_(b)?x=1&z=2",
+    "to": [
+      38,
+      38
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "$code$",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "$https://example.test/a_(b)?x=1&z=2$",
+    "to": [
+      35,
+      35
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "$$\ncode\n$$",
+    "from": [
+      3,
+      7
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "$$\nhttps://example.test/a_(b)?x=1&z=2\n$$",
+    "to": [
+      37,
+      37
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "---\ntitle: code\n---\nbody",
+    "from": [
+      11,
+      15
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "---\ntitle: https://example.test/a_(b)?x=1&z=2\n---\nbody",
+    "to": [
+      45,
+      45
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "<!-- code -->",
+    "from": [
+      5,
+      9
+    ],
+    "insert": "https://example.test/a_(b)?x=1&z=2",
+    "expected": "<!-- https://example.test/a_(b)?x=1&z=2 -->",
+    "to": [
+      39,
+      39
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "a word b",
+    "from": [
+      2,
+      6
+    ],
+    "insert": "https://a.com",
+    "expected": "a [word](https://a.com) b",
+    "to": [
+      23,
+      23
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[word](old.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "https://a.com",
+    "expected": "[word](https://a.com)",
+    "to": [
+      21,
+      21
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "a word b",
+    "from": [
+      2,
+      6
+    ],
+    "insert": "  https://a.com  ",
+    "expected": "a [word](https://a.com) b",
+    "to": [
+      23,
+      23
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[word](old.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "  https://a.com  ",
+    "expected": "[word](https://a.com)",
+    "to": [
+      21,
+      21
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "a word b",
+    "from": [
+      2,
+      6
+    ],
+    "insert": "HTTPS://example.test/a?x=3&y=4",
+    "expected": "a [word](HTTPS://example.test/a?x=3\\&y=4) b",
+    "to": [
+      41,
+      41
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[word](old.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "HTTPS://example.test/a?x=3&y=4",
+    "expected": "[word](HTTPS://example.test/a?x=3\\&y=4)",
+    "to": [
+      39,
+      39
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "a word b",
+    "from": [
+      2,
+      6
+    ],
+    "insert": "https://[::1]:8000",
+    "expected": "a [word](https://\\[::1\\]:8000) b",
+    "to": [
+      30,
+      30
+    ]
+  },
+  {
+    "action": "Paste",
+    "doc": "[word](old.md)",
+    "from": [
+      1,
+      5
+    ],
+    "insert": "https://[::1]:8000",
+    "expected": "[word](https://\\[::1\\]:8000)",
+    "to": [
+      28,
+      28
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n1,2",
+    "expected": "| a   | b   |\n| --- | --- |\n| 1   | 2   |",
+    "to": [
+      41,
+      41
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b,c\r\nA,B\rC,D,\n\n",
+    "expected": "| a   | b   | c   |\n| --- | --- | --- |\n| A   | B   |     |\n| C   | D   |     |",
+    "to": [
+      79,
+      79
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n\"hello,\nthere\",\"he said \"\"hi\"\"\"",
+    "expected": "| a               | b            |\n| --------------- | ------------ |\n| hello,<br>there | he said \"hi\" |",
+    "to": [
+      104,
+      104
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "one, two\n  a|b , 🥐",
+    "expected": "| one  | two |\n| ---- | --- |\n| a\\|b | 🥐  |",
+    "to": [
+      46,
+      46
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n_[]*&,<i>\\`",
+    "expected": "| a             | b             |\n| ------------- | ------------- |\n| \\_\\[\\]\\*&amp; | &lt;i&gt;\\\\\\` |",
+    "to": [
+      101,
+      101
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\none",
+    "expected": "a,b\none",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n\"bad\"tail,2",
+    "expected": "a,b\n\"bad\"tail,2",
+    "to": [
+      15,
+      15
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n1,\"bad",
+    "expected": "a,b\n1,\"bad",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "one,two,three\n4,5",
+    "expected": "| one | two | three |\n| --- | --- | ----- |\n| 4   | 5   |       |",
+    "to": [
+      65,
+      65
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n1,2,3",
+    "expected": "| a   | b   |     |\n| --- | --- | --- |\n| 1   | 2   | 3   |",
+    "to": [
+      59,
+      59
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b",
+    "expected": "a,b",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "text/csv",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a,b\n\n",
+    "expected": "a,b\n\n",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "text/tab-separated-values",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "A\tB\n🙂\té",
+    "expected": "| A   | B   |\n| --- | --- |\n| 🙂  | é   |",
+    "to": [
+      44,
+      44
+    ]
+  },
+  {
+    "action": "text/tab-separated-values",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a\tb\nc\n",
+    "expected": "| a   | b   |\n| --- | --- |\n| c   |     |",
+    "to": [
+      41,
+      41
+    ]
+  },
+  {
+    "action": "text/tab-separated-values",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "a\tb\n5\t\"abc\nxyz\"",
+    "expected": "| a   | b          |\n| --- | ---------- |\n| 5   | abc<br>xyz |",
+    "to": [
+      62,
+      62
+    ]
+  },
+  {
+    "action": "text/tab-separated-values",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "A\tB\n\t",
+    "expected": "| A   | B   |\n| --- | --- |\n|     |     |",
+    "to": [
+      41,
+      41
+    ]
+  },
+  {
+    "action": "text/tab-separated-values",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "X\tY\nC\tD\tE",
+    "expected": "| X   | Y   |     |\n| --- | --- | --- |\n| C   | D   | E   |",
+    "to": [
+      59,
+      59
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><th>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table>",
+    "expected": "| A    | B                            |\n| ---- | ---------------------------- |\n| a\\|b | Hello<br>there &amp; goodbye |",
+    "to": [
+      119,
+      119
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<html><head><title>Sheet</title></head><body><table><tr><th>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table></body></html>",
+    "expected": "| A    | B                            |\n| ---- | ---------------------------- |\n| a\\|b | Hello<br>there &amp; goodbye |",
+    "to": [
+      119,
+      119
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "copied <table><tr><th>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table>",
+    "expected": "fallback",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><th>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table><table><tr><th>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table>",
+    "expected": "fallback",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><th>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table><img>",
+    "expected": "fallback",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><th colspan=2>A<th>B<tr><td>a|b<td>Hello<br>there &amp; goodbye</table>",
+    "expected": "fallback",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><td>one</table>",
+    "expected": "fallback",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><td>A<tr><td>B</table>",
+    "expected": "| A   |\n| --- |\n| B   |",
+    "to": [
+      23,
+      23
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><th>A<th>B<tr><td><b>🪴</b> <i>hello</i><td>Hello<br>there &amp; goodbye</table>",
+    "expected": "| A        | B                            |\n| -------- | ---------------------------- |\n| 🪴 hello | Hello<br>there &amp; goodbye |",
+    "to": [
+      133,
+      133
+    ]
+  },
+  {
+    "action": "text/html",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": "<table><tr><th>A<th>B<tr><td rowspan=2>a|b<td>Hello<br>there &amp; goodbye</table>",
+    "expected": "fallback",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "first\nsecond",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "bc\na\nd",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nX\nc",
+    "to": [
+      0,
+      3
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb\nX\nc",
+    "to": [
+      3,
+      0
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "b\na\nc",
+    "to": [
+      0,
+      2
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nc\nb",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "Łódź\n🪴\ntail",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a\nb",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "b\na",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\n",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "    two\none\n",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:moveLineUp",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "second\nfirst",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\nd\nbc",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\nc\na\nb",
+    "to": [
+      4,
+      7
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\nc\na\nb",
+    "to": [
+      7,
+      4
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nc\nb",
+    "to": [
+      4,
+      5
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\ntail\nŁódź",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "b\na",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "\na\nb",
+    "to": [
+      1,
+      4
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n\n    two",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "cm:moveLineDown",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "first\nfirst\nsecond",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last\nlast",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\nbc\nbc\nd",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\na\nb\na\nb\nc",
+    "to": [
+      2,
+      5
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\na\nb\na\nb\nc",
+    "to": [
+      5,
+      2
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\nb\nc",
+    "to": [
+      2,
+      6
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\nc",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\nŁódź\nŁódź\ntail",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a\na\nb",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb\nb",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\na\nb\n",
+    "to": [
+      0,
+      8
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n    two\n    two\n",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "cm:copyLineUp",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "\n",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "first\nfirst\nsecond",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last\nlast",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\nbc\nbc\nd",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\na\nb\na\nb\nc",
+    "to": [
+      6,
+      9
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\na\nb\na\nb\nc",
+    "to": [
+      9,
+      6
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\nb\nc",
+    "to": [
+      4,
+      6
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\nc",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\nŁódź\nŁódź\ntail",
+    "to": [
+      15,
+      15
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a\na\nb",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb\nb",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\na\nb\n",
+    "to": [
+      4,
+      8
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n    two\n    two\n",
+    "to": [
+      19,
+      19
+    ]
+  },
+  {
+    "action": "cm:copyLineDown",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "\n",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "first\nsecond",
+    "to": [
+      0,
+      6
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\nbc\nd",
+    "to": [
+      2,
+      5
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\na\nb\nc",
+    "to": [
+      2,
+      6
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\na\nb\nc",
+    "to": [
+      2,
+      6
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\nc",
+    "to": [
+      2,
+      4
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc",
+    "to": [
+      4,
+      5
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\nŁódź\ntail",
+    "to": [
+      5,
+      13
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a\nb",
+    "to": [
+      0,
+      2
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb",
+    "to": [
+      2,
+      3
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\n",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n    two\n",
+    "to": [
+      4,
+      12
+    ]
+  },
+  {
+    "action": "cm:selectLine",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "\nfirst\nsecond",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last\n",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\nd",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\n\n\nc",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\n\n\nc",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\n\nc",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\n",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\nŁ\nódź\ntail",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a\n\nb",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\n\nb",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "\n",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n    two\n\n",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "cm:splitLine",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "\n",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "first\nsecond",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\ncb\nd",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\na\nb\nc",
+    "to": [
+      2,
+      5
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\na\nb\nc",
+    "to": [
+      5,
+      2
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\nc",
+    "to": [
+      2,
+      4
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\nóŁdź\ntail",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "\nab",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "ab\n",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\n",
+    "to": [
+      0,
+      4
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n    tw\no",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "cm:transposeChars",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "first\nsecond",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "first\n\nsecond",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "last",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "last\n",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "a\nbc\nd",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "a\nbc\n\nd",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "X\na\nb\nc",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "X\na\nb\n\nc",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "X\na\nb\nc",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "X\na\nb\n\nc",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\n",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "a\nb\nc",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\n",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "🪴\nŁódź\ntail",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🪴\nŁódź\n\ntail",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "a\nb",
+    "from": [
+      1,
+      1
+    ],
+    "insert": null,
+    "expected": "a\n\nb",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb\n",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "a\nb\n",
+    "from": [
+      0,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\n\n",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "one\n    two\n",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "one\n    two\n    \n",
+    "to": [
+      16,
+      16
+    ]
+  },
+  {
+    "action": "cm:insertBlankLine",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "\n",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "start",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "start",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "end",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "ab",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "é\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "\nb",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "a bee c",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "a  c",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "foo  bar",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "foobar",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "foo  bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": " bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "foo bar",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": " bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "foo bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "one    two",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "   two",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "one    two",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "onetwo",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "foo_bar 123",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "foo_bar 123",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "foo_bar 123",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "foo_bar ",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "one...!!! two",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "...!!! two",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "one...!!!two",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "onetwo",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "🪴mañana",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "mañana",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "🍏✨ 👋🏾",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": " 👋🏾",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "Żółć łódź",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": " łódź",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "字字 2",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "字字 2",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupBackward",
+    "doc": "ab\ncd",
+    "from": [
+      4,
+      0
+    ],
+    "insert": null,
+    "expected": "d",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "start",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "end",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "end",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\n",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "é\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "éb",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "a bee c",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "a  c",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "foo  bar",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "foo  ",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "foo  bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foo ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "foo bar",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "foo",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "foo bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foo ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "one    two",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "one two",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "one    two",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "one    ",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "foo_bar 123",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": " 123",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "foo_bar 123",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "foo_bar 123",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "one...!!! two",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "one two",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "one...!!!two",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "one...!!!",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "🪴mañana",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "🪴",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "🍏✨ 👋🏾",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🍏✨",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "Żółć łódź",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "Żółć",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "字字 2",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": " 2",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteGroupForward",
+    "doc": "ab\ncd",
+    "from": [
+      4,
+      0
+    ],
+    "insert": null,
+    "expected": "d",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "start",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "end",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "end",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a\n",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "é\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "éb",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "a bee c",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "a  c",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "foo  bar",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "foo  ",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "foo  bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foo ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "foo bar",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "foo",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "foo bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foo ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "one    two",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "one ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "one    two",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "one    ",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "foo_bar 123",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "foo_bar 123",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "foo_bar 123",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "one...!!! two",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "one",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "one...!!!two",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "one...!!!",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "🪴mañana",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "🪴",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "🍏✨ 👋🏾",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "🍏✨",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "Żółć łódź",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "Żółć",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "字字 2",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineEnd",
+    "doc": "ab\ncd",
+    "from": [
+      4,
+      0
+    ],
+    "insert": null,
+    "expected": "d",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "start",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "start",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "end",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "ab",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "é\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "\nb",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "a bee c",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "a  c",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "foo  bar",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "foo  bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": " bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "foo bar",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": " bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "foo bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "bar",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "one    two",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "   two",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "one    two",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "two",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "foo_bar 123",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "foo_bar 123",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "foo_bar 123",
+    "from": [
+      11,
+      11
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "one...!!! two",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "...!!! two",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "one...!!!two",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "two",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "🪴mañana",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "mañana",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "🍏✨ 👋🏾",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": " 👋🏾",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "Żółć łódź",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": " łódź",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "字字 2",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "字字 2",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteToLineStart",
+    "doc": "ab\ncd",
+    "from": [
+      4,
+      0
+    ],
+    "insert": null,
+    "expected": "d",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "    x",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "x",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "    y",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "  y",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "     ",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "    ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "a\n        b",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "a\n    b",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "x\n\t  a",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "x\n\ta",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "x\n \ta",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "x\n a",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "  ab",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "  b",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "cm:deleteCharBackward",
+    "doc": "a\nb",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "ab",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "line",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "    line",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "line",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "line",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "prose",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "    prose",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "prose",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "prose",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "one\ntwo\nthree\nfour",
+    "from": [
+      4,
+      13
+    ],
+    "insert": null,
+    "expected": "one\n    two\n    three\nfour",
+    "to": [
+      8,
+      21
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "one\ntwo\nthree\nfour",
+    "from": [
+      4,
+      13
+    ],
+    "insert": null,
+    "expected": "one\ntwo\nthree\nfour",
+    "to": [
+      4,
+      13
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "    abc",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "        abc",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "    abc",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "abc",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\n    b\nc",
+    "to": [
+      6,
+      8
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "a\nb\nc",
+    "from": [
+      2,
+      4
+    ],
+    "insert": null,
+    "expected": "a\nb\nc",
+    "to": [
+      2,
+      4
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "    ",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "        ",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "    ",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "Tab",
+    "doc": "a\nb\nc\nd",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "a\n    b\n    c\nd",
+    "to": [
+      13,
+      6
+    ]
+  },
+  {
+    "action": "Shift-Tab",
+    "doc": "a\nb\nc\nd",
+    "from": [
+      5,
+      2
+    ],
+    "insert": null,
+    "expected": "a\nb\nc\nd",
+    "to": [
+      5,
+      2
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- foobar",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "- foo\n- bar",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "* [x] foobar",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "* [x] foo\n* [ ] bar",
+    "to": [
+      16,
+      16
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "1) foobar\n2) end",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "1) foo\n2) bar\n3) end",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- aaa\n    - bbb",
+    "from": [
+      13,
+      13
+    ],
+    "insert": null,
+    "expected": "- aaa\n    - b\n    - bb",
+    "to": [
+      20,
+      20
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "3. text here",
+    "from": [
+      7,
+      7
+    ],
+    "insert": null,
+    "expected": "3. text\n4.  here",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "009. first",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "9. first\n10. ",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "009. midline",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "009. mid\n10. line",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "009) one\n010) two",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "9) one\n10) \n11) two",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "9. one\n10. two",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "9. one\n10. \n11. two",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- foo",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "-\n- foo",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- [ ] work",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "- [ ]\n- [ ] work",
+    "to": [
+      12,
+      12
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "abc  def",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "abc\ndef",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "  abc  def",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "  abc\n  def",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "   ",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "\n   ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "     x",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "\n     x",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "a()b",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a(\n\n)b",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "foo[]bar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foo[\n\n]bar",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "a{}z",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "a{\n\n}z",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "> ",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": ">\n> ",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "abc\na",
+    "from": [
+      3,
+      0
+    ],
+    "insert": null,
+    "expected": "\n\na",
+    "to": [
+      1,
+      1
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "> note",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "> note\n> ",
+    "to": [
+      9,
+      9
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": " > ab",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": " > a\n> b",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": " > > ",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": " > >\n>  > ",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": " > > hello",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": " > > hello\n>  > ",
+    "to": [
+      16,
+      16
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": " > a\n > ",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": " > a\n >\n> ",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "> - item",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "> - item\n> - ",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": " > - [x] thing",
+    "from": [
+      14,
+      14
+    ],
+    "insert": null,
+    "expected": " > - [x] thing\n>  - [ ] ",
+    "to": [
+      24,
+      24
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "1. one\n   continuation",
+    "from": [
+      22,
+      22
+    ],
+    "insert": null,
+    "expected": "1. one\n   continuation\n2. ",
+    "to": [
+      26,
+      26
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- first\n  secondthird",
+    "from": [
+      16,
+      16
+    ],
+    "insert": null,
+    "expected": "- first\n  second\n  third",
+    "to": [
+      19,
+      19
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- a\n    8. two\n    9. next",
+    "from": [
+      14,
+      14
+    ],
+    "insert": null,
+    "expected": "- a\n    8. two\n- \n    9. next",
+    "to": [
+      17,
+      17
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- [ ] a\n    - [x] ",
+    "from": [
+      18,
+      18
+    ],
+    "insert": null,
+    "expected": "- [ ] a\n- [ ] ",
+    "to": [
+      14,
+      14
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "a\n\n    foobar",
+    "from": [
+      10,
+      10
+    ],
+    "insert": null,
+    "expected": "a\n\n    foo\n    bar",
+    "to": [
+      15,
+      15
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "1. abc\n2. def\n3. ghi",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "1. abc\n2. \n3. def\n4. ghi",
+    "to": [
+      10,
+      10
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "1. a\n3. b\n4. c\n5. d",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "1. a\n3. b\n4. \n5. c\n6. d",
+    "to": [
+      13,
+      13
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "1. \n2. xx",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "\n1. xx",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullEnter",
+    "doc": "- abc\n- \n- last",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "- abc\n\n- last",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- ",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- foo",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "foo",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- a",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "- ",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "* [x] foo",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "foo",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- [x] word",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "- [] word",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- [ ] task",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "- [  task",
+    "to": [
+      4,
+      4
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- parent\n    - child",
+    "from": [
+      15,
+      15
+    ],
+    "insert": null,
+    "expected": "- parent\n  child",
+    "to": [
+      11,
+      11
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "1. aaa\n2. b",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "aaa\n2. b",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- item\n  more",
+    "from": [
+      9,
+      9
+    ],
+    "insert": null,
+    "expected": "- item\nmore",
+    "to": [
+      7,
+      7
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- a\n- b",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "- a\n  b",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "- a\n- ",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "- a\n  ",
+    "to": [
+      6,
+      6
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "",
+    "from": [
+      0,
+      0
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "> quote",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "quote",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "> ",
+    "from": [
+      2,
+      2
+    ],
+    "insert": null,
+    "expected": "",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "> > ",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "> ",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "> > task",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "> task",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "> - foo",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "> foo",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": " >  a",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": " > a",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "foo\nbar",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foobar",
+    "to": [
+      3,
+      3
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "    foo",
+    "from": [
+      4,
+      4
+    ],
+    "insert": null,
+    "expected": "foo",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "    - ",
+    "from": [
+      6,
+      6
+    ],
+    "insert": null,
+    "expected": "    -",
+    "to": [
+      5,
+      5
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "  a",
+    "from": [
+      3,
+      3
+    ],
+    "insert": null,
+    "expected": "  ",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "a bee c",
+    "from": [
+      2,
+      5
+    ],
+    "insert": null,
+    "expected": "a  c",
+    "to": [
+      2,
+      2
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "1. a\n2. b\n3. c",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "1. a\n   b\n2. c",
+    "to": [
+      8,
+      8
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "001. x",
+    "from": [
+      5,
+      5
+    ],
+    "insert": null,
+    "expected": "x",
+    "to": [
+      0,
+      0
+    ]
+  },
+  {
+    "action": "FullBackspace",
+    "doc": "  - [ ] work",
+    "from": [
+      8,
+      8
+    ],
+    "insert": null,
+    "expected": "work",
+    "to": [
+      0,
+      0
+    ]
+  }
+]

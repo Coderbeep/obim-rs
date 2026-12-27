@@ -1,0 +1,188 @@
+#!/bin/sh
+# Exercise real drivers with fake tools in a disposable checkout. No Rust,
+# Swift, desktop windows, account access or changes to the installed app.
+set -eu
+cd "$(dirname "$0")/.."
+root="$(mktemp -d)"
+trap 'rm -rf "$root"' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM HUP
+mkdir -p "$root/bin" "$root/editor/scripts" "$root/editor/.cargo"
+cp scripts/*.sh "$root/editor/scripts/"
+cp .cargo/config.toml "$root/editor/.cargo/"
+cd "$root/editor"
+mkdir src packaging licenses
+touch Cargo.toml Cargo.lock LICENSE LICENSE-APACHE NOTICE src/main.rs licenses/example \
+    packaging/Info.plist packaging/Calendar.plist packaging/Reminders.plist packaging/Obim.icns
+export TMPDIR="$root" PATH="$root/bin:/usr/bin:/bin" CARGO_TARGET_DIR="$root/warm target"
+export CODEX_SESSION_ID=lead CODEX_THREAD_ID=lead
+unset OBIM_BUILD_ROLE OBIM_BUILD_LOCK OBIM_BUILD_OWNER OBIM_FINAL_PACKAGE DEVELOPER_DIR RUSTC
+app="dist/Obim Editor.app"
+driver=scripts/iterate.sh
+
+cat > "$root/bin/cargo" <<'STUB'
+#!/bin/sh
+set -eu
+printf '%s|%s|%s|%s|%s\n' "$CARGO_BUILD_JOBS" "$RUST_TEST_THREADS" "$RAYON_NUM_THREADS" \
+    "${DEVELOPER_DIR-UNSET}" "$*" >> "$TMPDIR/cargo.log"
+printf '%s\n' "${OBIM_UI_CATALOG_OUTPUT:-}" >> "$TMPDIR/catalog.log"
+scripts/build-guard.sh rustc --probe
+case "$*" in
+    *build*)
+        mkdir -p "$CARGO_TARGET_DIR/release"
+        cp "$TMPDIR/bin/probe" "$CARGO_TARGET_DIR/release/obim-editor" ;;
+esac
+STUB
+cat > "$root/bin/probe" <<'STUB'
+#!/bin/sh
+set -eu
+printf '%s %s\n' "${0##*/}" "$*" >> "$TMPDIR/probes"
+case "${0##*/}" in
+    xcode-select) echo /default ;;
+    rustc) [ "$1" = --probe ] || echo 'fake rustc' ;;
+    xcrun)
+        if [ "$1" = --show-sdk-version ]; then echo 1; exit 0; fi
+        while [ "$1" != -o ]; do shift; done
+        cp "$TMPDIR/bin/probe" "$2" ;;
+    mv)
+        if [ "${FAIL_PUBLISH:-}" = yes ] && [ "$2" = "dist/Obim Editor.app" ] &&
+            [ "${1##*/}" = "Obim Editor.app" ]; then exit 77; fi
+        exec /bin/mv "$@" ;;
+    codesign)
+        if [ "${INVALID_INSTALLED_SIGNATURE:-}" = yes ] &&
+            [ "$*" = "--verify --deep --strict dist/Obim Editor.app" ]; then exit 78; fi
+        if [ "${FAIL_SIGN:-}" = yes ] && [ "$1" = --force ]; then exit 75; fi ;;
+    apple-reminders)
+        if [ "${EDIT_DURING_BUILD:-}" = yes ]; then echo edit >> src/main.rs; fi
+        if [ "${FAIL_SELF_TEST:-}" = yes ]; then exit 76; fi ;;
+esac
+STUB
+chmod +x "$root/bin/cargo" "$root/bin/probe"
+for tool in plutil codesign xcode-select xcrun rustc mv; do
+    ln -s probe "$root/bin/$tool"
+done
+
+reject() {
+    message="$1"
+    shift
+    if "$@" > "$root/out" 2>&1 || ! grep -Fq "$message" "$root/out"; then
+        echo "Expected '$message' from $*" >&2
+        cat "$root/out" >&2
+        exit 1
+    fi
+}
+
+roles() {
+    reject 'top-level agent' "$driver" check
+    reject 'Usage:' "$driver" --coordinator package
+    reject 'package --final' scripts/package-macos.sh
+    reject 'package --final' scripts/build-calendar.sh
+    reject 'package --final' scripts/build-reminders.sh
+    reject 'active Obim build lock' scripts/build-guard.sh rustc -vV
+    reject 'active Obim build lock' env OBIM_FINAL_PACKAGE=1 scripts/package-macos.sh
+    reject 'subagents' env OBIM_BUILD_ROLE=worker "$driver" --coordinator check
+    (
+        export CODEX_THREAD_ID=worker
+        for action in check check-app ui-lib drivers preview lint integration verify; do
+            reject 'subagents' "$driver" --coordinator "$action"
+        done
+        reject 'subagents' "$driver" --coordinator test filter
+        reject 'subagents' "$driver" --coordinator ui all
+        reject 'subagents' "$driver" --coordinator package --final
+        reject 'subagents' scripts/package-macos.sh
+        reject 'subagents' scripts/build-calendar.sh
+        reject 'subagents' scripts/build-reminders.sh
+        reject 'subagents' scripts/build-guard.sh rustc -vV
+        reject 'subagents' scripts/build-guard.sh "$root/bin/probe" --cached-test
+    )
+    test ! -f "$root/cargo.log"
+    test ! -f "$root/probes"
+    test ! -d dist
+}
+
+lock() {
+    lockfile="$root/obim-native-iterate-$(id -u).lock"
+    /usr/bin/shlock -p "$$" -f "$lockfile"
+    cp "$lockfile" "$root/owner"
+    for action in check check-app ui-lib preview verify; do
+        reject 'Obim build lock' "$driver" --coordinator "$action"
+    done
+    reject 'Obim build lock' "$driver" --coordinator package --final
+    cmp "$lockfile" "$root/owner"
+    unlink "$lockfile"
+    test ! -f "$root/cargo.log"
+}
+
+iteration() {
+    "$driver" --coordinator test filter
+    "$driver" --coordinator ui editor "$root/visual checks"
+    "$driver" --coordinator ui canvas "$root/visual checks"
+    grep -Fq -- "--canvas-check $root/visual checks" "$root/cargo.log"
+    grep -Fq -- "--bin obim-editor -- --editor-check $root/visual checks" "$root/cargo.log"
+    "$driver" --coordinator check-app
+    grep -Fq -- 'check --locked --release --features markdown-editor --bin obim-editor' "$root/cargo.log"
+    "$driver" --coordinator ui-lib
+    grep -Fq -- 'check --locked --release --no-default-features --all-targets' "$root/cargo.log"
+    grep -Fq -- 'test --locked --release --no-default-features --features ui --test ui' "$root/cargo.log"
+    "$driver" --coordinator ui catalog "$root/UI catalog"
+    grep -Fq -- '--no-default-features --features ui-catalog --test ui_catalog -- --nocapture' "$root/cargo.log"
+    grep -Fxq "$root/UI catalog" "$root/catalog.log"
+    "$driver" --coordinator integration
+    grep -Fq -- '--all-features --test * --no-fail-fast' "$root/cargo.log"
+    "$driver" --coordinator preview > "$root/preview.log"
+    test -x "$CARGO_TARGET_DIR/preview/obim-editor"
+    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
+    grep -Fq -- '--bin obim-editor -- filter' "$root/cargo.log"
+    (unset CODEX_THREAD_ID CODEX_SESSION_ID; "$driver" check)
+    test ! -d dist
+}
+
+final() {
+    : > "$root/cargo.log"
+    "$driver" --coordinator package --final > "$root/package.log"
+    cp "$app/Contents/Resources/ObimBuildInputs.sha256" "$root/original"
+    grep -Fxq '1|1|1|UNSET|build --jobs 1 --locked --release --features markdown-editor --bin obim-editor' "$root/cargo.log"
+    grep -Fxq 'apple-calendar --self-test' "$root/probes"
+    grep -Fxq 'apple-reminders --self-test' "$root/probes"
+    grep -Fxq 'obim-editor --help' "$root/probes"
+    touch src/main.rs README.md
+    "$driver" --coordinator package --final > "$root/package.log"
+    grep -Fq 'Skipping package' "$root/package.log"
+    test "$(grep -c '^' "$root/cargo.log")" = 1
+    test "$(grep -c '^xcrun swiftc ' "$root/probes")" = 2
+
+    echo changed > src/welcome.md
+    for failure in FAIL_SIGN FAIL_SELF_TEST EDIT_DURING_BUILD FAIL_PUBLISH; do
+        case "$failure" in
+            FAIL_SIGN) expected=75 ;;
+            FAIL_SELF_TEST) expected=76 ;;
+            EDIT_DURING_BUILD) expected=1 ;;
+            FAIL_PUBLISH) expected=77 ;;
+        esac
+        status=0
+        env "$failure=yes" "$driver" --coordinator package --final > "$root/package.log" 2>&1 || status=$?
+        if [ "$status" -ne "$expected" ]; then
+            echo "$failure returned $status instead of $expected" >&2
+            cat "$root/package.log" >&2
+            exit 1
+        fi
+        if [ "$failure" = EDIT_DURING_BUILD ]; then grep -Fq 'inputs changed' "$root/package.log"; fi
+        cmp "$root/original" "$app/Contents/Resources/ObimBuildInputs.sha256"
+        test -x "$app/Contents/MacOS/obim-editor"
+    done
+    export DEVELOPER_DIR='/alternate developer tools'
+    "$driver" --coordinator package --final > "$root/package.log"
+    grep -Fq '1|1|1|/alternate developer tools|build --jobs 1' "$root/cargo.log"
+    if cmp -s "$root/original" "$app/Contents/Resources/ObimBuildInputs.sha256"; then exit 1; fi
+    : > "$root/cargo.log"
+    INVALID_INSTALLED_SIGNATURE=yes "$driver" --coordinator package --final > "$root/package.log"
+    test "$(grep -c '^' "$root/cargo.log")" = 1
+    test "$(ls -A dist)" = 'Obim Editor.app'
+}
+
+case "${1:-all}" in
+    roles|lock|iteration|final) "$1" ;;
+    all) roles; lock; iteration; final ;;
+    *) exit 2 ;;
+esac
+echo "Passed iteration checks (${1:-all})"

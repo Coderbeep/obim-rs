@@ -1,0 +1,84 @@
+{
+  "source": "---\ntype: task\ntask-project: Lab\ntask-status: open\ntask-created: 2026-12-24\ntask-title: Study\ntask-stage: doing\ntask-due: 2027-01-03\ntask-priority: medium\ntags: [ a, é ]\nreminders-id: da89dcad-556b-4ce2-a8f2-527c93d2ccef\n---\n\nA private note from Obim.\n",
+  "checkpoint": {
+    "version": 3,
+    "connection": {
+      "sourceId": "local",
+      "calendarId": "list:1"
+    },
+    "engine": {
+      "version": 2,
+      "enabled": false,
+      "sourceId": "local",
+      "syncNotes": true,
+      "notesSyncRevision": 0,
+      "mappings": [
+        {
+          "project": "Inbox",
+          "calendarId": "obim-section:list%3A1:"
+        },
+        {
+          "project": "Lab",
+          "calendarId": "obim-section:list%3A1:lab%2F%E2%98%85",
+          "baseTitle": "Lab",
+          "baseProject": "Lab"
+        }
+      ],
+      "links": {
+        "da89dcad-556b-4ce2-a8f2-527c93d2ccef": {
+          "path": "Old name.md",
+          "reminderId": "native",
+          "externalId": "cloud",
+          "revision": "62",
+          "sourceHash": "dfcdafd658fa600b61104dd9a733ee2ff964b3bd1560d74f2e4defde0a56bd50",
+          "base": {
+            "calendarId": "obim-section:list%3A1:lab%2F%E2%98%85",
+            "title": "[Doing] Study",
+            "dueDate": "2027-01-03",
+            "priority": "medium",
+            "completed": false,
+            "tags": [
+              "a",
+              "é"
+            ],
+            "notes": "\nA private note from Obim.\n"
+          }
+        }
+      }
+    }
+  },
+  "snapshot": {
+    "list": {
+      "id": "list:1",
+      "title": "Research",
+      "sourceId": "local",
+      "sourceTitle": "On My Mac",
+      "writable": true
+    },
+    "sections": [
+      {
+        "id": "lab/★",
+        "title": "Lab"
+      }
+    ],
+    "metadataRevision": "1111111111111111111111111111111111111111111111111111111111111111",
+    "reminders": [
+      {
+        "calendarId": "list:1",
+        "title": "[Doing] Study",
+        "dueDate": "2027-01-03",
+        "priority": "medium",
+        "completed": false,
+        "tags": [
+          "a",
+          "é"
+        ],
+        "notes": "\nA private note from Obim.\n",
+        "id": "native",
+        "externalId": "cloud",
+        "revision": "62",
+        "sectionId": "lab/★"
+      }
+    ]
+  }
+}

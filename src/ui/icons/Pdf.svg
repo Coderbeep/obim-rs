@@ -1,0 +1,7 @@
+<!-- Obim: extracted from Obim FileGlyphs and adapted for a GPUI alpha mask. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+<path fill="black" d="M8 4a3 3 0 0 0 3 3h3v5.5a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 2 12.5v-9A2.5 2.5 0 0 1 4.5 1H8z" opacity=".12"/>
+    <path fill="black" d="M9.5 1a.5.5 0 0 1 .354.146l4 4A.5.5 0 0 1 14 5.5V6h-3a2 2 0 0 1-2-2V1z" opacity=".65"/>
+    <path fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width=".9" d="M7.9 1.6H4.5a1.9 1.9 0 0 0-1.9 1.9v9a1.9 1.9 0 0 0 1.9 1.9H12"/>
+    <rect x=".8" y="8.1" width="14.4" height="6.1" rx="1.25" fill="black"/>
+</svg>

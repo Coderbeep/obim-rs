@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleIdentifier</key><string>com.coderbeep.obim.native-editor</string>
+  <key>CFBundleName</key><string>Obim Editor</string>
+  <key>CFBundleDisplayName</key><string>Obim Editor</string>
+  <key>CFBundleExecutable</key><string>obim-editor</string>
+  <key>CFBundleIconFile</key><string>Obim.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>0.1.0</string>
+  <key>CFBundleVersion</key><string>42</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Obim displays and manages events in the calendars you choose.</string>
+  <key>NSCalendarsUsageDescription</key><string>Obim displays and manages events in the calendars you choose.</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>Sync tasks with the Apple Reminders list you connect.</string>
+  <key>NSRemindersUsageDescription</key><string>Sync tasks with the Apple Reminders list you connect.</string>
+  <key>CFBundleDocumentTypes</key>
+  <array>
+    <dict>
+      <key>CFBundleTypeName</key><string>Folder</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array><string>public.folder</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Markdown</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>md</string><string>markdown</string><string>mkd</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>JSON Canvas</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>canvas</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>PDF Document</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>LSItemContentTypes</key>
+      <array><string>com.adobe.pdf</string></array>
+      <key>CFBundleTypeExtensions</key>
+      <array><string>pdf</string></array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Plain Text</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>txt</string><string>text</string><string>log</string>
+        <string>csv</string><string>tsv</string><string>xml</string><string>toml</string>
+        <string>yaml</string><string>yml</string><string>jsonc</string><string>json5</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>JSON</string>
+      <key>CFBundleTypeRole</key><string>Editor</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>json</string><string>geojson</string><string>jsonld</string>
+        <string>jsonml</string><string>webmanifest</string><string>ipynb</string>
+        <string>gltf</string><string>map</string><string>webapp</string>
+      </array>
+    </dict>
+    <dict>
+      <key>CFBundleTypeName</key><string>Image</string>
+      <key>CFBundleTypeRole</key><string>Viewer</string>
+      <key>LSHandlerRank</key><string>Alternate</string>
+      <key>CFBundleTypeExtensions</key>
+      <array>
+        <string>avif</string><string>bmp</string><string>dib</string><string>gif</string>
+        <string>ico</string><string>jpe</string><string>jpeg</string><string>jpg</string>
+        <string>png</string><string>svg</string><string>svgz</string><string>webp</string>
+      </array>
+    </dict>
+  </array>
+</dict>
+</plist>

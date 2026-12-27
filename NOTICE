@@ -1,0 +1,89 @@
+Obim native editor
+Copyright (c) 2026 Coderbeep
+
+The native-input plumbing in src/surface.rs was
+adapted from the published GPUI 0.2.2 examples/input.rs distributed by
+Zed Industries under
+Apache-2.0, and updated against official Zed commit
+635026fabc38440fce5e1767d125026a17b12012.
+Current source: https://github.com/zed-industries/zed/tree/635026fabc38440fce5e1767d125026a17b12012/crates/gpui
+Original published source: https://docs.rs/crate/gpui/0.2.2/source/examples/input.rs
+The Apache-2.0 license is reproduced in LICENSE-APACHE.
+
+The macOS PDF reader uses the objc2 bindings (objc2-pdf-kit 0.3.2,
+objc2-core-graphics 0.3.2, objc2-javascript-core 0.3.2 and
+objc2-exception-helper 0.1.1) from
+https://github.com/madsmtm/objc2 under Apache-2.0. See LICENSE-APACHE.
+PDFKit, Core Graphics and JavaScriptCore are provided by macOS.
+
+Offline Markdown templates use Obsidian's Knap 0.6.0
+(https://github.com/obsidianmd/knap) and Day.js 1.11.23
+(https://github.com/iamkun/dayjs). See licenses/knap-MIT.txt and
+licenses/dayjs-MIT.txt. scripts/vendor-knap.py reproduces the bundle.
+
+Portable text references use a modified copy of the Mozilla Foundation's
+PDF.js 6.3.289 worker (https://github.com/mozilla/pdf.js, Apache-2.0).
+scripts/vendor-pdf-text.mjs keeps the evaluator, records glyph geometry
+alongside text, removes module loading and packages the standard fonts
+and CMaps. See LICENSE-APACHE and licenses/pdf-text.txt. The compressed
+source uses flate2 1.1.10 (MIT, see licenses/flate2-MIT.txt).
+PDF annotation dictionaries and incremental revisions use lopdf 0.48.0
+(MIT, see licenses/lopdf-MIT.txt).
+
+The remaining original project code is distributed under the MIT license
+reproduced in LICENSE. Dependencies retain their respective licenses.
+
+The standalone Markdown editor includes pulldown-cmark, Ropey, syntect,
+LaTeX-Rust, image and resvg. Corresponding notices are under licenses/.
+LaTeX-Rust embeds STIX Two Math under OFL 1.1 and a modified dvips color
+table. See LaTeX-Rust-NOTICE, STIX-Two-Math-OFL.txt and dvipsnames.tsv.
+The Obim app icon comes from Obim's build/icons/icon.icns.
+The command fixtures were captured with @obim/editor from this project.
+The code block language masks in src/ui/icons/Language*.svg adapt the bundled
+Obim editor icons from @obim/editor (MIT, see LICENSE). The masks use the
+current text color in light and dark themes. The heading picker uses the
+Hash glyph from @pierre/icons under the license listed below.
+
+Local diagrams use mermaid-rs-renderer 0.3.1 (MIT).
+HTML spreadsheet paste uses scraper 0.29.0 (ISC).
+Localized numeric sorting uses ICU4X icu_locale_core, icu_collator and its data
+(Unicode-3.0). See licenses/ for the corresponding notices.
+
+Image attachments use sha2 0.10.9 (MIT) for file names, foreign-types
+0.5.0 (MIT) for the macOS AVIF bridge and tiff 0.11.3 (MIT) for
+clipboard conversion. Their licenses are under licenses/.
+
+Heading anchors and local destinations use regex 1.13.1 and
+percent-encoding 2.3.2. Their MIT licenses are under licenses/.
+
+The file explorer uses icons from @pierre/trees 1.0.0-beta.4 and
+@pierre/icons 0.7.0 (Apache-2.0) and Obim’s PDF, PDF research and remove-bookmark glyphs (MIT).
+Tree and PDF paths have been separated into tintable GPUI masks.
+Note Details uses tintable Paragraph and Flag masks from @pierre/icons.
+The calendar frame omits its fixed numeral to show the selected day.
+Settings uses tintable icons from the same package and adds a plus
+to the Search mask for Zoom.
+See licenses/Pierre-Icons, Pierre-Trees, Pierre-Trees-NOTICE.md and Obim-MIT.
+Directory-relative reads use rustix 1.1.6 under licenses/rustix-MIT.txt.
+
+The native explorer uses notify 9 (CC0), notify-types, async-channel,
+serde and serde_json (MIT). Their licenses are included under licenses/.
+Explorer file and folder search uses nucleo-matcher 0.3.1 (MPL-2.0).
+See licenses/nucleo-matcher-MPL-2.0.txt and https://github.com/helix-editor/nucleo.
+Quick Open uses regex-syntax 0.8.11 for Unicode case folding. Its MIT license
+is included in licenses/regex-MIT.txt.
+
+Task dates use chrono. YAML interpretation uses serde_yaml and unsafe-libyaml.
+See licenses/chrono.txt, serde_yaml-MIT.txt and unsafe-libyaml-MIT.txt.
+Note Details uses saphyr-parser 0.4.1 and arraydeque 0.5.1.
+See licenses/saphyr-parser-MIT.txt and licenses/arraydeque-MIT.txt.
+The note inspector, task controls, workspace commands, settings, focus controls
+and shared menus reuse @pierre/icons (Apache-2.0). The board also
+uses Obim’s task board glyph. The tab and file menus use
+Obim’s OpenInNewPane glyph (MIT, see licenses/Obim-MIT). Shared masks
+live in src/ui/icons. The Cut, Paste, Undo and Redo paths were drawn for this
+application.
+
+The Apple Reminders bridge comes from Obim (MIT, licenses/Obim-MIT).
+Its section and tag adapter is adapted from RemCTL, copyright (c) 2026
+RemCTL contributors. See licenses/RemCTL-LICENSE.txt for the MIT license.

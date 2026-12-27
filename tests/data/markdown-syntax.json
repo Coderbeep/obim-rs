@@ -1,0 +1,3113 @@
+[
+  {
+    "source": "---\nkey: value\n\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---\nkey: value\n---\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "task:6-6",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\nkey: value\n--- \n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "task:6-6",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\nkey: value\n...\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---\nkey: value\n----\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:1-2",
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---  \nkey: value\n\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---  \nkey: value\n---\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "task:6-6",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---  \nkey: value\n--- \n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "task:6-6",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---  \nkey: value\n...\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---  \nkey: value\n----\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:1-2",
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---\t\nkey: value\n\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---\t\nkey: value\n---\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "task:6-6",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\t\nkey: value\n--- \n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "task:6-6",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\t\nkey: value\n...\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---\t\nkey: value\n----\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:1-2",
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": " ---\nkey: value\n\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": " ---\nkey: value\n---\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:1-2",
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": " ---\nkey: value\n--- \n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:1-2",
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": " ---\nkey: value\n...\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": " ---\nkey: value\n----\n\n## After\n\n- [x] ok\n",
+    "facts": [
+      "h2:1-2",
+      "h2:4-4",
+      "rule:0-0",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "---\n---\n# Title",
+    "facts": [
+      "h1:2-2",
+      "yaml:0-1"
+    ]
+  },
+  {
+    "source": "---\n\n# First\n\n- [ ] task",
+    "facts": [
+      "h1:2-2",
+      "rule:0-0",
+      "task:4-4"
+    ]
+  },
+  {
+    "source": "Before\n\n---\n\n# Title",
+    "facts": [
+      "h1:4-4",
+      "rule:2-2"
+    ]
+  },
+  {
+    "source": "$$\nnot closed\n\n## Notes\n\n$$x$$",
+    "facts": [
+      "block@25..30",
+      "h2:3-3"
+    ]
+  },
+  {
+    "source": "a $x$ b $$y$$ **words**",
+    "facts": [
+      "display@8..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "$x$ and $y$",
+    "facts": [
+      "inline@0..3",
+      "inline@8..11"
+    ]
+  },
+  {
+    "source": "Price $5.00 and $6.00 each",
+    "facts": [
+      "inline@6..17"
+    ]
+  },
+  {
+    "source": "Before $$ after",
+    "facts": []
+  },
+  {
+    "source": "\\$literal\\$",
+    "facts": []
+  },
+  {
+    "source": "a $x\\$y$ b",
+    "facts": [
+      "inline@2..8"
+    ]
+  },
+  {
+    "source": "a $ x $ b",
+    "facts": [
+      "inline@2..7"
+    ]
+  },
+  {
+    "source": "a $$$x$$$ b",
+    "facts": [
+      "display@2..8"
+    ]
+  },
+  {
+    "source": "a $x$2",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "$x\ny$",
+    "facts": [
+      "inline@0..5"
+    ]
+  },
+  {
+    "source": "`$x$` outside $y$",
+    "facts": [
+      "inline@14..17"
+    ]
+  },
+  {
+    "source": "[name](https://a.com/$x$) $f$",
+    "facts": [
+      "inline@26..29"
+    ]
+  },
+  {
+    "source": "~~~math\n$x$\n~~~\n\n# Title",
+    "facts": [
+      "code:0-2",
+      "h1:4-4"
+    ]
+  },
+  {
+    "source": "    $x$\n\n## Tail",
+    "facts": [
+      "code:0-0",
+      "h2:2-2"
+    ]
+  },
+  {
+    "source": "before\n$$\n# x\n---\n$$\nafter",
+    "facts": [
+      "block@7..20"
+    ]
+  },
+  {
+    "source": "$$\nx\n\n y\n$$\n\n- [ ] check",
+    "facts": [
+      "block@0..11",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "$$\nx\n~~~\n$$\n~~~\n\n## Next",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "$$\nx\n> $$\n\n## Next",
+    "facts": [
+      "h2:4-4"
+    ]
+  },
+  {
+    "source": "> $$\nno quote\n> $$\n\n**after**",
+    "facts": []
+  },
+  {
+    "source": "x\n===\n\n## Title\n\n---",
+    "facts": [
+      "h1:0-1",
+      "h2:3-3",
+      "rule:5-5"
+    ]
+  },
+  {
+    "source": "Before\n\nA|B\n-|-\n$x$|**a**\n\nAfter",
+    "facts": [
+      "grid:2-4",
+      "inline@16..19"
+    ]
+  },
+  {
+    "source": "1. [ ] plan\n2. [x] done\n\n- [ ] open\n",
+    "facts": [
+      "task:0-0",
+      "task:1-1",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "a\n\n$$x$$ text **strong** and $y$",
+    "facts": [
+      "display@3..8",
+      "inline@29..32"
+    ]
+  },
+  {
+    "source": "a\n\n  $$x$$  \n\nb",
+    "facts": [
+      "block@5..10"
+    ]
+  },
+  {
+    "source": "A\n\n$$\n$$\n\nB",
+    "facts": [
+      "block@3..8"
+    ]
+  },
+  {
+    "source": "x\n\n$$y$$ and $$z$$",
+    "facts": [
+      "display@13..18",
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "Top\n\n$$ a\nb\n$$\n\nBottom",
+    "facts": [
+      "block@5..14"
+    ]
+  },
+  {
+    "source": "Top\n\n$$\nnot closed\n\n# Section\n\n- [x] Keep",
+    "facts": [
+      "h1:5-5",
+      "task:7-7"
+    ]
+  },
+  {
+    "source": "###Title\n\n### Title ###\n\n# 1\n\n# 2",
+    "facts": [
+      "h1:4-4",
+      "h1:6-6",
+      "h3:2-2"
+    ]
+  },
+  {
+    "source": "~~~md\n\n# Title\n\n- [x] Thing\n\n$$x$$\n\n~~~",
+    "facts": [
+      "code:0-8"
+    ]
+  },
+  {
+    "source": "a\n\n> - [ ] cat\n> - [x] dog",
+    "facts": [
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "#Title\n\nTitle\n---",
+    "facts": [
+      "h2:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n~~~\nvalue\n",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "~~not a block~~\n\n> ## Header\n> **note**",
+    "facts": [
+      "h2:2-2"
+    ]
+  },
+  {
+    "source": "one $x$ two\n\n* * *\n\n# Last",
+    "facts": [
+      "h1:4-4",
+      "inline@4..7",
+      "rule:2-2"
+    ]
+  },
+  {
+    "source": "a\n\n> Quote\n>\n> ~~~go\n> fmt.Println(1)\n> ~~~\n\n## More",
+    "facts": [
+      "code:4-6",
+      "h2:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$x+1$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@8..15",
+      "h2:4-4",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$\nx+1\n$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@8..17",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$\n  a+b\n  c+d\n$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@8..25",
+      "h2:7-7",
+      "task:9-9"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$\nx\n\n y\n$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@8..19",
+      "h2:8-8",
+      "task:10-10"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$x$$ followed by $y$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "display@8..13",
+      "h2:4-4",
+      "inline@26..29",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$\n  x\n  $$  \n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@8..19",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n$$\nopen\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "h2:5-5",
+      "task:7-7"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$x+1$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..17",
+      "h2:4-4",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$\n> x+1\n> $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..23",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$\n>   a+b\n>   c+d\n> $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..33",
+      "h2:7-7",
+      "task:9-9"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$\n> x\n> \n>  y\n> $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..29",
+      "h2:8-8",
+      "task:10-10"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$x$$ followed by $y$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "display@10..15",
+      "h2:4-4",
+      "inline@28..31",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$\n>   x\n>   $$  \n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..25",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> $$\n> open\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "h2:5-5",
+      "task:7-7"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$x+1$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@12..19",
+      "h2:4-4",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$\n> > x+1\n> > $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@12..29",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$\n> >   a+b\n> >   c+d\n> > $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@12..41",
+      "h2:7-7",
+      "task:9-9"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$\n> > x\n> > \n> >  y\n> > $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@12..39",
+      "h2:8-8",
+      "task:10-10"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$x$$ followed by $y$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "display@12..17",
+      "h2:4-4",
+      "inline@30..33",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$\n> >   x\n> >   $$  \n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@12..31",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > $$\n> > open\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "h2:5-5",
+      "task:7-7"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$x+1$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..17",
+      "h2:4-4",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$\n>>x+1\n>>$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..23",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$\n>>  a+b\n>>  c+d\n>>$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..33",
+      "h2:7-7",
+      "task:9-9"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$\n>>x\n>>\n>> y\n>>$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..29",
+      "h2:8-8",
+      "task:10-10"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$x$$ followed by $y$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "display@10..15",
+      "h2:4-4",
+      "inline@28..31",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$\n>>  x\n>>  $$  \n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@10..25",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n>>$$\n>>open\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "h2:5-5",
+      "task:7-7"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$x+1$$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@18..25",
+      "h2:4-4",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$\n> > > > > x+1\n> > > > > $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@18..47",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$\n> > > > >   a+b\n> > > > >   c+d\n> > > > > $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@18..65",
+      "h2:7-7",
+      "task:9-9"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$\n> > > > > x\n> > > > > \n> > > > >  y\n> > > > > $$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@18..69",
+      "h2:8-8",
+      "task:10-10"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$x$$ followed by $y$\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "display@18..23",
+      "h2:4-4",
+      "inline@36..39",
+      "task:6-6"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$\n> > > > >   x\n> > > > >   $$  \n\n## After\n\n- [ ] keep",
+    "facts": [
+      "block@18..49",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "α🪐\n\n> > > > > $$\n> > > > > open\n\n## After\n\n- [ ] keep",
+    "facts": [
+      "h2:5-5",
+      "task:7-7"
+    ]
+  },
+  {
+    "source": "-",
+    "facts": []
+  },
+  {
+    "source": "--",
+    "facts": []
+  },
+  {
+    "source": "---",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\n",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nt",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nti",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntit",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitl",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle:",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: ",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a ",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$",
+    "facts": [
+      "inline@13..16",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n",
+    "facts": [
+      "inline@13..16",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n-",
+    "facts": [
+      "h2:1-2",
+      "inline@13..16",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n--",
+    "facts": [
+      "h2:1-2",
+      "inline@13..16",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---",
+    "facts": [
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n",
+    "facts": [
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n",
+    "facts": [
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n#",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# ",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# F",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# Fi",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# Fir",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# Firs",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~",
+    "facts": [
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~",
+    "facts": [
+      "code:6-6",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~m",
+    "facts": [
+      "code:6-6",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md",
+    "facts": [
+      "code:6-6",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n",
+    "facts": [
+      "code:6-6",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n$",
+    "facts": [
+      "code:6-7",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n$$",
+    "facts": [
+      "code:6-7",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n$$\n",
+    "facts": [
+      "code:6-7",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n$$\n~",
+    "facts": [
+      "code:6-8",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n$$\n~~",
+    "facts": [
+      "code:6-8",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "---\ntitle: a $b$\n---\n\n# First\n\n~~~md\n$$\n~~~",
+    "facts": [
+      "code:6-8",
+      "h1:4-4",
+      "yaml:0-2"
+    ]
+  },
+  {
+    "source": "A",
+    "facts": []
+  },
+  {
+    "source": "A ",
+    "facts": []
+  },
+  {
+    "source": "A $",
+    "facts": []
+  },
+  {
+    "source": "A $x",
+    "facts": []
+  },
+  {
+    "source": "A $x$",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ ",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ a",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ an",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and ",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ ",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ w",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ wi",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ wit",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with ",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$",
+    "facts": [
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$,",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, ",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, t",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, th",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, the",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then ",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$Q",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$Q(",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$Q(t",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$Q(t)",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$Q(t)$",
+    "facts": [
+      "display@19..27",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "A $x$ and $y$ with $$P(t)$$, then $$Q(t)$$",
+    "facts": [
+      "display@19..27",
+      "display@34..42",
+      "inline@10..13",
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "B",
+    "facts": []
+  },
+  {
+    "source": "Be",
+    "facts": []
+  },
+  {
+    "source": "Bef",
+    "facts": []
+  },
+  {
+    "source": "Befo",
+    "facts": []
+  },
+  {
+    "source": "Befor",
+    "facts": []
+  },
+  {
+    "source": "Before",
+    "facts": []
+  },
+  {
+    "source": "Before\n",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n>",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> ",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n>",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> ",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\f",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\fr",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\fra",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n>",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> ",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $",
+    "facts": []
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$",
+    "facts": [
+      "block@10..31"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n",
+    "facts": [
+      "block@10..31"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n",
+    "facts": [
+      "block@10..31"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n#",
+    "facts": [
+      "block@10..31",
+      "h1:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n##",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## ",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## N",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Ne",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Nex",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n-",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- ",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- [",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- [x",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- [x]",
+    "facts": [
+      "block@10..31",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- [x] ",
+    "facts": [
+      "block@10..31",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- [x] o",
+    "facts": [
+      "block@10..31",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "Before\n\n> $$\n> \\frac{a}{b}\n> $$\n\n## Next\n\n- [x] ok",
+    "facts": [
+      "block@10..31",
+      "h2:6-6",
+      "task:8-8"
+    ]
+  },
+  {
+    "source": "a",
+    "facts": []
+  },
+  {
+    "source": "a\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nf",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfi",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfir",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirs",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\ns",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nse",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsec",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nseco",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecon",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$",
+    "facts": []
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$$",
+    "facts": [
+      "block@3..24"
+    ]
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$$\n",
+    "facts": [
+      "block@3..24"
+    ]
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$$\n\n",
+    "facts": [
+      "block@3..24"
+    ]
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$$\n\n-",
+    "facts": [
+      "block@3..24"
+    ]
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$$\n\n--",
+    "facts": [
+      "block@3..24"
+    ]
+  },
+  {
+    "source": "a\n\n$$\n\nfirst\n\nsecond\n\n$$\n\n---",
+    "facts": [
+      "block@3..24",
+      "rule:10-10"
+    ]
+  },
+  {
+    "source": "#",
+    "facts": [
+      "h1:0-0"
+    ]
+  },
+  {
+    "source": "##",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## ",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## S",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sk",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky ",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1.",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. ",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ]",
+    "facts": [
+      "h2:0-0"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] ",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] l",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] lo",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] loo",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2.",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. ",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x]",
+    "facts": [
+      "h2:0-0",
+      "task:2-2"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] ",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] w",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] wr",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] wri",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] writ",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n\n",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n\n*",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n\n* ",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n\n* *",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n\n* * ",
+    "facts": [
+      "h2:0-0",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "## Sky 🪐\n\n1. [ ] look\n2. [x] write\n\n* * *",
+    "facts": [
+      "h2:0-0",
+      "rule:5-5",
+      "task:2-2",
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "a",
+    "facts": []
+  },
+  {
+    "source": "a\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n",
+    "facts": []
+  },
+  {
+    "source": "a\n\n`",
+    "facts": []
+  },
+  {
+    "source": "a\n\n``",
+    "facts": []
+  },
+  {
+    "source": "a\n\n```",
+    "facts": [
+      "code:2-2"
+    ]
+  },
+  {
+    "source": "a\n\n```t",
+    "facts": [
+      "code:2-2"
+    ]
+  },
+  {
+    "source": "a\n\n```te",
+    "facts": [
+      "code:2-2"
+    ]
+  },
+  {
+    "source": "a\n\n```tex",
+    "facts": [
+      "code:2-2"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n",
+    "facts": [
+      "code:2-2"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ ",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ a",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ an",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and ",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n",
+    "facts": [
+      "code:2-3"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n`",
+    "facts": [
+      "code:2-4"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n``",
+    "facts": [
+      "code:2-4"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```",
+    "facts": [
+      "code:2-4"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n",
+    "facts": [
+      "code:2-4"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n",
+    "facts": [
+      "code:2-4"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n#",
+    "facts": [
+      "code:2-4",
+      "h1:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n##",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n## ",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n## A",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n## Af",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n## Aft",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n## Afte",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "a\n\n```tex\n$x$ and $$y$$\n```\n\n## After",
+    "facts": [
+      "code:2-4",
+      "h2:6-6"
+    ]
+  },
+  {
+    "source": "-",
+    "facts": []
+  },
+  {
+    "source": "--",
+    "facts": []
+  },
+  {
+    "source": "---",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\n",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nn",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nna",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nnam",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname:",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: ",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: t",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: te",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: tex",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n.",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n..",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n",
+    "facts": [
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n#",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# ",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# H",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# He",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Hea",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Head",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Headi",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Headin",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n-",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n--",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n---",
+    "facts": [
+      "yaml:0-4"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n---\n",
+    "facts": [
+      "yaml:0-4"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n---\n\n",
+    "facts": [
+      "yaml:0-4"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n---\n\n$",
+    "facts": [
+      "yaml:0-4"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n---\n\n$x",
+    "facts": [
+      "yaml:0-4"
+    ]
+  },
+  {
+    "source": "---\nname: text\n...\n# Heading\n---\n\n$x$",
+    "facts": [
+      "inline@34..37",
+      "yaml:0-4"
+    ]
+  },
+  {
+    "source": "$",
+    "facts": []
+  },
+  {
+    "source": "$$",
+    "facts": []
+  },
+  {
+    "source": "$$\n",
+    "facts": []
+  },
+  {
+    "source": "$$\na",
+    "facts": []
+  },
+  {
+    "source": "$$\na+",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n>",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> ",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n>",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> ",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n>",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> ",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $",
+    "facts": []
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$",
+    "facts": [
+      "block@10..21"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n",
+    "facts": [
+      "block@10..21"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n",
+    "facts": [
+      "block@10..21"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n#",
+    "facts": [
+      "block@10..21",
+      "h1:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n##",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n## ",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n## t",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n## ti",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n## tit",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n## titl",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "$$\na+b\n\n> $$\n> x\n> $$\n\n## title",
+    "facts": [
+      "block@10..21",
+      "h2:7-7"
+    ]
+  },
+  {
+    "source": "A",
+    "facts": []
+  },
+  {
+    "source": "A\n",
+    "facts": []
+  },
+  {
+    "source": "A\n\n",
+    "facts": []
+  },
+  {
+    "source": "A\n\n$",
+    "facts": []
+  },
+  {
+    "source": "A\n\n$$",
+    "facts": []
+  },
+  {
+    "source": "A\n\n$$x",
+    "facts": []
+  },
+  {
+    "source": "A\n\n$$x$",
+    "facts": []
+  },
+  {
+    "source": "A\n\n$$x$$",
+    "facts": [
+      "block@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ ",
+    "facts": [
+      "block@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ w",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ wo",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ wor",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ word",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words ",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y",
+    "facts": [
+      "display@3..8"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$",
+    "facts": [
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n#",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "h1:6-6",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n# ",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "h1:6-6",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n# L",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "h1:6-6",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n# La",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "h1:6-6",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n# Las",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "h1:6-6",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": "A\n\n$$x$$ words $y$\n\n$$x$$\n\n# Last",
+    "facts": [
+      "block@20..25",
+      "display@3..8",
+      "h1:6-6",
+      "inline@15..18"
+    ]
+  },
+  {
+    "source": ">",
+    "facts": []
+  },
+  {
+    "source": "> ",
+    "facts": []
+  },
+  {
+    "source": "> >",
+    "facts": []
+  },
+  {
+    "source": "> > ",
+    "facts": []
+  },
+  {
+    "source": "> > $",
+    "facts": []
+  },
+  {
+    "source": "> > $\n",
+    "facts": []
+  },
+  {
+    "source": "> > $\n>",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> ",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> >",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > ",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $",
+    "facts": [
+      "inline@4..11"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n>",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> ",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> >",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > ",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n>",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> ",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> >",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > ",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $",
+    "facts": []
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$",
+    "facts": [
+      "block@10..26"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n",
+    "facts": [
+      "block@10..26"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n",
+    "facts": [
+      "block@10..26"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n#",
+    "facts": [
+      "block@10..26",
+      "h1:5-5"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n##",
+    "facts": [
+      "block@10..26",
+      "h2:5-5"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n## ",
+    "facts": [
+      "block@10..26",
+      "h2:5-5"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n## T",
+    "facts": [
+      "block@10..26",
+      "h2:5-5"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n## Te",
+    "facts": [
+      "block@10..26",
+      "h2:5-5"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n## Tes",
+    "facts": [
+      "block@10..26",
+      "h2:5-5"
+    ]
+  },
+  {
+    "source": "> > $\n> > $$\n> > α\n> > $$\n\n## Test",
+    "facts": [
+      "block@10..26",
+      "h2:5-5"
+    ]
+  },
+  {
+    "source": "a $x$ at $y$",
+    "facts": [
+      "inline@2..5",
+      "inline@9..12"
+    ]
+  },
+  {
+    "source": "Cost: $5 and $7",
+    "facts": [
+      "inline@6..14"
+    ]
+  },
+  {
+    "source": "a $x + y$ end",
+    "facts": [
+      "inline@2..9"
+    ]
+  },
+  {
+    "source": "x $ x $ y",
+    "facts": [
+      "inline@2..7"
+    ]
+  },
+  {
+    "source": "a $x\n y$ z",
+    "facts": [
+      "inline@2..8"
+    ]
+  },
+  {
+    "source": "# Title $x$",
+    "facts": [
+      "h1:0-0",
+      "inline@8..11"
+    ]
+  },
+  {
+    "source": "Top\n\n$x$ **$y$** `$z$`",
+    "facts": [
+      "inline@11..14",
+      "inline@5..8"
+    ]
+  },
+  {
+    "source": "a $$x$$ $$y$$",
+    "facts": [
+      "display@2..7",
+      "display@8..13"
+    ]
+  },
+  {
+    "source": "Top\n\n- $$\n  x\n  $$",
+    "facts": [
+      "block@7..18"
+    ]
+  },
+  {
+    "source": "$$$$",
+    "facts": [
+      "block@0..4"
+    ]
+  },
+  {
+    "source": "a $$$x$$$ b",
+    "facts": [
+      "display@2..8"
+    ]
+  },
+  {
+    "source": "$$a$$b$$c$$",
+    "facts": [
+      "display@0..5",
+      "display@6..11"
+    ]
+  },
+  {
+    "source": "$$a\nb\n$$",
+    "facts": [
+      "block@0..8"
+    ]
+  },
+  {
+    "source": "a $x$2",
+    "facts": [
+      "inline@2..5"
+    ]
+  },
+  {
+    "source": "a $x\\$y$ b",
+    "facts": [
+      "inline@2..8"
+    ]
+  },
+  {
+    "source": "a\n\n> $$\n> x\n> > y\n> $$",
+    "facts": [
+      "block@5..22"
+    ]
+  },
+  {
+    "source": "> $$\n> x\nplain\n> $$",
+    "facts": []
+  },
+  {
+    "source": " # A\n\n***\n\n_ _ _",
+    "facts": [
+      "h1:0-0",
+      "rule:2-2",
+      "rule:4-4"
+    ]
+  },
+  {
+    "source": "`not a task - [ ]`",
+    "facts": []
+  },
+  {
+    "source": "x\n\n- [ ]\n- [X] y",
+    "facts": [
+      "task:3-3"
+    ]
+  },
+  {
+    "source": "### Heading ###\n\n> ## Quote",
+    "facts": [
+      "h2:2-2",
+      "h3:0-0"
+    ]
+  },
+  {
+    "source": "---\n...\n\n# Y\n\n- [x] t\n",
+    "facts": [
+      "h1:3-3",
+      "rule:0-0",
+      "task:5-5"
+    ]
+  },
+  {
+    "source": "a\n\n> y\n> ---\n\nend",
+    "facts": [
+      "h2:2-3"
+    ]
+  },
+  {
+    "source": "abc\n\n---\n\n---",
+    "facts": [
+      "rule:2-2",
+      "rule:4-4"
+    ]
+  },
+  {
+    "source": "a\n\n| A | B |\n| :- | -: |\n| a\\|b | $c$ |",
+    "facts": [
+      "grid:2-4",
+      "inline@34..37"
+    ]
+  },
+  {
+    "source": "~~not strike~~ and $x$\n\n# Next",
+    "facts": [
+      "h1:2-2",
+      "inline@19..22"
+    ]
+  }
+]

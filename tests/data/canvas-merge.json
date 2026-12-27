@@ -1,0 +1,15 @@
+{
+  "nodes": [
+    {"id":"observing","type":"group","x":34,"y":-238,"width":414,"height":476,"label":"Next clear night","color":"5"},
+    {"id":"notes","type":"file","x":-448,"y":-238,"width":352,"height":226,"file":"field-notes.md"},
+    {"id":"optics","type":"file","x":-448,"y":62,"width":352,"height":176,"file":"shapes.excalidraw"},
+    {"id":"sky","type":"file","x":60,"y":-184,"width":362,"height":96,"file":"track.svg"},
+    {"id":"plan","type":"text","x":60,"y":-58,"width":362,"height":142,"color":"5","text":"## Plan\n\nCheck **focus**."},
+    {"id":"question","type":"text","x":60,"y":112,"width":362,"height":100,"color":"3","text":"**Question**\n\nIs the preview current?"}
+  ],
+  "edges": [
+    {"id":"compare","fromNode":"notes","fromSide":"right","toNode":"plan","toSide":"left","label":"Reframe","color":"5"},
+    {"id":"setup","fromNode":"optics","fromSide":"right","toNode":"question","toSide":"left"},
+    {"id":"camera","fromNode":"notes","fromSide":"bottom","toNode":"optics","toSide":"top","toEnd":"none"}
+  ]
+}

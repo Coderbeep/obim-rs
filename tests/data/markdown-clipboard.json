@@ -1,0 +1,8724 @@
+[
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "Start  end",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "Start https://example.test/a_(b)?x=1&z=2 end",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          40,
+          40
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "Start  end",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "Start | A   | B   |\n| --- | --- |\n| cat | dog | end",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          47,
+          47
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "Start  end",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          6
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "Start https://example.test/a_(b)?x=1&z=2 end",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          40,
+          40
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "α old 🌎",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "α [old](<https://example.test/a_(b)?x=1\\&z=2>) 🌎",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          47,
+          47
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "α old 🌎",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "α | A   | B   |\n| --- | --- |\n| cat | dog | 🌎",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "α old 🌎",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "α https://example.test/a_(b)?x=1&z=2 🌎",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old\nand new",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old\nand new](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          52,
+          52
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old\nand new",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old\nand new",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "**old**",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[**old**](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "**old**",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "**old**",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "**old**",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "**[old](<https://example.test/a_(b)?x=1\\&z=2>)**",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          46,
+          46
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "**old**",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "**| A   | B   |\n| --- | --- |\n| cat | dog |**",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "**old**",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "**https://example.test/a_(b)?x=1&z=2**",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          36,
+          36
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`old`",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "`https://example.test/a_(b)?x=1&z=2`",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`old`",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "`A    B\ncat    dog`",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          18,
+          18
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`old`",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "`https://example.test/a_(b)?x=1&z=2`",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "```rust\nhttps://example.test/a_(b)?x=1&z=2\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "```rust\nA    B\ncat    dog\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          25,
+          25
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "```rust\nhttps://example.test/a_(b)?x=1&z=2\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "    old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          4
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "    https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          38,
+          38
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "    old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          4
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "    A    B\ncat    dog",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          21,
+          21
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "    old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          4
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "    https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          38,
+          38
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "$old$",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "$https://example.test/a_(b)?x=1&z=2$",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "$old$",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "$A    B\ncat    dog$",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          18,
+          18
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "$old$",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "$https://example.test/a_(b)?x=1&z=2$",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "$$\nold\n$$",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "$$\nhttps://example.test/a_(b)?x=1&z=2\n$$",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "$$\nold\n$$",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "$$\nA    B\ncat    dog\n$$",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          20,
+          20
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "$$\nold\n$$",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "$$\nhttps://example.test/a_(b)?x=1&z=2\n$$",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "---\ntitle: old\n---\ntext",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          11
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "---\ntitle: https://example.test/a_(b)?x=1&z=2\n---\ntext",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          45,
+          45
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "---\ntitle: old\n---\ntext",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          11
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "---\ntitle: A    B\ncat    dog\n---\ntext",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          28,
+          28
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "---\ntitle: old\n---\ntext",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          11
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "---\ntitle: https://example.test/a_(b)?x=1&z=2\n---\ntext",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          45,
+          45
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<!-- old -->",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          5
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "<!-- https://example.test/a_(b)?x=1&z=2 -->",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          39,
+          39
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<!-- old -->",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          5
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "<!-- A    B\ncat    dog -->",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          22,
+          22
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<!-- old -->",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          5
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "<!-- https://example.test/a_(b)?x=1&z=2 -->",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          39,
+          39
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <!-- old -->",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "text <!-- https://example.test/a_(b)?x=1&z=2 -->",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <!-- old -->",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "text <!-- A    B\ncat    dog -->",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          27,
+          27
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <!-- old -->",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "text <!-- https://example.test/a_(b)?x=1&z=2 -->",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<aside>\nold\n</aside>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "<aside>\nhttps://example.test/a_(b)?x=1&z=2\n</aside>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<aside>\nold\n</aside>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "<aside>\nA    B\ncat    dog\n</aside>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          25,
+          25
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<aside>\nold\n</aside>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "<aside>\nhttps://example.test/a_(b)?x=1&z=2\n</aside>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <a href=\"old\">go</a>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          14
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "text <a href=\"https://example.test/a_(b)?x=1&z=2\">go</a>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <a href=\"old\">go</a>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          14
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "text <a href=\"| A   | B   |\n| --- | --- |\n| cat | dog |\">go</a>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          55,
+          55
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <a href=\"old\">go</a>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          14
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "text <a href=\"https://example.test/a_(b)?x=1&z=2\">go</a>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <i>old</i>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "text <i>[old](<https://example.test/a_(b)?x=1\\&z=2>)</i>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          52,
+          52
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <i>old</i>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "text <i>| A   | B   |\n| --- | --- |\n| cat | dog |</i>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          49,
+          49
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "text <i>old</i>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "text <i>https://example.test/a_(b)?x=1&z=2</i>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "before [[old|name]] after",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          12,
+          9
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "before [[https://example.test/a_(b)?x=1&z=2|name]] after",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "before [[old|name]] after",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          12,
+          9
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "before [[| A   | B   |\n| --- | --- |\n| cat | dog ||name]] after",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          50,
+          50
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "before [[old|name]] after",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          12,
+          9
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "before [[https://example.test/a_(b)?x=1&z=2|name]] after",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![[old.png]]",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "![[https://example.test/a_(b)?x=1&z=2.png]]",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![[old.png]]",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "![[| A   | B   |\n| --- | --- |\n| cat | dog |.png]]",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![[old.png]]",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "![[https://example.test/a_(b)?x=1&z=2.png]]",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![old](file.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![old](file.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![old](file.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![old](file.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "![https://example.test/a_(b)?x=1&z=2](file.png)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          36,
+          36
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![old](file.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "![| A   | B   |\n| --- | --- |\n| cat | dog |](file.png)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![old](file.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          5,
+          2
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "![https://example.test/a_(b)?x=1&z=2](file.png)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          36,
+          36
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old]()",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old]()",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |]()",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old]()",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2]()",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](<> )",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old](<https://example.test/a_(b)?x=1\\&z=2> )",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          45,
+          45
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](<> )",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |](<> )",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](<> )",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](<> )",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md \"caption\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[old](<https://example.test/a_(b)?x=1\\&z=2> \"caption\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          54,
+          54
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md \"caption\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |](file.md \"caption\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old](file.md \"caption\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](file.md \"caption\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[**old**](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[**https://example.test/a_(b)?x=1&z=2**](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[**old**](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[**| A   | B   |\n| --- | --- |\n| cat | dog |**](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[**old**](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          6,
+          3
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[**https://example.test/a_(b)?x=1&z=2**](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          37,
+          37
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[**old**](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[**old**](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[**old**](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[**old**](file.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](file.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](| A   | B   |\n| --- | --- |\n| cat | dog |)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          10,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          10,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](| A   | B   |\n| --- | --- |\n| cat | dog |.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          10,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2.md)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](<old.md>)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](<old.md>)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](<| A   | B   |\n| --- | --- |\n| cat | dog |>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          49,
+          49
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](<old.md>)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](<old.md>)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          15,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](<old.md>)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          15,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](| A   | B   |\n| --- | --- |\n| cat | dog |)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](<old.md>)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          15,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](\nold.md\n\"title\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](\n<https://example.test/a_(b)?x=1\\&z=2>\n\"title\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          45,
+          45
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](\nold.md\n\"title\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](\n| A   | B   |\n| --- | --- |\n| cat | dog |\n\"title\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          49,
+          49
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](\nold.md\n\"title\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](\nhttps://example.test/a_(b)?x=1&z=2\n\"title\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![a](old name.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "![a](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![a](old name.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "![a](| A   | B   |\n| --- | --- |\n| cat | dog |)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          46,
+          46
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![a](old name.png)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "![a](https://example.test/a_(b)?x=1&z=2)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          39,
+          39
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![a](old name.png \"title\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "![a](<https://example.test/a_(b)?x=1\\&z=2> \"title\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![a](old name.png \"title\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "![a](| A   | B   |\n| --- | --- |\n| cat | dog | \"title\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          46,
+          46
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "![a](old name.png \"title\")",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          17,
+          5
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "![a](https://example.test/a_(b)?x=1&z=2 \"title\")",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          39,
+          39
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md \"title\"",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2> \"title\"",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md \"title\"",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](| A   | B   |\n| --- | --- |\n| cat | dog | \"title\"",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old.md \"title\"",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2 \"title\"",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old (copy).md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          20,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[name](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old (copy).md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          20,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[name](| A   | B   |\n| --- | --- |\n| cat | dog |)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[name](old (copy).md)",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          20,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[name](https://example.test/a_(b)?x=1&z=2)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old][ref]\n\n[ref]: target",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2][ref]\n\n[ref]: target",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old][ref]\n\n[ref]: target",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |][ref]\n\n[ref]: target",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[old][ref]\n\n[ref]: target",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          4,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2][ref]\n\n[ref]: target",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[ref]: old.md",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[ref]: <https://example.test/a_(b)?x=1\\&z=2>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[ref]: old.md",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[ref]: | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          48,
+          48
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[ref]: old.md",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          7
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[ref]: https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[ref]: <old.md> \"title\"",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[ref]: <https://example.test/a_(b)?x=1\\&z=2> \"title\"",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[ref]: <old.md> \"title\"",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[ref]: <| A   | B   |\n| --- | --- |\n| cat | dog |> \"title\"",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          49,
+          49
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[ref]: <old.md> \"title\"",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[ref]: <https://example.test/a_(b)?x=1&z=2> \"title\"",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "https://example.test/old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          24,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "https://example.test/old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          24,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "https://example.test/old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          24,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<https://example.test/old>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          25,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "<https://example.test/a_(b)?x=1&z=2>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<https://example.test/old>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          25,
+          1
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "<| A   | B   |\n| --- | --- |\n| cat | dog |>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "<https://example.test/old>",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          25,
+          1
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "<https://example.test/a_(b)?x=1&z=2>",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "www.example.test",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "www.example.test",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "www.example.test",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          0
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and right",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          14,
+          9
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[left](<https://example.test/a_(b)?x=1\\&z=2>) and [right](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          45,
+          45
+        ],
+        [
+          96,
+          96
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and right",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          14,
+          9
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and right",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          14,
+          9
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2 and https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          34,
+          34
+        ],
+        [
+          73,
+          73
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and ",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[left](<https://example.test/a_(b)?x=1\\&z=2>) and https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          45,
+          45
+        ],
+        [
+          84,
+          84
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and ",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and ",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2 and https://example.test/a_(b)?x=1&z=2",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          34,
+          34
+        ],
+        [
+          73,
+          73
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and `right`",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          15,
+          10
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[left](<https://example.test/a_(b)?x=1\\&z=2>) and `https://example.test/a_(b)?x=1&z=2`",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          45,
+          45
+        ],
+        [
+          85,
+          85
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and `right`",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          15,
+          10
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "A    B\ncat    dog and `A    B\ncat    dog`",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          40,
+          40
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left and `right`",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          15,
+          10
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2 and `https://example.test/a_(b)?x=1&z=2`",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          34,
+          34
+        ],
+        [
+          74,
+          74
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left\n\n```rust\nold\n```",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          17,
+          14
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[left](<https://example.test/a_(b)?x=1\\&z=2>)\n\n```rust\nhttps://example.test/a_(b)?x=1&z=2\n```",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          45,
+          45
+        ],
+        [
+          89,
+          89
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left\n\n```rust\nold\n```",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          17,
+          14
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "A    B\ncat    dog\n\n```rust\nA    B\ncat    dog\n```",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "left\n\n```rust\nold\n```",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          0
+        ],
+        [
+          17,
+          14
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2\n\n```rust\nhttps://example.test/a_(b)?x=1&z=2\n```",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          34,
+          34
+        ],
+        [
+          78,
+          78
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[label](old.md)",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          6,
+          1
+        ],
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          35,
+          35
+        ],
+        [
+          74,
+          74
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[label](old.md)",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          6,
+          1
+        ],
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |](| A   | B   |\n| --- | --- |\n| cat | dog |)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          85,
+          85
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[label](old.md)",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          6,
+          1
+        ],
+        [
+          14,
+          8
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](https://example.test/a_(b)?x=1&z=2)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          35,
+          35
+        ],
+        [
+          71,
+          71
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[one](a) [two](b)",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          1
+        ],
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](a) [https://example.test/a_(b)?x=1&z=2](b)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          35,
+          35
+        ],
+        [
+          75,
+          75
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[one](a) [two](b)",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          1
+        ],
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "[| A   | B   |\n| --- | --- |\n| cat | dog |](a) [| A   | B   |\n| --- | --- |\n| cat | dog |](b)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          89,
+          89
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "[one](a) [two](b)",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          1
+        ],
+        [
+          13,
+          10
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "[https://example.test/a_(b)?x=1&z=2](a) [https://example.test/a_(b)?x=1&z=2](b)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          35,
+          35
+        ],
+        [
+          75,
+          75
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "one\n\n`two`\n\n[label](old.md)",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          3,
+          0
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          26,
+          20
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2"
+    },
+    "expected": "[one](<https://example.test/a_(b)?x=1\\&z=2>)\n\n`https://example.test/a_(b)?x=1&z=2`\n\n[label](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          44,
+          44
+        ],
+        [
+          81,
+          81
+        ],
+        [
+          129,
+          129
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "one\n\n`two`\n\n[label](old.md)",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          3,
+          0
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          26,
+          20
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "A    B\ncat    dog\n\n`A    B\ncat    dog`\n\n[label](A    B\ncat    dog)",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          17,
+          17
+        ],
+        [
+          37,
+          37
+        ],
+        [
+          65,
+          65
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "one\n\n`two`\n\n[label](old.md)",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          3,
+          0
+        ],
+        [
+          9,
+          6
+        ],
+        [
+          26,
+          20
+        ]
+      ]
+    },
+    "plain": true,
+    "data": {
+      "text": "https://example.test/a_(b)?x=1&z=2",
+      "html": "<b>link</b>"
+    },
+    "expected": "https://example.test/a_(b)?x=1&z=2\n\n`https://example.test/a_(b)?x=1&z=2`\n\n[label](https://example.test/a_(b)?x=1&z=2)",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          34,
+          34
+        ],
+        [
+          71,
+          71
+        ],
+        [
+          116,
+          116
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\tb\nc\td"
+    },
+    "expected": "a    b\nc    d",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          13
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\ny"
+    },
+    "expected": "x\ny",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\n"
+    },
+    "expected": "x\n",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          2,
+          2
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a,b\nc,d"
+    },
+    "expected": "a,b\nc,d",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "🙂\nα\n青"
+    },
+    "expected": "🙂\nα\n青",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\tend"
+    },
+    "expected": "    end",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": " https://example.test/a_(b)?x=1&z=2 "
+    },
+    "expected": "[a](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\nhttps://example.test/a_(b)?x=1&z=2\n"
+    },
+    "expected": "[a](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          42,
+          42
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://"
+    },
+    "expected": "https://",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\nb",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>"
+    },
+    "expected": "a",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "A,B\ncat,dog",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "a\tb\n\"broken"
+    },
+    "expected": "a\tb\n\"broken",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "a,b\n\"broken"
+    },
+    "expected": "a,b\n\"broken",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          1,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\tb\nc\td"
+    },
+    "expected": "a    b\nc    d and a    b\nc    d",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          13,
+          13
+        ],
+        [
+          31,
+          31
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\ny"
+    },
+    "expected": "x and y",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          1
+        ],
+        [
+          7,
+          7
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\n"
+    },
+    "expected": "x and ",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          1
+        ],
+        [
+          6,
+          6
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a,b\nc,d"
+    },
+    "expected": "a,b and c,d",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          3,
+          3
+        ],
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "🙂\nα\n青"
+    },
+    "expected": "🙂\nα\n青 and 🙂\nα\n青",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\tend"
+    },
+    "expected": "    end and     end",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          7,
+          7
+        ],
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": " https://example.test/a_(b)?x=1&z=2 "
+    },
+    "expected": "[a](<https://example.test/a_(b)?x=1\\&z=2>) and [b](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          89,
+          89
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\nhttps://example.test/a_(b)?x=1&z=2\n"
+    },
+    "expected": "[a](<https://example.test/a_(b)?x=1\\&z=2>) and [b](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          89,
+          89
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://"
+    },
+    "expected": "https:// and https://",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          8,
+          8
+        ],
+        [
+          21,
+          21
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\nb",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>"
+    },
+    "expected": "a and b",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "A,B\ncat,dog and A,B\ncat,dog",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "a\tb\n\"broken"
+    },
+    "expected": "a\tb\n\"broken and a\tb\n\"broken",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "a,b\n\"broken"
+    },
+    "expected": "a,b\n\"broken and a,b\n\"broken",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\tb\nc\td"
+    },
+    "expected": "a    b\nc    d and a    b\nc    d and a    b\nc    d",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          13,
+          13
+        ],
+        [
+          31,
+          31
+        ],
+        [
+          49,
+          49
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\ny"
+    },
+    "expected": "x\ny and x\ny and x\ny",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          3,
+          3
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\n"
+    },
+    "expected": "x\n and x\n and x\n",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          2,
+          2
+        ],
+        [
+          9,
+          9
+        ],
+        [
+          16,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a,b\nc,d"
+    },
+    "expected": "a,b\nc,d and a,b\nc,d and a,b\nc,d",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          7,
+          7
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          31,
+          31
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "🙂\nα\n青"
+    },
+    "expected": "🙂 and α and 青",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          4,
+          4
+        ],
+        [
+          11,
+          11
+        ],
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\tend"
+    },
+    "expected": "    end and     end and     end",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          7,
+          7
+        ],
+        [
+          19,
+          19
+        ],
+        [
+          31,
+          31
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": " https://example.test/a_(b)?x=1&z=2 "
+    },
+    "expected": "[a](<https://example.test/a_(b)?x=1\\&z=2>) and [b](<https://example.test/a_(b)?x=1\\&z=2>) and [c](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          89,
+          89
+        ],
+        [
+          136,
+          136
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\nhttps://example.test/a_(b)?x=1&z=2\n"
+    },
+    "expected": "[a](<https://example.test/a_(b)?x=1\\&z=2>) and [b](<https://example.test/a_(b)?x=1\\&z=2>) and [c](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          42,
+          42
+        ],
+        [
+          89,
+          89
+        ],
+        [
+          136,
+          136
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://"
+    },
+    "expected": "https:// and https:// and https://",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          8,
+          8
+        ],
+        [
+          21,
+          21
+        ],
+        [
+          34,
+          34
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\nb",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          133,
+          133
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          133,
+          133
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          133,
+          133
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          133,
+          133
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          133,
+          133
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>"
+    },
+    "expected": "a and b and c",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "A,B\ncat,dog and A,B\ncat,dog and A,B\ncat,dog",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "a\tb\n\"broken"
+    },
+    "expected": "a\tb\n\"broken and a\tb\n\"broken and a\tb\n\"broken",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "a,b\n\"broken"
+    },
+    "expected": "a,b\n\"broken and a,b\n\"broken and a,b\n\"broken",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          11,
+          11
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          43,
+          43
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "a and b and c",
+    "before": {
+      "main": 2,
+      "ranges": [
+        [
+          1,
+          0
+        ],
+        [
+          7,
+          6
+        ],
+        [
+          13,
+          12
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog | and | A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 2,
+      "ranges": [
+        [
+          41,
+          41
+        ],
+        [
+          87,
+          87
+        ],
+        [
+          133,
+          133
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\tb\nc\td"
+    },
+    "expected": "`a    b\nc    d` and a    b\nc    d",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          14,
+          14
+        ],
+        [
+          33,
+          33
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\ny"
+    },
+    "expected": "`x` and y",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          2
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\n"
+    },
+    "expected": "`x` and ",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          2
+        ],
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a,b\nc,d"
+    },
+    "expected": "`a,b` and c,d",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          4,
+          4
+        ],
+        [
+          13,
+          13
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "🙂\nα\n青"
+    },
+    "expected": "`🙂\nα\n青` and 🙂\nα\n青",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          29,
+          29
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\tend"
+    },
+    "expected": "`    end` and     end",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          8,
+          8
+        ],
+        [
+          21,
+          21
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": " https://example.test/a_(b)?x=1&z=2 "
+    },
+    "expected": "` https://example.test/a_(b)?x=1&z=2 ` and [b](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          37,
+          37
+        ],
+        [
+          85,
+          85
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\nhttps://example.test/a_(b)?x=1&z=2\n"
+    },
+    "expected": "`\nhttps://example.test/a_(b)?x=1&z=2\n` and [b](<https://example.test/a_(b)?x=1\\&z=2>)",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          37,
+          37
+        ],
+        [
+          85,
+          85
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://"
+    },
+    "expected": "`https://` and https://",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          9,
+          9
+        ],
+        [
+          23,
+          23
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\nb",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "`a` and b",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          2
+        ],
+        [
+          9,
+          9
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "`plain` and plain",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          6,
+          6
+        ],
+        [
+          17,
+          17
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "`A,B\ncat,dog` and A,B\ncat,dog",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          29,
+          29
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "`A\tB\ncat\tdog` and A\tB\ncat\tdog",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          29,
+          29
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "`a` and b",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>"
+    },
+    "expected": "`a` and b",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "`A,B\ncat,dog` and A,B\ncat,dog",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          29,
+          29
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "a\tb\n\"broken"
+    },
+    "expected": "`a\tb\n\"broken` and a\tb\n\"broken",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          29,
+          29
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "a,b\n\"broken"
+    },
+    "expected": "`a,b\n\"broken` and a,b\n\"broken",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          12,
+          12
+        ],
+        [
+          29,
+          29
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "`a` and b",
+    "before": {
+      "main": 1,
+      "ranges": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "`plain` and plain",
+    "after": {
+      "main": 1,
+      "ranges": [
+        [
+          6,
+          6
+        ],
+        [
+          17,
+          17
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\tb\nc\td"
+    },
+    "expected": "```rust\na    b\nc    d\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          21,
+          21
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\ny"
+    },
+    "expected": "```rust\nx\ny\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "x\n"
+    },
+    "expected": "```rust\nx\n\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          10,
+          10
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a,b\nc,d"
+    },
+    "expected": "```rust\na,b\nc,d\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          15,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "🙂\nα\n青"
+    },
+    "expected": "```rust\n🙂\nα\n青\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\tend"
+    },
+    "expected": "```rust\n    end\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          15,
+          15
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": " https://example.test/a_(b)?x=1&z=2 "
+    },
+    "expected": "```rust\n https://example.test/a_(b)?x=1&z=2 \n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "\nhttps://example.test/a_(b)?x=1&z=2\n"
+    },
+    "expected": "```rust\n\nhttps://example.test/a_(b)?x=1&z=2\n\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          44,
+          44
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "https://"
+    },
+    "expected": "```rust\nhttps://\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          16,
+          16
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "a\nb",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "```rust\na\nb\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          11
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "```rust\nplain\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          13
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "```rust\nA,B\ncat,dog\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "A\tB\ncat\tdog"
+    },
+    "expected": "```rust\nA\tB\ncat\tdog\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "```rust\nold\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>"
+    },
+    "expected": "```rust\nold\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "html": "<p>prose</p>",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "```rust\nA,B\ncat,dog\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "tsv": "a\tb\n\"broken"
+    },
+    "expected": "```rust\na\tb\n\"broken\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "csv": "a,b\n\"broken"
+    },
+    "expected": "```rust\na,b\n\"broken\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          19,
+          19
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "```rust\nold\n```",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          11,
+          8
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "plain",
+      "tsv": "A\tB\ncat\tdog",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "```rust\nplain\n```",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          13,
+          13
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td><br>line<br/>two</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A           | B   |\n| ----------- | --- |\n| line<br>two | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          65,
+          65
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>&#x1F31C; &amp; &lt;x&gt;</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A                  | B   |\n| ------------------ | --- |\n| 🌜 &amp; &lt;x&gt; | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          88,
+          88
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td><b>x</b> <i>y</i></td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| x y | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>a | b \\ * _ [ ] `</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A                        | B   |\n| ------------------------ | --- |\n| a \\| b \\\\ \\* \\_ \\[ \\] \\` | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          104,
+          104
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td><p>before</p><p>after</p></td><td>dog</td></tr></table>"
+    },
+    "expected": "| A           | B   |\n| ----------- | --- |\n| beforeafter | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          65,
+          65
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>﻿ padded ﻿</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A      | B   |\n| ------ | --- |\n| padded | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          50,
+          50
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td><span>नमस्ते</span></td><td>dog</td></tr></table>"
+    },
+    "expected": "| A      | B   |\n| ------ | --- |\n| नमस्ते | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          62,
+          62
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td rowspan=2>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td rowspan=0>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=0>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=2>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=1>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td rowspan=invalid>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td rowspan=-1>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=01>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td colspan=1px>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td rowspan=''>cat</td><td>dog</td></tr></table>"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table><table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<section><table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table></section>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<div>text</div><table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<img><table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table><hr>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<!-- comment --><table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table><title>file</title>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<style>.table{color: red}</style><table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| cat | dog |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><td>one</td></tr><tr><td>two</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| one |\n| --- |\n| two |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          23,
+          23
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tfoot><tr><td>foot</td></tr></tfoot><tr><td>row</td></tr><thead><tr><td>head</td></tr></thead></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| head |\n| ---- |\n| row  |\n| foot |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          35,
+          35
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><td>outer<table><tr><th>A</th><th>B</th></tr><tr><td>cat</td><td>dog</td></tr></table></td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "html": "<table><tr><th>A</th><th>B</th></tr><tr><td>dog</td></tr></table>",
+      "tsv": "A\tB\ncat\tdog",
+      "csv": "A,B\r\ncat,dog"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| dog |     |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "A,B\n\"one, two\",\"he said \"\"Hi!\"\"\""
+    },
+    "expected": "| A        | B             |\n| -------- | ------------- |\n| one, two | he said \"Hi!\" |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          86,
+          86
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "A\tB\n\"one\t two\"\t\"he said \"\"Hi!\"\"\""
+    },
+    "expected": "| A        | B             |\n| -------- | ------------- |\n| one\t two | he said \"Hi!\" |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          86,
+          86
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "A,B\r1,2\r\r"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| 1   | 2   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "A\tB\r1\t2\r\r"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| 1   | 2   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "A,B\n1,2,3"
+    },
+    "expected": "| A   | B   |     |\n| --- | --- | --- |\n| 1   | 2   | 3   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          59,
+          59
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "A\tB\n1\t2\t3"
+    },
+    "expected": "| A   | B   |     |\n| --- | --- | --- |\n| 1   | 2   | 3   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          59,
+          59
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "A,B\n1"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "A\tB\n1"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| 1   |     |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "A,B\n"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "A\tB\n"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "α,🌙\n\"x\r\ny\",\\|"
+    },
+    "expected": "| α      | 🌙   |\n| ------ | ---- |\n| x<br>y | \\\\\\| |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          56,
+          56
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "α\t🌙\n\"x\r\ny\"\t\\|"
+    },
+    "expected": "| α      | 🌙   |\n| ------ | ---- |\n| x<br>y | \\\\\\| |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          56,
+          56
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "﻿Name,Kind\nx,y"
+    },
+    "expected": "| Name | Kind |\n| ---- | ---- |\n| x    | y    |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          47,
+          47
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "﻿Name\tKind\nx\ty"
+    },
+    "expected": "| Name | Kind |\n| ---- | ---- |\n| x    | y    |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          47,
+          47
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": " A , B \n C , D"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| C   | D   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": " A \t B \n C \t D"
+    },
+    "expected": "| A   | B   |\n| --- | --- |\n| C   | D   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          41,
+          41
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "A,B\n\"x\"bad,y"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "A\tB\n\"x\"bad\ty"
+    },
+    "expected": "fallback",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          8,
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "csv": "one,two\n3,4\n5,6\n"
+    },
+    "expected": "| one | two |\n| --- | --- |\n| 3   | 4   |\n| 5   | 6   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          55,
+          55
+        ]
+      ]
+    }
+  },
+  {
+    "doc": "old",
+    "before": {
+      "main": 0,
+      "ranges": [
+        [
+          3,
+          0
+        ]
+      ]
+    },
+    "plain": false,
+    "data": {
+      "text": "fallback",
+      "tsv": "one\ttwo\n3\t4\n5\t6\n"
+    },
+    "expected": "| one | two |\n| --- | --- |\n| 3   | 4   |\n| 5   | 6   |",
+    "after": {
+      "main": 0,
+      "ranges": [
+        [
+          55,
+          55
+        ]
+      ]
+    }
+  }
+]

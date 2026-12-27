@@ -1,0 +1,55 @@
+{
+  "format_version": 1,
+  "reference_commit": "612224567f8121eec39d11373bbf19c544caa04e",
+  "newline_policy": "Native edits preserve literal CRLF/LF and final-newline state. Reference cases here use LF; no claim about CodeMirror CRLF normalization.",
+  "cases": [
+    {
+      "name": "leading-zero direct deletion round trip",
+      "classification": "baseline",
+      "source_test": "tests/lists-undo-integrity.vitest.ts: undo/redo restore leading-zero marker edits exactly",
+      "provenance": "Direct source transaction and exact undo/redo assertion; no Markdown command adopted. Selection is unasserted by reference.",
+      "coordinate_unit": "utf16",
+      "input": "007. zeros\n8. more",
+      "selection": [0, 0],
+      "actions": [
+        {"kind":"edit", "from":2, "to":3, "insert":"", "expected_source":"00. zeros\n8. more"},
+        {"kind":"undo", "expected_source":"007. zeros\n8. more"},
+        {"kind":"redo", "expected_source":"00. zeros\n8. more"}
+      ],
+      "visible_semantic_state": null,
+      "host_requests": []
+    },
+    {
+      "name": "literal structural-looking insertion round trip",
+      "classification": "baseline",
+      "source_test": "tests/lists-undo-integrity.vitest.ts: undo/redo restore structure edits near lists exactly",
+      "provenance": "Direct source insertion only; no fence parser or list continuation implemented.",
+      "coordinate_unit": "utf16",
+      "input": "1. a\n2. b",
+      "selection": [0, 0],
+      "actions": [
+        {"kind":"edit", "from":4, "to":4, "insert":"\n- ", "expected_source":"1. a\n- \n2. b"},
+        {"kind":"undo", "expected_source":"1. a\n2. b"},
+        {"kind":"redo", "expected_source":"1. a\n- \n2. b"}
+      ],
+      "visible_semantic_state": null,
+      "host_requests": []
+    },
+    {
+      "name": "UTF16 boundary and reversed single selection",
+      "classification": "new_safety",
+      "source_test": "Native S1 position-unit and selection invariants; contextual reference tests/editor-session-position.vitest.ts (serialized UTF16 anchors)",
+      "provenance": "New safety expectation, not a copied Electron result. Preserves CRLF, combining sequence and direction.",
+      "coordinate_unit": "utf16",
+      "input": "😀é\r\n中",
+      "selection": [7, 2],
+      "actions": [
+        {"kind":"edit", "from":2, "to":4, "insert":"é", "selection_after":[6, 2], "expected_source":"😀é\r\n中", "expected_selection":[6, 2]},
+        {"kind":"undo", "expected_source":"😀é\r\n中", "expected_selection":[7, 2]},
+        {"kind":"redo", "expected_source":"😀é\r\n中", "expected_selection":[6, 2]}
+      ],
+      "visible_semantic_state": null,
+      "host_requests": []
+    }
+  ]
+}

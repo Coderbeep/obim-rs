@@ -1,0 +1,19 @@
+{
+  "input": {
+    "taskName": "Publish: #1",
+    "project": "Sky Map",
+    "dueDate": "2028-02-29",
+    "tags": [
+      "North",
+      "field work"
+    ],
+    "priority": "medium",
+    "stage": "review",
+    "initialBody": "Check [chart](chart.md).\n\n- [ ] First\n  - [x] Second"
+  },
+  "today": "2026-12-19",
+  "tomorrow": "2026-12-20",
+  "obim": "---\ntype: task\ntask-project: Sky Map\ntask-status: open\ntask-created: 2026-12-19\ntask-title: \"Publish: #1\"\ntask-stage: review\ntask-due: 2028-02-29\ntask-priority: medium\ntags: [ North, field work ]\n---\n\nCheck [chart](chart.md).\n\n- [ ] First\n  - [x] Second",
+  "done": "---\ntype: task\ntask-project: Sky Map\ntask-status: done\ntask-created: 2026-12-19\ntask-title: \"Publish: #1\"\ntask-stage: review\ntask-due: 2028-02-29\ntask-priority: medium\ntags: [ North, field work ]\ntask-closed: 2026-12-20\n---\n\nCheck [chart](chart.md).\n\n- [ ] First\n  - [x] Second",
+  "native": "---\ntype: task\ntask-project: \"Sky Map\"\ntask-status: open\ntask-created: 2026-12-19\ntask-title: \"Publish: #1\"\ntask-stage: review\ntask-due: 2028-02-29\ntask-priority: medium\ntags: [\"North\",\"field work\"]\n---\n\nCheck [chart](chart.md).\n\n- [ ] First\n  - [x] Second"
+}

@@ -1,0 +1,1403 @@
+[
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 1,
+    "to": 13,
+    "expected": "| Cat | Dog  |\n| --- | ---- |\n| A   | B    |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 1,
+    "to": 23,
+    "expected": "| Cat | Dog  |\n| --- | ---- |\n| Sun | Moon |\n| A   | B    |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 1,
+    "to": 34,
+    "expected": "| Cat | Dog  |\n| --- | ---- |\n| Sun | Moon |\n| Bee | Wolf |\n| A   | B    |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 13,
+    "to": 1,
+    "expected": "| Cat | Dog  |\n| --- | ---- |\n| A   | B    |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 13,
+    "to": 23,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Sun | Moon |\n| Cat | Dog  |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 13,
+    "to": 34,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Sun | Moon |\n| Bee | Wolf |\n| Cat | Dog  |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 23,
+    "to": 1,
+    "expected": "| Sun | Moon |\n| --- | ---- |\n| A   | B    |\n| Cat | Dog  |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 23,
+    "to": 13,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Sun | Moon |\n| Cat | Dog  |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 23,
+    "to": 34,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | Dog  |\n| Bee | Wolf |\n| Sun | Moon |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 34,
+    "to": 1,
+    "expected": "| Bee | Wolf |\n| --- | ---- |\n| A   | B    |\n| Cat | Dog  |\n| Sun | Moon |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 34,
+    "to": 13,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Bee | Wolf |\n| Cat | Dog  |\n| Sun | Moon |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableRow",
+    "at": 34,
+    "to": 23,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | Dog  |\n| Bee | Wolf |\n| Sun | Moon |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableColumn",
+    "at": 1,
+    "to": 3,
+    "expected": "| B    | A   |\n| ---- | --- |\n| Dog  | Cat |\n| Moon | Sun |\n| Wolf | Bee |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveTableColumn",
+    "at": 3,
+    "to": 1,
+    "expected": "| B    | A   |\n| ---- | --- |\n| Dog  | Cat |\n| Moon | Sun |\n| Wolf | Bee |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "CopyCells",
+    "at": 1,
+    "to": 17,
+    "value": null,
+    "expected": "| A   | B   |\n| --- | --- |\n| Cat | Dog |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "ClearCells",
+    "at": 1,
+    "to": 17,
+    "value": null,
+    "expected": "|     |      |\n| --- | ---- |\n|     |      |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "PasteCells",
+    "at": 1,
+    "to": 17,
+    "value": "Yes",
+    "expected": "| Yes | Yes  |\n| --- | ---- |\n| Yes | Yes  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "CopyCells",
+    "at": 17,
+    "to": 38,
+    "value": null,
+    "expected": "| Dog  |\n| ---- |\n| Moon |\n| Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "ClearCells",
+    "at": 17,
+    "to": 38,
+    "value": null,
+    "expected": "| A   | B |\n| --- | - |\n| Cat |   |\n| Sun |   |\n| Bee |   |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "PasteCells",
+    "at": 17,
+    "to": 38,
+    "value": "Yes",
+    "expected": "| A   | B   |\n| --- | --- |\n| Cat | Yes |\n| Sun | Yes |\n| Bee | Yes |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "CopyCells",
+    "at": 23,
+    "to": 38,
+    "value": null,
+    "expected": "| Sun | Moon |\n| --- | ---- |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "ClearCells",
+    "at": 23,
+    "to": 38,
+    "value": null,
+    "expected": "| A   | B   |\n| --- | --- |\n| Cat | Dog |\n|     |     |\n|     |     |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "PasteCells",
+    "at": 23,
+    "to": 38,
+    "value": "Yes",
+    "expected": "| A   | B   |\n| --- | --- |\n| Cat | Dog |\n| Yes | Yes |\n| Yes | Yes |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "CopyCells",
+    "at": 1,
+    "to": 34,
+    "value": null,
+    "expected": "| A   |\n| --- |\n| Cat |\n| Sun |\n| Bee |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "ClearCells",
+    "at": 1,
+    "to": 34,
+    "value": null,
+    "expected": "|   | B    |\n| - | ---- |\n|   | Dog  |\n|   | Moon |\n|   | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "PasteCells",
+    "at": 1,
+    "to": 34,
+    "value": "Yes",
+    "expected": "| Yes | B    |\n| --- | ---- |\n| Yes | Dog  |\n| Yes | Moon |\n| Yes | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AddRow",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | Dog  |\n|     |      |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AddRowAbove",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n|     |      |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "DuplicateRow",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | Dog  |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "ClearRow",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n|     |      |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "DeleteRow",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveRowUp",
+    "at": 17,
+    "value": null,
+    "expected": "| Cat | Dog  |\n| --- | ---- |\n| A   | B    |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveRowDown",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Sun | Moon |\n| Cat | Dog  |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AddColumn",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |   |\n| --- | ---- | - |\n| Cat | Dog  |   |\n| Sun | Moon |   |\n| Bee | Wolf |   |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AddColumnBefore",
+    "at": 17,
+    "value": null,
+    "expected": "| A   |   | B    |\n| --- | - | ---- |\n| Cat |   | Dog  |\n| Sun |   | Moon |\n| Bee |   | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "DuplicateColumn",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    | B    |\n| --- | ---- | ---- |\n| Cat | Dog  | Dog  |\n| Sun | Moon | Moon |\n| Bee | Wolf | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "ClearColumn",
+    "at": 17,
+    "value": null,
+    "expected": "| A   |   |\n| --- | - |\n| Cat |   |\n| Sun |   |\n| Bee |   |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "DeleteColumn",
+    "at": 17,
+    "value": null,
+    "expected": "| A   |\n| --- |\n| Cat |\n| Sun |\n| Bee |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveColumnLeft",
+    "at": 17,
+    "value": null,
+    "expected": "| B    | A   |\n| ---- | --- |\n| Dog  | Cat |\n| Moon | Sun |\n| Wolf | Bee |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AlignNone",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AlignLeft",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | :--- |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AlignCenter",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | :--: |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "AlignRight",
+    "at": 17,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---: |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "MoveColumnRight",
+    "at": 13,
+    "value": null,
+    "expected": "| B    | A   |\n| ---- | --- |\n| Dog  | Cat |\n| Moon | Sun |\n| Wolf | Bee |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Paste",
+    "at": 1,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| X   | Y    |\n| :-- | ---: |\n| 1   | 42   |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Paste",
+    "at": 17,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| A   | B    |    |\n| --- | ---- | -- |\n| Cat | X    | Y  |\n| Sun | 1    | 42 |\n| Bee | Wolf |    |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Paste",
+    "at": 38,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| A   | B    |    |\n| --- | ---- | -- |\n| Cat | Dog  |    |\n| Sun | Moon |    |\n| Bee | X    | Y  |\n|     | 1    | 42 |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Bee | Wolf |\n| Cat | Dog  |\n| Sun | Moon |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Sun | Moon |\n| Cat | Dog  |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Type",
+    "at": 13,
+    "value": "q",
+    "expected": "| A    | B    |\n| ---- | ---- |\n| qCat | Dog  |\n| Sun  | Moon |\n| Bee  | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Type",
+    "at": 13,
+    "value": "new 🐈 tail",
+    "expected": "| A              | B    |\n| -------------- | ---- |\n| new 🐈 tailCat | Dog  |\n| Sun            | Moon |\n| Bee            | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Type",
+    "at": 13,
+    "value": "XYZ123456789",
+    "expected": "| A               | B    |\n| --------------- | ---- |\n| XYZ123456789Cat | Dog  |\n| Sun             | Moon |\n| Bee             | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "SortAscending",
+    "at": 3,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | Dog  |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "SortDescending",
+    "at": 3,
+    "value": null,
+    "expected": "| A   | B    |\n| --- | ---- |\n| Bee | Wolf |\n| Sun | Moon |\n| Cat | Dog  |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Type",
+    "at": 17,
+    "value": "q",
+    "expected": "| A   | B    |\n| --- | ---- |\n| Cat | qDog |\n| Sun | Moon |\n| Bee | Wolf |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Type",
+    "at": 17,
+    "value": "new 🐈 tail",
+    "expected": "| A   | B              |\n| --- | -------------- |\n| Cat | new 🐈 tailDog |\n| Sun | Moon           |\n| Bee | Wolf           |"
+  },
+  {
+    "source": "|A|B|\n|-|-|\n|Cat|Dog|\n|Sun|Moon|\n|Bee|Wolf|",
+    "action": "Type",
+    "at": 17,
+    "value": "XYZ123456789",
+    "expected": "| A   | B               |\n| --- | --------------- |\n| Cat | XYZ123456789Dog |\n| Sun | Moon            |\n| Bee | Wolf            |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 0,
+    "to": 36,
+    "expected": "| Block 10 | 12    | indigo  |\n| :------- | :---: | ------: |\n| Product  | Count | Notes   |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 0,
+    "to": 55,
+    "expected": "| Block 10 | 12    | indigo  |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Product  | Count | Notes   |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 0,
+    "to": 70,
+    "expected": "| Block 10 | 12    | indigo  |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |\n| Product  | Count | Notes   |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 36,
+    "to": 0,
+    "expected": "| Block 10 | 12    | indigo  |\n| :------- | :---: | ------: |\n| Product  | Count | Notes   |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 36,
+    "to": 55,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 36,
+    "to": 70,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |\n| Block 10 | 12    | indigo  |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 55,
+    "to": 0,
+    "expected": "| Block 2  | 3     | a\\|b    |\n| :------- | :---: | ------: |\n| Product  | Count | Notes   |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 55,
+    "to": 36,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 55,
+    "to": 70,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |\n| Block 2  | 3     | a\\|b    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 70,
+    "to": 0,
+    "expected": "| Apple    | 40    | **ink** |\n| :------- | :---: | ------: |\n| Product  | Count | Notes   |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 70,
+    "to": 36,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Apple    | 40    | **ink** |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableRow",
+    "at": 70,
+    "to": 55,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |\n| Block 2  | 3     | a\\|b    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableColumn",
+    "at": 0,
+    "to": 10,
+    "expected": "| Count | Product  | Notes   |\n| :---: | :------- | ------: |\n| 12    | Block 10 | indigo  |\n| 3     | Block 2  | a\\|b    |\n| 40    | Apple    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableColumn",
+    "at": 0,
+    "to": 18,
+    "expected": "| Count | Notes   | Product  |\n| :---: | ------: | :------- |\n| 12    | indigo  | Block 10 |\n| 3     | a\\|b    | Block 2  |\n| 40    | **ink** | Apple    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableColumn",
+    "at": 10,
+    "to": 0,
+    "expected": "| Count | Product  | Notes   |\n| :---: | :------- | ------: |\n| 12    | Block 10 | indigo  |\n| 3     | Block 2  | a\\|b    |\n| 40    | Apple    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableColumn",
+    "at": 10,
+    "to": 18,
+    "expected": "| Product  | Notes   | Count |\n| :------- | ------: | :---: |\n| Block 10 | indigo  | 12    |\n| Block 2  | a\\|b    | 3     |\n| Apple    | **ink** | 40    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableColumn",
+    "at": 18,
+    "to": 0,
+    "expected": "| Notes   | Product  | Count |\n| ------: | :------- | :---: |\n| indigo  | Block 10 | 12    |\n| a\\|b    | Block 2  | 3     |\n| **ink** | Apple    | 40    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveTableColumn",
+    "at": 18,
+    "to": 10,
+    "expected": "| Product  | Notes   | Count |\n| :------- | ------: | :---: |\n| Block 10 | indigo  | 12    |\n| Block 2  | a\\|b    | 3     |\n| Apple    | **ink** | 40    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "CopyCells",
+    "at": 0,
+    "to": 45,
+    "value": null,
+    "expected": "| Product  | Count |\n| :------- | :---: |\n| Block 10 | 12    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "ClearCells",
+    "at": 0,
+    "to": 45,
+    "value": null,
+    "expected": "|         |     | Notes   |\n| :------ | :-: | ------: |\n|         |     | indigo  |\n| Block 2 | 3   | a\\|b    |\n| Apple   | 40  | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "PasteCells",
+    "at": 0,
+    "to": 45,
+    "value": "Yes",
+    "expected": "| Yes     | Yes | Notes   |\n| ------- | --- | ------: |\n| Yes     | Yes | indigo  |\n| Block 2 | 3   | a\\|b    |\n| Apple   | 40  | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "CopyCells",
+    "at": 45,
+    "to": 76,
+    "value": null,
+    "expected": "| 12  |\n| :-: |\n| 3   |\n| 40  |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "ClearCells",
+    "at": 45,
+    "to": 76,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 |       | indigo  |\n| Block 2  |       | a\\|b    |\n| Apple    |       | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "PasteCells",
+    "at": 45,
+    "to": 76,
+    "value": "Yes",
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | Yes   | indigo  |\n| Block 2  | Yes   | a\\|b    |\n| Apple    | Yes   | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "CopyCells",
+    "at": 55,
+    "to": 76,
+    "value": null,
+    "expected": "| Block 2 | 3   |\n| :------ | :-: |\n| Apple   | 40  |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "ClearCells",
+    "at": 55,
+    "to": 76,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n|          |       | a\\|b    |\n|          |       | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "PasteCells",
+    "at": 55,
+    "to": 76,
+    "value": "Yes",
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n| Yes      | Yes   | a\\|b    |\n| Yes      | Yes   | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "CopyCells",
+    "at": 0,
+    "to": 70,
+    "value": null,
+    "expected": "| Product  |\n| :------- |\n| Block 10 |\n| Block 2  |\n| Apple    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "ClearCells",
+    "at": 0,
+    "to": 70,
+    "value": null,
+    "expected": "|    | Count | Notes   |\n| :- | :---: | ------: |\n|    | 12    | indigo  |\n|    | 3     | a\\|b    |\n|    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "PasteCells",
+    "at": 0,
+    "to": 70,
+    "value": "Yes",
+    "expected": "| Yes | Count | Notes   |\n| --- | :---: | ------: |\n| Yes | 12    | indigo  |\n| Yes | 3     | a\\|b    |\n| Yes | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AddRow",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n|          |       |         |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AddRowAbove",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n|          |       |         |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "DuplicateRow",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "ClearRow",
+    "at": 45,
+    "value": null,
+    "expected": "| Product | Count | Notes   |\n| :------ | :---: | ------: |\n|         |       |         |\n| Block 2 | 3     | a\\|b    |\n| Apple   | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "DeleteRow",
+    "at": 45,
+    "value": null,
+    "expected": "| Product | Count | Notes   |\n| :------ | :---: | ------: |\n| Block 2 | 3     | a\\|b    |\n| Apple   | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveRowUp",
+    "at": 45,
+    "value": null,
+    "expected": "| Block 10 | 12    | indigo  |\n| :------- | :---: | ------: |\n| Product  | Count | Notes   |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveRowDown",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AddColumn",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count |   | Notes   |\n| :------- | :---: | - | ------: |\n| Block 10 | 12    |   | indigo  |\n| Block 2  | 3     |   | a\\|b    |\n| Apple    | 40    |   | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AddColumnBefore",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  |   | Count | Notes   |\n| :------- | - | :---: | ------: |\n| Block 10 |   | 12    | indigo  |\n| Block 2  |   | 3     | a\\|b    |\n| Apple    |   | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "DuplicateColumn",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Count | Notes   |\n| :------- | :---: | :---: | ------: |\n| Block 10 | 12    | 12    | indigo  |\n| Block 2  | 3     | 3     | a\\|b    |\n| Apple    | 40    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "ClearColumn",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  |     | Notes   |\n| :------- | :-: | ------: |\n| Block 10 |     | indigo  |\n| Block 2  |     | a\\|b    |\n| Apple    |     | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "DeleteColumn",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Notes   |\n| :------- | ------: |\n| Block 10 | indigo  |\n| Block 2  | a\\|b    |\n| Apple    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveColumnLeft",
+    "at": 45,
+    "value": null,
+    "expected": "| Count | Product  | Notes   |\n| :---: | :------- | ------: |\n| 12    | Block 10 | indigo  |\n| 3     | Block 2  | a\\|b    |\n| 40    | Apple    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AlignNone",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | ----- | ------: |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AlignLeft",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---- | ------: |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AlignCenter",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "AlignRight",
+    "at": 45,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | ----: | ------: |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "MoveColumnRight",
+    "at": 36,
+    "value": null,
+    "expected": "| Count | Product  | Notes   |\n| :---: | :------- | ------: |\n| 12    | Block 10 | indigo  |\n| 3     | Block 2  | a\\|b    |\n| 40    | Apple    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Paste",
+    "at": 0,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| X       | Y  | Notes   |\n| :------ | -: | ------: |\n| 1       | 42 | indigo  |\n| Block 2 | 3  | a\\|b    |\n| Apple   | 40 | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Paste",
+    "at": 45,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | X     | Y       |\n| Block 2  | 1     | 42      |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Paste",
+    "at": 76,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| Product  | Count | Notes  |\n| :------- | :---: | -----: |\n| Block 10 | 12    | indigo |\n| Block 2  | 3     | a\\|b   |\n| Apple    | X     | Y      |\n|          | 1     | 42     |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "SortAscending",
+    "at": 0,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Apple    | 40    | **ink** |\n| Block 2  | 3     | a\\|b    |\n| Block 10 | 12    | indigo  |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "SortDescending",
+    "at": 0,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Type",
+    "at": 36,
+    "value": "q",
+    "expected": "| Product   | Count | Notes   |\n| :-------- | :---: | ------: |\n| qBlock 10 | 12    | indigo  |\n| Block 2   | 3     | a\\|b    |\n| Apple     | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Type",
+    "at": 36,
+    "value": "new 🐈 tail",
+    "expected": "| Product             | Count | Notes   |\n| :------------------ | :---: | ------: |\n| new 🐈 tailBlock 10 | 12    | indigo  |\n| Block 2             | 3     | a\\|b    |\n| Apple               | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Type",
+    "at": 36,
+    "value": "XYZ123456789",
+    "expected": "| Product              | Count | Notes   |\n| :------------------- | :---: | ------: |\n| XYZ123456789Block 10 | 12    | indigo  |\n| Block 2              | 3     | a\\|b    |\n| Apple                | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "SortAscending",
+    "at": 10,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 2  | 3     | a\\|b    |\n| Block 10 | 12    | indigo  |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "SortDescending",
+    "at": 10,
+    "value": null,
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Apple    | 40    | **ink** |\n| Block 10 | 12    | indigo  |\n| Block 2  | 3     | a\\|b    |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Type",
+    "at": 45,
+    "value": "q",
+    "expected": "| Product  | Count | Notes   |\n| :------- | :---: | ------: |\n| Block 10 | q12   | indigo  |\n| Block 2  | 3     | a\\|b    |\n| Apple    | 40    | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Type",
+    "at": 45,
+    "value": "new 🐈 tail",
+    "expected": "| Product  | Count         | Notes   |\n| :------- | :-----------: | ------: |\n| Block 10 | new 🐈 tail12 | indigo  |\n| Block 2  | 3             | a\\|b    |\n| Apple    | 40            | **ink** |"
+  },
+  {
+    "source": "Product | Count | Notes\n:--|:-:|--:\nBlock 10|12|indigo\nBlock 2|3|a\\|b\nApple|40|**ink**",
+    "action": "Type",
+    "at": 45,
+    "value": "XYZ123456789",
+    "expected": "| Product  | Count          | Notes   |\n| :------- | :------------: | ------: |\n| Block 10 | XYZ12345678912 | indigo  |\n| Block 2  | 3              | a\\|b    |\n| Apple    | 40             | **ink** |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 2,
+    "to": 54,
+    "expected": "| Łódź  | 🪴   | 日本語   |\n| :---- | ---: | :---: |\n| Name  | Flag | Value |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 2,
+    "to": 89,
+    "expected": "| Łódź  | 🪴   | 日本語   |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Name  | Flag | Value |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 2,
+    "to": 115,
+    "expected": "| Łódź  | 🪴   | 日本語   |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |\n| Name  | Flag | Value |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 54,
+    "to": 2,
+    "expected": "| Łódź  | 🪴   | 日本語   |\n| :---- | ---: | :---: |\n| Name  | Flag | Value |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 54,
+    "to": 89,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 54,
+    "to": 115,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |\n| Łódź  | 🪴   | 日本語   |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 89,
+    "to": 2,
+    "expected": "| Verde | 9    | Delta |\n| :---- | ---: | :---: |\n| Name  | Flag | Value |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 89,
+    "to": 54,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 89,
+    "to": 115,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |\n| Verde | 9    | Delta |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 115,
+    "to": 2,
+    "expected": "| Seán  | 2    | #2    |\n| :---- | ---: | :---: |\n| Name  | Flag | Value |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 115,
+    "to": 54,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Seán  | 2    | #2    |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableRow",
+    "at": 115,
+    "to": 89,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |\n| Verde | 9    | Delta |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableColumn",
+    "at": 2,
+    "to": 11,
+    "expected": "| Flag | Name  | Value |\n| ---: | :---- | :---: |\n| 🪴   | Łódź  | 日本語   |\n| 9    | Verde | Delta |\n| 2    | Seán  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableColumn",
+    "at": 2,
+    "to": 18,
+    "expected": "| Flag | Value | Name  |\n| ---: | :---: | :---- |\n| 🪴   | 日本語   | Łódź  |\n| 9    | Delta | Verde |\n| 2    | #2    | Seán  |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableColumn",
+    "at": 11,
+    "to": 2,
+    "expected": "| Flag | Name  | Value |\n| ---: | :---- | :---: |\n| 🪴   | Łódź  | 日本語   |\n| 9    | Verde | Delta |\n| 2    | Seán  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableColumn",
+    "at": 11,
+    "to": 18,
+    "expected": "| Name  | Value | Flag |\n| :---- | :---: | ---: |\n| Łódź  | 日本語   | 🪴   |\n| Verde | Delta | 9    |\n| Seán  | #2    | 2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableColumn",
+    "at": 18,
+    "to": 2,
+    "expected": "| Value | Name  | Flag |\n| :---: | :---- | ---: |\n| 日本語   | Łódź  | 🪴   |\n| Delta | Verde | 9    |\n| #2    | Seán  | 2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveTableColumn",
+    "at": 18,
+    "to": 11,
+    "expected": "| Name  | Value | Flag |\n| :---- | :---: | ---: |\n| Łódź  | 日本語   | 🪴   |\n| Verde | Delta | 9    |\n| Seán  | #2    | 2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "CopyCells",
+    "at": 2,
+    "to": 66,
+    "value": null,
+    "expected": "| Name | Flag |\n| :--- | ---: |\n| Łódź | 🪴   |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "ClearCells",
+    "at": 2,
+    "to": 66,
+    "value": null,
+    "expected": "|       |    | Value |\n| :---- | -: | :---: |\n|       |    | 日本語   |\n| Verde | 9  | Delta |\n| Seán  | 2  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "PasteCells",
+    "at": 2,
+    "to": 66,
+    "value": "Yes",
+    "expected": "| Yes   | Yes | Value |\n| ----- | --- | :---: |\n| Yes   | Yes | 日本語   |\n| Verde | 9   | Delta |\n| Seán  | 2   | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "CopyCells",
+    "at": 66,
+    "to": 125,
+    "value": null,
+    "expected": "| 🪴 |\n| -: |\n| 9  |\n| 2  |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "ClearCells",
+    "at": 66,
+    "to": 125,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  |      | 日本語   |\n| Verde |      | Delta |\n| Seán  |      | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "PasteCells",
+    "at": 66,
+    "to": 125,
+    "value": "Yes",
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | Yes  | 日本語   |\n| Verde | Yes  | Delta |\n| Seán  | Yes  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "CopyCells",
+    "at": 89,
+    "to": 125,
+    "value": null,
+    "expected": "| Verde | 9  |\n| :---- | -: |\n| Seán  | 2  |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "ClearCells",
+    "at": 89,
+    "to": 125,
+    "value": null,
+    "expected": "| Name | Flag | Value |\n| :--- | ---: | :---: |\n| Łódź | 🪴   | 日本語   |\n|      |      | Delta |\n|      |      | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "PasteCells",
+    "at": 89,
+    "to": 125,
+    "value": "Yes",
+    "expected": "| Name | Flag | Value |\n| :--- | ---: | :---: |\n| Łódź | 🪴   | 日本語   |\n| Yes  | Yes  | Delta |\n| Yes  | Yes  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "CopyCells",
+    "at": 2,
+    "to": 115,
+    "value": null,
+    "expected": "| Name  |\n| :---- |\n| Łódź  |\n| Verde |\n| Seán  |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "ClearCells",
+    "at": 2,
+    "to": 115,
+    "value": null,
+    "expected": "|    | Flag | Value |\n| :- | ---: | :---: |\n|    | 🪴   | 日本語   |\n|    | 9    | Delta |\n|    | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "PasteCells",
+    "at": 2,
+    "to": 115,
+    "value": "Yes",
+    "expected": "| Yes | Flag | Value |\n| --- | ---: | :---: |\n| Yes | 🪴   | 日本語   |\n| Yes | 9    | Delta |\n| Yes | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AddRow",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n|       |      |       |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AddRowAbove",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n|       |      |       |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "DuplicateRow",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "ClearRow",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n|       |      |       |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "DeleteRow",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveRowUp",
+    "at": 66,
+    "value": null,
+    "expected": "| Łódź  | 🪴   | 日本語   |\n| :---- | ---: | :---: |\n| Name  | Flag | Value |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveRowDown",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AddColumn",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag |   | Value |\n| :---- | ---: | - | :---: |\n| Łódź  | 🪴   |   | 日本語   |\n| Verde | 9    |   | Delta |\n| Seán  | 2    |   | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AddColumnBefore",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  |   | Flag | Value |\n| :---- | - | ---: | :---: |\n| Łódź  |   | 🪴   | 日本語   |\n| Verde |   | 9    | Delta |\n| Seán  |   | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "DuplicateColumn",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Flag | Value |\n| :---- | ---: | ---: | :---: |\n| Łódź  | 🪴   | 🪴   | 日本語   |\n| Verde | 9    | 9    | Delta |\n| Seán  | 2    | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "ClearColumn",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  |    | Value |\n| :---- | -: | :---: |\n| Łódź  |    | 日本語   |\n| Verde |    | Delta |\n| Seán  |    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "DeleteColumn",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Value |\n| :---- | :---: |\n| Łódź  | 日本語   |\n| Verde | Delta |\n| Seán  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveColumnLeft",
+    "at": 66,
+    "value": null,
+    "expected": "| Flag | Name  | Value |\n| ---: | :---- | :---: |\n| 🪴   | Łódź  | 日本語   |\n| 9    | Verde | Delta |\n| 2    | Seán  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AlignNone",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---- | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AlignLeft",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | :--- | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AlignCenter",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | :--: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "AlignRight",
+    "at": 66,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "MoveColumnRight",
+    "at": 54,
+    "value": null,
+    "expected": "| Flag | Name  | Value |\n| ---: | :---- | :---: |\n| 🪴   | Łódź  | 日本語   |\n| 9    | Verde | Delta |\n| 2    | Seán  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Paste",
+    "at": 2,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| X     | Y  | Value |\n| :---- | -: | :---: |\n| 1     | 42 | 日本語   |\n| Verde | 9  | Delta |\n| Seán  | 2  | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Paste",
+    "at": 66,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | X    | Y     |\n| Verde | 1    | 42    |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Paste",
+    "at": 125,
+    "value": "|X|Y|\n|:-|-:|\n|1|42|",
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | X    | Y     |\n|       | 1    | 42    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "SortAscending",
+    "at": 2,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |\n| Verde | 9    | Delta |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "SortDescending",
+    "at": 2,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |\n| Łódź  | 🪴   | 日本語   |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Type",
+    "at": 54,
+    "value": "q",
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| qŁódź | 🪴   | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Type",
+    "at": 54,
+    "value": "new 🐈 tail",
+    "expected": "| Name            | Flag | Value |\n| :-------------- | ---: | :---: |\n| new 🐈 tailŁódź | 🪴   | 日本語   |\n| Verde           | 9    | Delta |\n| Seán            | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Type",
+    "at": 54,
+    "value": "XYZ123456789",
+    "expected": "| Name             | Flag | Value |\n| :--------------- | ---: | :---: |\n| XYZ123456789Łódź | 🪴   | 日本語   |\n| Verde            | 9    | Delta |\n| Seán             | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "SortAscending",
+    "at": 11,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | 🪴   | 日本語   |\n| Seán  | 2    | #2    |\n| Verde | 9    | Delta |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "SortDescending",
+    "at": 11,
+    "value": null,
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |\n| Łódź  | 🪴   | 日本語   |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Type",
+    "at": 66,
+    "value": "q",
+    "expected": "| Name  | Flag | Value |\n| :---- | ---: | :---: |\n| Łódź  | q🪴  | 日本語   |\n| Verde | 9    | Delta |\n| Seán  | 2    | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Type",
+    "at": 66,
+    "value": "new 🐈 tail",
+    "expected": "| Name  | Flag          | Value |\n| :---- | ------------: | :---: |\n| Łódź  | new 🐈 tail🪴 | 日本語   |\n| Verde | 9             | Delta |\n| Seán  | 2             | #2    |"
+  },
+  {
+    "source": "| Name   | Flag | Value |\n| :----- | ---: | :---: |\n| Łódź   | 🪴   | 日本語 |\n| Verde  | 9    | Delta |\n| Seán   | 2    | #2 |",
+    "action": "Type",
+    "at": 66,
+    "value": "XYZ123456789",
+    "expected": "| Name  | Flag           | Value |\n| :---- | -------------: | :---: |\n| Łódź  | XYZ123456789🪴 | 日本語   |\n| Verde | 9              | Delta |\n| Seán  | 2              | #2    |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "en-US",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Änne    | 5  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Östen   | 3  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "en-US",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Östen   | 3  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Änne    | 5  |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "sv-SE",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |\n| Åke     | 1  |\n| Änne    | 5  |\n| Östen   | 3  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "sv-SE",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Östen   | 3  |\n| Änne    | 5  |\n| Åke     | 1  |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "pl-PL",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Änne    | 5  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Östen   | 3  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "pl-PL",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Östen   | 3  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Änne    | 5  |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "es-ES",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Änne    | 5  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Nueve   | 14 |\n| Ñora    | 16 |\n| Östen   | 3  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "es-ES",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Östen   | 3  |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Änne    | 5  |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "da-DK",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |\n| Änne    | 5  |\n| Östen   | 3  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "da-DK",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Östen   | 3  |\n| Änne    | 5  |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Ana 10  | 2  |\n| Ana 2   | 4  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "de-DE",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Änne    | 5  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Östen   | 3  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "de-DE",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Östen   | 3  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Änne    | 5  |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "tr-TR",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Änne    | 5  |\n| Chata   | 20 |\n| Hana    | 21 |\n| Ida     | 17 |\n| Iva     | 19 |\n| İda     | 18 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Östen   | 3  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "tr-TR",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Östen   | 3  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| İda     | 18 |\n| Iva     | 19 |\n| Ida     | 17 |\n| Hana    | 21 |\n| Chata   | 20 |\n| Änne    | 5  |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortAscending",
+    "at": 1,
+    "value": "cs-CZ",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| Aalborg | 8  |\n| Åke     | 1  |\n| Ana 2   | 4  |\n| Ana 10  | 2  |\n| Änne    | 5  |\n| Hana    | 21 |\n| Chata   | 20 |\n| Ida     | 17 |\n| İda     | 18 |\n| Iva     | 19 |\n| Lena    | 9  |\n| Lola    | 11 |\n| Łukasz  | 10 |\n| Luz     | 12 |\n| Niño    | 15 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Nueve   | 14 |\n| Östen   | 3  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| zoo     | 6  |"
+  },
+  {
+    "source": "|Name|ID|\n|---|---:|\n|Zoë|0|\n|Åke|1|\n|Ana 10|2|\n|Östen|3|\n|Ana 2|4|\n|Änne|5|\n|zoo|6|\n|Zoé|7|\n|Aalborg|8|\n|Lena|9|\n|Łukasz|10|\n|Lola|11|\n|Luz|12|\n|Nora|13|\n|Nueve|14|\n|Niño|15|\n|Ñora|16|\n|Ida|17|\n|İda|18|\n|Iva|19|\n|Chata|20|\n|Hana|21|",
+    "action": "SortDescending",
+    "at": 1,
+    "value": "cs-CZ",
+    "expected": "| Name    | ID |\n| ------- | -: |\n| zoo     | 6  |\n| Zoë     | 0  |\n| Zoé     | 7  |\n| Östen   | 3  |\n| Nueve   | 14 |\n| Nora    | 13 |\n| Ñora    | 16 |\n| Niño    | 15 |\n| Luz     | 12 |\n| Łukasz  | 10 |\n| Lola    | 11 |\n| Lena    | 9  |\n| Iva     | 19 |\n| Ida     | 17 |\n| İda     | 18 |\n| Chata   | 20 |\n| Hana    | 21 |\n| Änne    | 5  |\n| Ana 10  | 2  |\n| Ana 2   | 4  |\n| Åke     | 1  |\n| Aalborg | 8  |"
+  }
+]

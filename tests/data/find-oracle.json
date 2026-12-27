@@ -1,0 +1,278 @@
+{
+  "engine": "CodeMirror SearchQuery literal caseSensitive=false",
+  "versions": {
+    "state": "6.7.1"
+  },
+  "offsetUnit": "utf8-bytes",
+  "cases": [
+    {
+      "id": "accent",
+      "source": "Café CAFÉ café",
+      "query": "café",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 5,
+          "precise": true
+        },
+        {
+          "from": 6,
+          "to": 11,
+          "precise": true
+        },
+        {
+          "from": 12,
+          "to": 18,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "accent-partial",
+      "source": "é é",
+      "query": "e",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 2,
+          "precise": false
+        },
+        {
+          "from": 3,
+          "to": 4,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "compatibility",
+      "source": "ﬃ ffi ＦＦＩ ① 1",
+      "query": "ffi",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 3,
+          "precise": true
+        },
+        {
+          "from": 4,
+          "to": 7,
+          "precise": true
+        },
+        {
+          "from": 8,
+          "to": 17,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "compatibility-partial",
+      "source": "ﬃ",
+      "query": "f",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 3,
+          "precise": false
+        }
+      ]
+    },
+    {
+      "id": "turkish",
+      "source": "I İ ı i i̇",
+      "query": "i",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 1,
+          "precise": true
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "precise": false
+        },
+        {
+          "from": 8,
+          "to": 9,
+          "precise": true
+        },
+        {
+          "from": 10,
+          "to": 11,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "turkish-dot",
+      "source": "İ i̇",
+      "query": "i̇",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 2,
+          "precise": true
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "ligature",
+      "source": "Æ æ Œ œ ß SS",
+      "query": "ss",
+      "ranges": [
+        {
+          "from": 15,
+          "to": 17,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "greek",
+      "source": "Σ σ ς ΟΣ οσ ος",
+      "query": "σ",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 2,
+          "precise": true
+        },
+        {
+          "from": 3,
+          "to": 5,
+          "precise": true
+        },
+        {
+          "from": 11,
+          "to": 13,
+          "precise": true
+        },
+        {
+          "from": 16,
+          "to": 18,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "emoji",
+      "source": "a😀😀b 👩‍👩‍👧‍👦",
+      "query": "😀",
+      "ranges": [
+        {
+          "from": 1,
+          "to": 5,
+          "precise": true
+        },
+        {
+          "from": 5,
+          "to": 9,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "overlap",
+      "source": "aaaaa",
+      "query": "aa",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 2,
+          "precise": true
+        },
+        {
+          "from": 2,
+          "to": 4,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "multiline",
+      "source": "a\nb\na\nb",
+      "query": "a\nb",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 3,
+          "precise": true
+        },
+        {
+          "from": 4,
+          "to": 7,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "empty",
+      "source": "abc",
+      "query": "",
+      "ranges": []
+    },
+    {
+      "id": "expansion",
+      "source": "Å Å Å",
+      "query": "å",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 2,
+          "precise": true
+        },
+        {
+          "from": 3,
+          "to": 6,
+          "precise": true
+        },
+        {
+          "from": 7,
+          "to": 10,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "marks",
+      "source": "é é",
+      "query": "́",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 2,
+          "precise": false
+        },
+        {
+          "from": 4,
+          "to": 6,
+          "precise": true
+        }
+      ]
+    },
+    {
+      "id": "literal",
+      "source": "a.* [x] a.*",
+      "query": "a.*",
+      "ranges": [
+        {
+          "from": 0,
+          "to": 3,
+          "precise": true
+        },
+        {
+          "from": 8,
+          "to": 11,
+          "precise": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+# Block accidental compiler starts by delegated Codex workers in this checkout.
+[build]
+rustc-wrapper = "scripts/build-guard.sh"
+
+# Cached tests and previews can run without starting rustc.
+[target.'cfg(target_os = "macos")']
+runner = "scripts/build-guard.sh"

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleIdentifier</key><string>com.coderbeep.obim.native-editor.calendar</string>
+  <key>CFBundleName</key><string>Obim Calendar</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Obim displays and manages events in the calendars you choose.</string>
+  <key>NSCalendarsUsageDescription</key><string>Obim displays and manages events in the calendars you choose.</string>
+</dict>
+</plist>
