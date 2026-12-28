@@ -39,15 +39,20 @@ The host's editable text limit is 10 MiB. Larger files use a read-only text prev
 
 ## How it works
 
-The [board](../src/standalone/canvas/mod.rs) is a projection of the editor's existing document session. Each visible pane owns a camera, selection, tools and temporary gesture. The host owns history, saved state, conflict review and recovery. Each release commits one revision-checked batch. An active native field publishes text changes together as one board history group. Changes arriving from another view invalidate stale geometry.
+The [shared canvas library](features/shared-canvas.md) projects the editor’s document into cards and connections. Each [Mac pane](../src/standalone/canvas/mod.rs) keeps its own camera, selection and temporary gesture. Each release commits one [revision-checked batch](../crates/obim-canvas/src/plan.rs). Keystrokes in a field share one undo group. Changes arriving from another view invalidate stale geometry.
 
-The [reader](../src/standalone/canvas/model.rs) tracks UTF-8 ranges of original JSON values. [Edits](../src/standalone/canvas/edits.rs) replace affected fields, retain opaque extension data and remap byte ranges. Existing value edits decode only the changed rows. A [spatial index](../src/standalone/canvas/geometry.rs) filters cards and curves before hit testing and painting. Moving a card refits its leaf and ancestors and updates the incident connections. The [drawing surface](../src/standalone/canvas/paint.rs) uses one clipped GPUI canvas with a world-aligned grid. Only the active control needs a native editor. [Preview loading](../src/standalone/canvas/assets.rs) runs off the UI thread, with up to three jobs, a 96-entry cache and a 64 MiB image budget. Closing or parking the board releases its textures.
+The [reader](../crates/obim-canvas/src/model.rs) tracks UTF-8 ranges in the original JSON. [Edits](../crates/obim-canvas/src/edits.rs) change affected fields, retain opaque extension data and remap byte ranges. Existing value edits decode only the changed rows. A [spatial index](../crates/obim-canvas/src/geometry.rs) filters cards and curves before hit testing and painting. Moving a card refits its leaf and ancestors and updates the incident connections.
+
+The [drawing surface](../src/standalone/canvas/paint.rs) uses one clipped GPUI canvas with a world-aligned grid. Only the active control needs a native editor. [Preview loading](../src/standalone/canvas/assets.rs) runs off the UI thread, with up to three jobs, a 96-entry cache and a 64 MiB image budget. Closing or parking the board releases its textures.
+
+The library also supports [in-memory pen samples](features/shared-canvas.md#pen-input-on-a-future-ipad). The current app has no freehand tool. Existing files keep their formats.
 
 ## Verification
 
 Run the coordinator commands in sequence from the native editor checkout with its warm target directory.
 
 ```sh
+scripts/iterate.sh --coordinator canvas
 scripts/iterate.sh --coordinator test canvas
 scripts/iterate.sh --coordinator ui canvas /tmp/obim-canvas
 ```

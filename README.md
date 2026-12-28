@@ -96,12 +96,13 @@ Drag notes, images and PDFs onto a board. Label the connections between cards. O
 
 ## Development
 
-Four Rust libraries build independently of GPUI and macOS.
+Five Rust libraries build independently of GPUI and macOS.
 
 - [`obim-core`](crates/obim-core/src/lib.rs) owns document snapshots, selections, [per-view undo history](crates/obim-core/src/session/views.rs), [Markdown commands](crates/obim-core/src/markdown/mod.rs) and text reconciliation. See [editing core responsibilities and tests](docs/features/shared-core.md).
 - [`obim-workspace`](crates/obim-workspace/src/lib.rs) uses the core to resolve and repair links, plan passage extraction, track bookmarks, stage attachments and reconcile external file changes. Its [workspace guide](docs/features/shared-workspace.md) explains what a host must supply.
 - [`obim-tasks`](crates/obim-tasks/src/lib.rs) uses the core to read and edit task notes, overlay drafts, resolve dependencies, plan project changes and build board, agenda and calendar results. The [task library guide](docs/features/shared-tasks.md) covers the host's responsibilities and a runnable example.
 - [`obim-calendar`](crates/obim-calendar/src/lib.rs) turns provider events into an agenda and plans changes to individual occurrences. The [provider guide](docs/features/shared-calendar.md) covers read-only feeds, time zones, revisions and recovery. The [Mac adapter](src/standalone/calendar/apple.rs) connects to Apple Calendar.
+- [`obim-canvas`](crates/obim-canvas/src/lib.rs) reads and edits JSON Canvas boards, indexes cards and connections, prepares drawing previews and captures stylus samples. The [canvas guide](docs/features/shared-canvas.md) covers the editor session, host responsibilities and future pen input.
 
 The [native editor](src/lib.rs) re-exports the editing types. Its [GPUI surface](src/surface/rich/mod.rs) handles layout and native events. The [macOS app](src/standalone.rs) opens and watches files, checks their identity, applies writes and integrates with system services.
 
@@ -110,6 +111,7 @@ scripts/iterate.sh core
 scripts/iterate.sh workspace
 scripts/iterate.sh tasks
 scripts/iterate.sh calendar
+scripts/iterate.sh canvas
 scripts/iterate.sh check-app
 scripts/iterate.sh lint
 scripts/iterate.sh verify
@@ -128,6 +130,7 @@ Run [the iteration helper](scripts/iterate.sh) from one checkout. It reuses the 
 | `workspace` | Only `obim-workspace`, including a check for desktop dependencies |
 | `tasks` | Only `obim-tasks`, including a check for desktop dependencies and an example that runs without a window |
 | `calendar` | Only `obim-calendar`, including a check for desktop dependencies, simulated providers and civil time tests |
+| `canvas` | Only `obim-canvas`, including a check for desktop dependencies, document edits, spatial queries and stylus input |
 | `check-app` / `check` | The packaged app's feature set or all development features |
 | `test FILTER` / `lib FILTER` / `suite NAME FILTER` | Matching tests in the app, workspace libraries or named integration suite |
 | `ui-lib` / `ui catalog` | The standalone UI feature and the [component catalog](docs/ui.md) |
@@ -143,7 +146,7 @@ scripts/iterate.sh ui canvas artifacts/canvas
 
 For a manual check, run `scripts/iterate.sh preview` once and launch `target/preview/obim-editor --empty`. The preview uses the normal editor settings and omits the packaged Apple helpers.
 
-Run `cargo test --locked` in an ordinary terminal for headless tests across all five packages. The [reference scripts](scripts/reference) capture expected results for [core editing](crates/obim-core/tests/data), [task interchange](crates/obim-tasks/tests/data) and [host behavior](tests/data).
+Run `cargo test --locked` in an ordinary terminal for headless tests across all six packages. The [reference scripts](scripts/reference) capture expected results for [core editing](crates/obim-core/tests/data), [task interchange](crates/obim-tasks/tests/data) and [host behavior](tests/data).
 
 </details>
 
