@@ -465,7 +465,7 @@ impl AppView {
                     "Your draft is here. Restore Calendar access before editing or saving.",
                     p,
                 ))
-                .when_some(self.calendar.status.restriction(), |el, reason| {
+                .when_some(self.calendar.data.status.restriction(), |el, reason| {
                     el.child(detail(reason, p))
                 })
                 .when_some(self.calendar.error.as_ref(), |el, error| {
@@ -488,13 +488,10 @@ impl AppView {
             .find(|c| c.id == form.draft.calendar_id);
         let mut content = column()
             .gap(px(10.))
-            .child(
-                row()
-                    .child(input(form, TITLE, p, w, cx))
-                    .when(form.detail.is_some(), |el| {
-                        el.child(self.more_event_actions(form, p, w, cx))
-                    }),
-            )
+            .child(row().child(input(form, TITLE, p, w, cx)).when(
+                form.detail.is_some() && self.calendar.data.capabilities.delete,
+                |el| el.child(self.more_event_actions(form, p, w, cx)),
+            ))
             .child(self.event_metadata(form, calendar, p, w, cx))
             .child(div().h(px(1.)).bg(rgb(p.line)));
         for (edge, (field, title)) in [(START, "Starts"), (END, "Ends")].into_iter().enumerate() {

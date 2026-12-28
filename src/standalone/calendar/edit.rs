@@ -2,9 +2,9 @@
 //! authoritative occurrence and revision that were opened, across refreshes.
 use super::*;
 use history::History;
+use obim_calendar::{Action, WritePlan};
 use obim_native_editor::Edit;
 use obim_native_editor::ui::date_input;
-use protocol::{Input, Patch, stamp};
 use std::borrow::Cow;
 use time::{Draft, END, END_TIME, FIELDS, START, START_TIME, TITLE};
 use uuid::Uuid;
@@ -28,6 +28,7 @@ pub(super) struct Confirmation {
 }
 
 pub(super) struct Form {
+    provider_id: String,
     pub confirm: Option<Confirmation>,
     folder: Arc<explorer::Folder>,
     pub draft: Draft,
@@ -87,14 +88,11 @@ impl Form {
     }
 
     pub fn source(&self) -> Option<&str> {
-        self.detail.as_ref().map(|d| d.reference.source_id.as_str())
+        self.detail.as_ref().map(|d| d.source_id.as_str())
     }
 
     pub fn changed(&self) -> bool {
-        self.draft.fields != self.initial.fields
-            || self.draft.all_day != self.initial.all_day
-            || self.draft.calendar_id != self.initial.calendar_id
-            || self.draft.chosen != self.initial.chosen
+        self.draft.changed_since(&self.initial)
     }
 
     pub(super) fn sync(&self, cx: &mut Context<AppView>) {
@@ -110,56 +108,6 @@ impl Form {
             });
         }
     }
-
-    fn request(&self, delete: bool) -> Result<(Request, Option<Input>), &'static str> {
-        let Some(detail) = &self.detail else {
-            if delete {
-                return Err("There is no event to delete.");
-            }
-            return Ok((
-                Request::Create {
-                    input: self.draft.input()?,
-                },
-                None,
-            ));
-        };
-        let reference = detail.reference.clone();
-        let expected_revision = detail.revision.clone().ok_or("This event is view only.")?;
-        if !detail.can_edit || detail.event.read_only {
-            return Err("This event is view only.");
-        }
-        if delete {
-            return Ok((
-                Request::Delete {
-                    reference,
-                    expected_revision,
-                },
-                None,
-            ));
-        }
-        let mut input = self.draft.input()?;
-        if self.draft.fields[TITLE] == self.initial.fields[TITLE] {
-            input.title.clone_from(&detail.event.title);
-        }
-        let patch = Patch {
-            title: (input.title != detail.event.title).then(|| input.title.clone()),
-            calendar_id: (input.calendar_id != detail.event.calendar_id)
-                .then(|| input.calendar_id.clone()),
-            interval: (Some(&input.interval) != detail.interval.as_ref())
-                .then(|| input.interval.clone()),
-        };
-        if patch.title.is_none() && patch.calendar_id.is_none() && patch.interval.is_none() {
-            return Err("There are no changes to save.");
-        }
-        Ok((
-            Request::Update {
-                reference,
-                expected_revision,
-                patch,
-            },
-            Some(input),
-        ))
-    }
 }
 
 impl State {
@@ -173,10 +121,14 @@ impl State {
 
     pub(super) fn editor_authorized(&self) -> bool {
         !self.saving
-            && self.status == Access::Authorized
+            && self.data.status == Access::Authorized
             && self.prefs.enabled
             && self.prefs.allow_editing
-            && self.form().is_some_and(|form| !form.uncertain)
+            && self.form().is_some_and(|form| {
+                !form.uncertain
+                    && form.provider_id == self.data.provider_id
+                    && form.provider_id == self.provider.id()
+            })
     }
 
     pub(super) fn form(&self) -> Option<&Form> {
@@ -200,55 +152,23 @@ struct Write {
     provider: Arc<dyn Provider>,
     store: explorer::Store,
     root: Arc<explorer::Folder>,
-    request: Request,
-    draft: Draft,
+    plan: WritePlan,
     attempt: Uuid,
 }
 
 impl Write {
-    fn commit(self) -> Result<Reply, Failure> {
-        let provider = self.provider.as_ref();
-        let interval = match &self.request {
-            Request::Create { input } => Some(&input.interval),
-            Request::Update { patch, .. } => patch.interval.as_ref(),
-            _ => None,
-        };
-        // Reconfirm the selected wall times against the same Foundation time
-        // zone database used by EventKit before dispatch. Preserve subminute
-        // precision on unchanged boundaries when editing an existing event.
-        if let Some(interval) = interval.filter(|interval| !interval.all_day) {
-            for (field, instant) in [(START, &interval.start), (END, &interval.end)] {
-                let Some(instant) = instant else {
-                    return Err(Failure::before("Missing event time."));
-                };
-                let result = provider
-                    .perform(&Request::ResolveWallTime {
-                        day: self.draft.fields[field].clone(),
-                        time: self.draft.fields[field + 1].clone(),
-                        time_zone: self.draft.zone.clone(),
-                    })
-                    .map_err(|error| Failure::before(error.message))?;
-                if !result.times.is_some_and(|times| {
-                    times.iter().any(|time| time.get(..16) == instant.get(..16))
-                }) {
-                    return Err(Failure::before(
-                        "This time is unavailable in the event’s time zone. Review the start and end.",
-                    ));
-                }
-            }
-        }
-        self.root
-            .directory_identity(Path::new(""))
-            .map_err(Failure::before)?;
-        if let Request::Create { input } = self.request {
-            let dir = self
-                .store
-                .calendar_receipts()
-                .ok_or_else(|| Failure::before("A local store is needed to verify new events."))?;
-            receipts::create(&dir, &self.root.path, self.attempt, input, provider)
-        } else {
-            provider.perform(&self.request)
-        }
+    fn commit(self) -> Result<(), Failure> {
+        let mut journal = receipts::Journal::new(&self.store, &self.root.path, self.attempt);
+        self.plan.execute(
+            self.provider.as_ref(),
+            || {
+                self.root
+                    .directory_identity(Path::new(""))
+                    .map(drop)
+                    .map_err(Failure::before)
+            },
+            Some(&mut journal),
+        )
     }
 }
 
@@ -262,12 +182,12 @@ impl AppView {
         if self.calendar.saving {
             return;
         }
-        if self.calendar.status != previous
+        if self.calendar.data.status != previous
             && let Some(form) = self.calendar.form_mut()
         {
             form.confirm = None;
         }
-        if self.calendar.status == Access::Authorized {
+        if self.calendar.data.status == Access::Authorized {
             self.calendar.reveal_setting();
             if let Some(form) = self.calendar.form()
                 && let Some(id) = &form.destination_focus
@@ -311,7 +231,7 @@ impl AppView {
             || self.explorer.opening.is_some()
             || !self.calendar_visible()
             || !self.calendar.prefs.enabled
-            || self.calendar.status != Access::Authorized
+            || self.calendar.data.status != Access::Authorized
             || self.external.reviewing()
             || self.chrome.sheet_open()
             || self.explorer.picker_open()
@@ -338,11 +258,19 @@ impl AppView {
             return;
         }
         let calendar = self.calendar.destination().unwrap_or_default();
+        let draft = match Draft::new(day, calendar, Local::now().to_utc(), time::system_zone()) {
+            Ok(draft) => draft,
+            Err(error) => {
+                self.calendar.error = Some(error.into());
+                cx.notify();
+                return;
+            }
+        };
         if self.calendar_day() == day
             && let Some(folder) = self.begin_event(cx)
         {
             self.calendar.popover.open(view::event_key(day, None));
-            self.event_form(folder, Draft::new(day, calendar, Local::now()), None, w, cx);
+            self.event_form(folder, draft, None, w, cx);
         }
     }
 
@@ -384,7 +312,7 @@ impl AppView {
         let Some(folder) = self.explorer.folder.clone() else {
             return;
         };
-        if self.calendar.status != Access::Authorized
+        if self.calendar.data.status != Access::Authorized
             || !self.calendar.prefs.enabled
             || !self.calendar.prefs.visible(&event.calendar_id)
             || self.explorer.opening.is_some()
@@ -408,13 +336,14 @@ impl AppView {
         self.calendar.panel = Some(Panel::Loading(event.clone()));
         let provider = self.calendar.provider.clone();
         let generation = self.calendar.edit_generation;
-        let request = Request::Detail {
-            id: event.id.clone(),
-            start: stamp(event.start),
-        };
-        let job = cx
-            .background_executor()
-            .spawn(async move { provider.perform(&request) });
+        let data = self.calendar.data.clone();
+        let prefs = self.calendar.prefs.clone();
+        let selected = event.clone();
+        let zone = time::system_zone();
+        let job = cx.background_executor().spawn(async move {
+            data.open(provider.as_ref(), &prefs, &selected, &zone)
+                .map(Box::new)
+        });
         w.focus(&self.calendar.focus, cx);
         cx.notify();
         cx.spawn_in(w, async move |app, cx| {
@@ -429,14 +358,16 @@ impl AppView {
                     .as_ref()
                     .is_some_and(|f| Arc::ptr_eq(f, &folder))
                     || !app.calendar.prefs.enabled
-                    || app.calendar.status != Access::Authorized
+                    || app.calendar.data.status != Access::Authorized
                     || !app.calendar.prefs.visible(&event.calendar_id)
+                    || app.calendar.provider.id() != event.provider_id
+                    || app.calendar.data.provider_id != event.provider_id
                 {
                     app.restore_calendar_focus(w, cx);
                     return;
                 }
                 let detail = match result {
-                    Ok(reply) => reply.detail,
+                    Ok(detail) => detail,
                     Err(error) => {
                         app.calendar.panel = Some(Panel::Unavailable(event, error.message));
                         w.focus(&app.calendar.controls.retry, cx);
@@ -445,23 +376,27 @@ impl AppView {
                         return;
                     }
                 };
-                let Some(detail) = detail.filter(|d| {
-                    d.event.id == event.id
-                        && d.event.calendar_id == event.calendar_id
-                        && (!delete || d.event.start == event.start)
-                }) else {
+                // A background refresh can change the catalog while the
+                // detail is in flight. Never open it in a different account.
+                if !app
+                    .calendar
+                    .data
+                    .calendars
+                    .iter()
+                    .any(|c| c.id == event.calendar_id && c.source_id == detail.source_id)
+                {
                     app.restore_calendar_focus(w, cx);
                     app.refresh_calendar(cx);
                     return;
-                };
+                }
                 let reason = if !app.calendar.prefs.allow_editing {
                     Some("Editing is off in Settings → Integrations.".to_owned())
-                } else if detail.event.read_only
-                    || !detail.can_edit
-                    || detail.revision.is_none()
+                } else if !detail.can_edit()
+                    || (!delete && !app.calendar.data.capabilities.update)
+                    || (delete && !app.calendar.data.capabilities.delete)
                     || !app
                         .calendar
-                        .writable(Some(&detail.reference.source_id))
+                        .writable(Some(&detail.source_id))
                         .any(|c| c.id == detail.event.calendar_id)
                 {
                     Some(
@@ -484,7 +419,7 @@ impl AppView {
                     let zone = detail
                         .interval
                         .and_then(|interval| interval.time_zone)
-                        .unwrap_or(detail.reference.display_time_zone);
+                        .unwrap_or(detail.display_time_zone);
                     app.calendar.panel = Some(Panel::ReadOnly(
                         Arc::new(detail.event),
                         reason.unwrap_or_else(|| "Edit the event time in Apple Calendar.".into()),
@@ -560,6 +495,7 @@ impl AppView {
         });
         fields[TITLE].update(cx, |e, cx| e.focus(w, cx));
         self.calendar.panel = Some(Panel::Editor(Box::new(Form {
+            provider_id: self.calendar.data.provider_id.clone(),
             confirm: None,
             folder,
             initial: draft.clone(),
@@ -683,7 +619,8 @@ impl AppView {
     }
 
     pub(super) fn confirm_event_delete(&mut self, w: &mut Window, cx: &mut Context<Self>) {
-        if !self.calendar.editable_form()
+        if !self.calendar.data.capabilities.delete
+            || !self.calendar.editable_form()
             || self
                 .calendar
                 .form()
@@ -791,22 +728,25 @@ impl AppView {
             .as_ref()
             .filter(|f| self.explorer.opening.is_none() && Arc::ptr_eq(&form.folder, f))
             .ok_or("The workspace has changed. Reopen this event.")?;
-        let writable = |id: &str| self.calendar.writable(form.source()).any(|c| c.id == id);
-        if form.draft.calendar_id.is_empty() {
-            return Err("Choose a visible, writable calendar for this event.".into());
-        }
         if form.uncertain
-            || form.detail.is_some() && !writable(&form.initial.calendar_id)
-            || !writable(&form.draft.calendar_id)
+            || form.provider_id != self.calendar.provider.id()
+            || form.provider_id != self.calendar.data.provider_id
         {
-            return Err(
-                "Calendar editing is unavailable. Reopen the event or check its calendar.".into(),
-            );
+            return Err("The calendar connection changed. Reopen this event.".into());
         }
-        let (request, changed) = form.request(delete)?;
+        let plan = self
+            .calendar
+            .data
+            .plan(
+                &self.calendar.prefs,
+                &form.draft,
+                form.detail.as_deref(),
+                if delete { Action::Delete } else { Action::Save },
+            )
+            .map_err(|error| error.message)?;
         let store = self.explorer.store.clone();
         let history = if let Some(detail) = &form.detail {
-            History::prepare(&store, detail, changed.as_ref())
+            History::prepare(&store, detail, plan.updated_input())
                 .map_err(|e| format!("Couldn’t remember the event times. {e}"))?
         } else {
             None
@@ -816,8 +756,7 @@ impl AppView {
                 provider: self.calendar.provider.clone(),
                 store,
                 root: root.clone(),
-                request,
-                draft: form.draft.clone(),
+                plan,
                 attempt: form.attempt,
             },
             history,
@@ -874,7 +813,7 @@ impl AppView {
                             }
                         }
                         app.calendar.edit_error = Some(error.message);
-                        app.reconcile_calendar_access(app.calendar.status, w, cx);
+                        app.reconcile_calendar_access(app.calendar.data.status, w, cx);
                     }
                 }
                 app.refresh_calendar(cx);

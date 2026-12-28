@@ -35,7 +35,7 @@ pub(super) fn run(output: Option<PathBuf>) {
     h.row("Plan.md");
     h.update(|app, _, _| {
         app.explorer.store = store.clone();
-        app.calendar.provider = provider.clone();
+        app.calendar.provider = Arc::new(Apple(provider.clone()));
     });
     h.key("cmd-,");
     h.key("alt-down");
@@ -49,7 +49,7 @@ pub(super) fn run(output: Option<PathBuf>) {
     h.key("enter");
     h.draw();
     h.update(|app, w, cx| {
-        assert_eq!(app.calendar.status, Access::Unchecked);
+        assert_eq!(app.calendar.data.status, Access::Unchecked);
         let rows = app.calendar.integration_rows();
         assert!(
             rows.iter()
@@ -66,7 +66,7 @@ pub(super) fn run(output: Option<PathBuf>) {
     h.draw();
     h.update(|app, _, _| {
         assert!(app.calendar.enabled());
-        assert_eq!(app.calendar.status, Access::NotDetermined);
+        assert_eq!(app.calendar.data.status, Access::NotDetermined);
         assert!(app.calendar.watch.is_none());
     });
     // Retry became Connect. The user must deliberately select it.
@@ -80,8 +80,8 @@ pub(super) fn run(output: Option<PathBuf>) {
     h.key("enter");
     h.draw();
     h.update(|app, _, _| {
-        assert_eq!(app.calendar.status, Access::Authorized);
-        assert_eq!(app.calendar.calendars.len(), 3);
+        assert_eq!(app.calendar.data.status, Access::Authorized);
+        assert_eq!(app.calendar.data.calendars.len(), 3);
         assert!(app.calendar.watch.is_none());
     });
     h.key("home");
@@ -139,7 +139,7 @@ pub(super) fn run(output: Option<PathBuf>) {
     h.capture("integrations-destination.png");
     check_picker(&mut h, Picker::Destination);
     let home = h.update(|app, _, cx| {
-        let home = app.calendar.calendars.remove(0);
+        let home = Arc::make_mut(&mut app.calendar.data).calendars.remove(0);
         assert_eq!(home.id, "home");
         cx.notify();
         home
@@ -150,7 +150,7 @@ pub(super) fn run(output: Option<PathBuf>) {
         // The row for Home vanished. Do not select Apple default instead.
         assert!(app.calendar.picker_open(Picker::Destination));
         assert!(app.calendar.prefs.default_calendar_id.is_none());
-        app.calendar.calendars.push(home);
+        Arc::make_mut(&mut app.calendar.data).calendars.push(home);
         cx.notify();
     });
     h.draw();
@@ -170,7 +170,7 @@ pub(super) fn run(output: Option<PathBuf>) {
     h.key("escape");
     h.update(|app, w, cx| {
         assert!(app.editor.read(cx).has_focus(w));
-        assert!(app.calendar.calendars.is_empty());
+        assert!(app.calendar.data.calendars.is_empty());
         assert!(app.calendar.key.is_none());
     });
     {
@@ -187,7 +187,7 @@ pub(super) fn run(output: Option<PathBuf>) {
     narrow.update(|app, _, cx| {
         app.explorer.store = store.clone();
         app.calendar.load(&store);
-        app.calendar.provider = provider.clone();
+        app.calendar.provider = Arc::new(Apple(provider.clone()));
         app.appearance(Some(true), cx);
     });
     narrow.key("cmd-,");
@@ -208,8 +208,8 @@ pub(super) fn run(output: Option<PathBuf>) {
     narrow.draw();
     narrow.draw();
     narrow.update(|app, _, _| {
-        assert!(app.calendar.calendars.is_empty());
-        assert_eq!(app.calendar.status, Access::NotDetermined);
+        assert!(app.calendar.data.calendars.is_empty());
+        assert_eq!(app.calendar.data.status, Access::NotDetermined);
     });
     for key in ["down", "enter", "space"] {
         narrow.key(key);

@@ -15,7 +15,11 @@ pub(in crate::standalone::calendar) fn event_key(
     event: Option<&Event>,
 ) -> SharedString {
     match event {
-        Some(e) => format!("agenda-event-{day}-{:?}", (&e.calendar_id, &e.id, e.start)).into(),
+        Some(e) => format!(
+            "agenda-event-{day}-{:?}",
+            (&e.provider_id, &e.calendar_id, &e.id, e.start)
+        )
+        .into(),
         None => format!("agenda-new-{day}").into(),
     }
 }

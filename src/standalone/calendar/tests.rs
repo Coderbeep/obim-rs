@@ -1,11 +1,15 @@
 use super::{
-    Access, Detail, Event, Key, Local, NaiveDate, Range, Reply, Request, check, explorer, history,
-    protocol, read, receipts, time,
+    Access, Apple, Event, EventDisplay, Key, Local, MacZone, NaiveDate, Range, apple, check,
+    explorer, history, protocol, read, receipts, storage_key, time,
 };
 use check::{DAY, Fake};
 use chrono::{Days, Duration, TimeZone, Utc};
-use protocol::{Input, stamp};
+use obim_calendar::{
+    Action, CreateJournal, Input, Patch, Preferences, Provider, Query, Read, Zone, stamp,
+};
+use protocol::{AccessHint, Reply, Request};
 use serde_json::json;
+use std::sync::Arc;
 use time::Draft;
 use time::{END, END_TIME, START, START_TIME};
 use uuid::Uuid;
@@ -74,7 +78,13 @@ fn clock_assist_preserves_invalid_or_partial_input_and_caret_positions() {
 }
 
 fn draft() -> Draft {
-    let mut draft = Draft::new(DAY.parse().unwrap(), "work".into(), Local::now());
+    let mut draft = Draft::new(
+        DAY.parse().unwrap(),
+        "work".into(),
+        Local::now().to_utc(),
+        time::system_zone(),
+    )
+    .unwrap();
     draft.fields[0] = "Session".into();
     draft
 }
@@ -132,13 +142,27 @@ fn time_zone_gaps_and_folds_retain_elapsed_duration_and_exact_choices() {
     }
 }
 
+fn apple_detail(value: serde_json::Value) -> Result<obim_calendar::Detail, obim_calendar::Failure> {
+    let request = Request::Detail {
+        id: value["event"]["id"].as_str().unwrap().into(),
+        start: value["event"]["start"].as_str().unwrap().into(),
+    };
+    serde_json::from_value::<Reply>(json!({"success":true,"status":"authorized","detail":value}))
+        .unwrap()
+        .checked(&request)?
+        .detail
+        .unwrap()
+        .into_detail()
+}
+
 fn warsaw_draft(start: &str, end: &str) -> Draft {
     let mut value = check::detail("pickup");
     value["event"]["start"] = json!(start);
     value["event"]["end"] = json!(end);
     value["interval"] =
         json!({"allDay":false, "start":start, "end":end, "timeZone":"Europe/Warsaw"});
-    let detail: Detail = serde_json::from_value(value).unwrap();
+    value["reference"]["lookupStart"] = json!(start);
+    let detail = apple_detail(value).unwrap();
     Draft::for_event(&detail, None).unwrap()
 }
 
@@ -258,11 +282,13 @@ fn local_grouping_deduplicates_occurrences_and_maintains_half_open_intervals() {
         .to_utc();
     let timed = |id: &str, start, end| {
         let mut event: Event = serde_json::from_value(check::sample(id)).unwrap();
+        event.provider_id = apple::ID.into();
         event.start = start;
         event.end = end;
         event
     };
-    let all: Event = serde_json::from_value(check::sample("holiday")).unwrap();
+    let mut all: Event = serde_json::from_value(check::sample("holiday")).unwrap();
+    all.provider_id = apple::ID.into();
     let evening = timed("evening", midnight - Duration::hours(2), midnight);
     let point = timed("point", midnight, midnight);
     let overnight = timed(
@@ -270,13 +296,31 @@ fn local_grouping_deduplicates_occurrences_and_maintains_half_open_intervals() {
         midnight - Duration::hours(1),
         midnight + Duration::minutes(1),
     );
-    let rows = range.rows(vec![overnight.clone(), point, all, overnight, evening]);
+    let zone = MacZone::named(&time::system_zone()).unwrap();
+    let rows = range.rows(
+        &zone,
+        vec![overnight.clone(), point, all, overnight, evening],
+    );
     let ids = |d| rows[&d].iter().map(|e| e.id.as_str()).collect::<Vec<_>>();
     assert_eq!(ids(date), ["holiday", "evening", "overnight"]);
     assert_eq!(ids(next), ["overnight", "point"]);
     assert_eq!(rows.len(), 2);
     assert!(rows[&date][2].label(date).contains("Mar 1"));
-    let query = serde_json::to_value(range.query(Some(vec!["work".into()])).unwrap()).unwrap();
+    let fake = Arc::new(Fake::default());
+    *fake.granted.lock().unwrap() = true;
+    let (start, end) = range.bounds(&zone).unwrap();
+    Apple(fake.clone())
+        .events(
+            &Query {
+                start,
+                end,
+                calendar_ids: Some(vec!["work".into()]),
+            },
+            None,
+        )
+        .unwrap();
+    let requests = fake.requests.lock().unwrap();
+    let query = &requests[0];
     assert_eq!(query["calendarIds"], json!(["work"]));
     assert_eq!(query["start"].as_str().unwrap().len(), 24);
 }
@@ -299,24 +343,26 @@ fn month_dots_distinguish_calendars_and_leave_room_for_notes_and_tasks() {
 
 #[test]
 fn passive_access_and_visible_calendar_filters_are_enforced_locally() {
-    let provider = Fake::default();
+    let provider = Arc::new(Fake::default());
+    let apple = Apple(provider.clone());
     let date = DAY.parse().unwrap();
     let mut key = Key {
+        provider_id: apple::ID.into(),
         workspace: None,
         range: Some(Range::month(date)),
         calendars: Some(vec!["work".into()]),
         zone: time::system_zone(),
     };
     assert_eq!(
-        read(&provider, &key, false, || true).unwrap().status,
+        read(&apple, &key, false, || true).unwrap().status,
         Access::NotDetermined
     );
     assert_eq!(provider.requests.lock().unwrap().len(), 1);
-    let events = read(&provider, &key, true, || true).unwrap();
+    let events = read(&apple, &key, true, || true).unwrap();
     assert_eq!(events.rows[&date].len(), 1);
     assert_eq!(events.rows[&date][0].calendar_id, "work");
     key.calendars = Some(vec![]);
-    let empty = read(&provider, &key, false, || true).unwrap();
+    let empty = read(&apple, &key, false, || true).unwrap();
     assert!(empty.rows.is_empty());
     let requests = provider.requests.lock().unwrap();
     assert_eq!(
@@ -329,17 +375,19 @@ fn passive_access_and_visible_calendar_filters_are_enforced_locally() {
 #[test]
 fn hiding_the_host_between_provider_calls_cancels_the_remaining_reads() {
     let key = Key {
+        provider_id: apple::ID.into(),
         workspace: None,
         range: Some(Range::month(DAY.parse().unwrap())),
         calendars: None,
         zone: time::system_zone(),
     };
     for connect in [false, true] {
-        let provider = Fake::default();
+        let provider = Arc::new(Fake::default());
+        let apple = Apple(provider.clone());
         *provider.granted.lock().unwrap() = true;
         // The owner disappears while the first helper is returning. Neither
         // a follow-up catalog read nor an event read may start afterwards.
-        let _ = read(&provider, &key, connect, || {
+        let _ = read(&apple, &key, connect, || {
             provider.requests.lock().unwrap().is_empty()
         });
         let requests = provider.requests.lock().unwrap();
@@ -358,31 +406,53 @@ fn input() -> Input {
 #[test]
 fn an_unconfirmed_create_is_never_replayed_after_a_lost_ack_or_restart() {
     let dir = tempfile::tempdir().unwrap();
-    let path = dir.path().join("receipts");
-    let provider = Fake::default();
+    let store = explorer::Store::at(dir.path());
+    let path = receipts::directory(&store, apple::ID).unwrap();
+    let provider = Arc::new(Fake::default());
+    let apple = Apple(provider.clone());
     *provider.granted.lock().unwrap() = true;
+    let snapshot = obim_calendar::read(&apple, Read::default(), &Utc, || true).unwrap();
+    let prefs = Preferences {
+        enabled: true,
+        allow_editing: true,
+        ..Default::default()
+    };
+    let create = |id| {
+        let mut journal = receipts::Journal::new(&store, dir.path(), id);
+        snapshot
+            .plan(&prefs, &draft(), None, Action::Save)?
+            .execute(&apple, || Ok(()), Some(&mut journal))
+    };
+    let count = || {
+        provider
+            .requests
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|v| v["type"] == "create")
+            .count()
+    };
     let attempt = Uuid::new_v4();
     *provider.fail_create.lock().unwrap() = Some(true);
-    let lost = receipts::create(&path, dir.path(), attempt, input(), &provider).unwrap_err();
+    let lost = create(attempt).unwrap_err();
     assert!(lost.uncertain);
     *provider.fail_create.lock().unwrap() = None;
     for id in [attempt, Uuid::new_v4()] {
-        assert!(receipts::create(&path, dir.path(), id, input(), &provider).is_err());
+        assert!(create(id).is_err());
     }
-    assert_eq!(provider.requests.lock().unwrap().len(), 1);
+    assert_eq!(count(), 1);
     let pending = receipts::unresolved(&path).unwrap();
     assert_eq!(pending.len(), 1);
     assert_eq!(pending[0].id, attempt.to_string());
     assert_eq!(pending[0].workspace, dir.path());
-    receipts::resolve(&path, attempt).unwrap();
+    receipts::resolve(&store, apple::ID, attempt).unwrap();
     let confirmed = Uuid::new_v4();
-    receipts::create(&path, dir.path(), confirmed, input(), &provider).unwrap();
-    assert!(receipts::create(&path, dir.path(), confirmed, input(), &provider).is_err());
-    assert_eq!(provider.requests.lock().unwrap().len(), 2);
+    create(confirmed).unwrap();
+    assert!(create(confirmed).is_err());
+    assert_eq!(count(), 2);
     assert!(receipts::unresolved(&path).unwrap().is_empty());
     *provider.fail_create.lock().unwrap() = Some(false);
-    let refused =
-        receipts::create(&path, dir.path(), Uuid::new_v4(), input(), &provider).unwrap_err();
+    let refused = create(Uuid::new_v4()).unwrap_err();
     assert!(!refused.uncertain);
     assert!(receipts::unresolved(&path).unwrap().is_empty());
 }
@@ -391,7 +461,7 @@ fn an_unconfirmed_create_is_never_replayed_after_a_lost_ack_or_restart() {
 fn timed_history_is_bound_to_the_source_item_and_matching_all_day_dates() {
     let dir = tempfile::tempdir().unwrap();
     let store = explorer::Store::at(dir.path());
-    let mut detail: Detail = serde_json::from_value(check::detail("pickup")).unwrap();
+    let mut detail = apple_detail(check::detail("pickup")).unwrap();
     let mut form = Draft::for_event(&detail, None).unwrap();
     assert_eq!(form.fields[START_TIME], "10:00");
     form.toggle_all_day();
@@ -408,9 +478,12 @@ fn timed_history_is_bound_to_the_source_item_and_matching_all_day_dates() {
     let previous = history::previous(&store, &detail).unwrap();
     let restored = Draft::for_event(&detail, Some(&previous)).unwrap();
     assert_eq!(restored.fields[START_TIME], "10:00");
-    detail.reference.source_id = "another account".into();
+    detail.event.provider_id = "other-connection".into();
     assert!(history::previous(&store, &detail).is_none());
-    detail.reference.source_id = "account".into();
+    detail.event.provider_id = apple::ID.into();
+    detail.source_id = "another account".into();
+    assert!(history::previous(&store, &detail).is_none());
+    detail.source_id = "account".into();
     detail.event.start_day = None;
     assert!(history::previous(&store, &detail).is_none());
 }
@@ -441,7 +514,11 @@ fn malformed_rows_wrong_occurrences_and_missing_mutation_results_are_rejected() 
             .unwrap();
     assert!(
         response
-            .checked(&Range::month(DAY.parse().unwrap()).query(None).unwrap())
+            .checked(&Request::Events {
+                start: stamp(Utc::now()),
+                end: stamp(Utc::now() + Duration::days(1)),
+                calendar_ids: None
+            })
             .is_err()
     );
 }
@@ -473,6 +550,7 @@ fn editable_details_require_a_consistent_interval_revision_and_capability() {
         ("/interval/timeZone", json!("GMT+06:00")),
         ("/readOnlyReason", json!("Invitation")),
         ("/reference/sourceId", json!("")),
+        ("/reference/lookupStart", json!("2024-01-02T09:30:00.000Z")),
         ("/event/readOnly", json!(true)),
         ("/event/color", json!("#zzzzzz")),
     ] {
@@ -486,4 +564,140 @@ fn editable_details_require_a_consistent_interval_revision_and_capability() {
     readonly["revision"] = json!(null);
     readonly["readOnlyReason"] = json!("Floating event");
     assert!(valid(readonly));
+}
+
+#[test]
+fn separate_connections_preserve_apple_paths_and_isolate_pending_creates() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = explorer::Store::at(dir.path());
+    let apple_dir = receipts::directory(&store, apple::ID).unwrap();
+    assert_eq!(storage_key(apple::ID), "apple-calendar");
+    assert_eq!(apple_dir, dir.path().join("apple-calendar/create-attempts"));
+    let other = "../service/account/B";
+    let other_dir = receipts::directory(&store, other).unwrap();
+    assert!(other_dir.starts_with(dir.path()));
+    assert_eq!(
+        other_dir
+            .strip_prefix(dir.path())
+            .unwrap()
+            .components()
+            .count(),
+        2
+    );
+    assert_ne!(other_dir, apple_dir);
+    assert_ne!(storage_key(other), storage_key("../service/account/A"));
+    let id = Uuid::new_v4();
+    let mut first = receipts::Journal::new(&store, dir.path(), id);
+    first.claim(apple::ID, &input()).unwrap();
+    let mut second = receipts::Journal::new(&store, dir.path(), Uuid::new_v4());
+    let mut different = input();
+    different.title.push_str(" in the other window");
+    assert!(second.claim(apple::ID, &different).is_err());
+    assert!(receipts::resolve(&store, apple::ID, id).is_err());
+    let mut other_account = receipts::Journal::new(&store, dir.path(), id);
+    other_account.claim(other, &input()).unwrap();
+    drop(first);
+    assert!(second.claim(apple::ID, &input()).is_err());
+    receipts::resolve(&store, apple::ID, id).unwrap();
+    assert!(receipts::unresolved(&apple_dir).unwrap().is_empty());
+    assert_eq!(receipts::unresolved(&other_dir).unwrap().len(), 1);
+    other_account.reject().unwrap();
+    assert!(receipts::unresolved(&other_dir).unwrap().is_empty());
+}
+
+#[test]
+fn apple_locator_and_revision_are_bound_to_the_opened_occurrence() {
+    let fake = Arc::new(Fake::default());
+    let apple = Apple(fake.clone());
+    *fake.granted.lock().unwrap() = true;
+    let mut row: Event = serde_json::from_value(check::sample("pickup")).unwrap();
+    row.provider_id = apple::ID.into();
+    let detail = apple.detail(&row).unwrap();
+    assert_eq!(detail.event.provider_id, apple::ID);
+    let patch = Patch {
+        title: Some("New title".into()),
+        calendar_id: None,
+        interval: None,
+    };
+    for case in 0..4 {
+        let mut bad = detail.clone();
+        match case {
+            0 => bad.item_id = "unrelated".into(),
+            1 => bad.version.as_mut().unwrap().revision = "foreign-revision".into(),
+            2 => bad.version.as_mut().unwrap().locator = vec![255],
+            _ => bad.event.provider_id = "other-connection".into(),
+        }
+        assert!(!apple.update(&bad, &patch).unwrap_err().uncertain);
+        assert!(!apple.delete(&bad).unwrap_err().uncertain);
+    }
+    assert_eq!(fake.requests.lock().unwrap().len(), 1);
+    assert_eq!(apple.update(&detail, &patch).unwrap().title, "New title");
+    let requests = fake.requests.lock().unwrap();
+    assert_eq!(
+        requests[1]["reference"],
+        check::detail("pickup")["reference"]
+    );
+    assert_eq!(requests[1]["expectedRevision"], "a".repeat(64));
+    assert_eq!(requests[1]["patch"], json!({"title":"New title"}));
+}
+
+#[test]
+fn apple_all_day_lookups_use_the_raw_instant_on_the_same_civil_day() {
+    let mut value = check::detail("holiday");
+    value["event"]["providerId"] = json!("foreign");
+    value["reference"]["displayTimeZone"] = json!("Europe/Warsaw");
+    value["event"]["start"] = json!("2024-02-28T23:00:00.000Z");
+    value["event"]["end"] = json!("2024-02-29T23:00:00.000Z");
+    value["reference"]["lookupStart"] = json!("2024-02-29T00:00:00.000Z");
+    let detail = apple_detail(value.clone()).unwrap();
+    assert_eq!(detail.event.provider_id, apple::ID);
+    assert!(!detail.can_edit());
+    value["reference"]["lookupStart"] = json!("2024-03-01T00:00:00.000Z");
+    assert!(apple_detail(value).is_err());
+}
+
+#[test]
+fn existing_apple_settings_and_pending_receipts_need_no_migration() {
+    let dir = tempfile::tempdir().unwrap();
+    let store = explorer::Store::at(dir.path());
+    let saved = json!({
+        "enabled":true, "allowEditing":true, "visibleCalendarIds":["work"],
+        "defaultCalendarId":"work", "showMonthDots":false
+    });
+    std::fs::write(dir.path().join("apple-calendar.json"), saved.to_string()).unwrap();
+    let prefs: Preferences = store
+        .load_checked(&format!("{}.json", storage_key(apple::ID)))
+        .unwrap();
+    assert!(prefs.visible("work") && !prefs.visible("other"));
+    assert_eq!(serde_json::to_value(&prefs).unwrap(), saved);
+    let hidden: Preferences = serde_json::from_value(json!({"visibleCalendarIds":[]})).unwrap();
+    assert!(!hidden.visible("work") && !hidden.enabled && !hidden.allow_editing);
+    let old: Preferences = serde_json::from_value(json!({})).unwrap();
+    assert!(old.visible("work") && old.show_month_dots && !old.enabled && !old.allow_editing);
+
+    let id = Uuid::new_v4();
+    let path = dir.path().join("apple-calendar/create-attempts");
+    std::fs::create_dir_all(&path).unwrap();
+    let receipt = json!({
+        "id": id.to_string(), "workspace":dir.path(), "when":"2024-02-29T10:00:00Z",
+        "event_id": null, "input": {
+            "calendarId":"work", "title":"Session", "interval":{
+                "allDay":false, "start":"2024-02-29T10:00:00.000Z",
+                "end":"2024-02-29T10:30:00.000Z", "timeZone":"UTC"
+            }
+        }
+    });
+    std::fs::write(path.join(format!("{id}.json")), receipt.to_string()).unwrap();
+    let pending = receipts::unresolved(&receipts::directory(&store, apple::ID).unwrap()).unwrap();
+    assert_eq!(pending.len(), 1);
+    assert_eq!(pending[0].id, id.to_string());
+    assert_eq!(
+        serde_json::to_value(&pending[0].input).unwrap(),
+        receipt["input"]
+    );
+    assert!(
+        receipts::Journal::new(&store, dir.path(), Uuid::new_v4())
+            .claim(apple::ID, &pending[0].input)
+            .is_err()
+    );
 }

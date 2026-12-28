@@ -1,5 +1,6 @@
-//! Optional EventKit integration for the existing Calendar inspector. All
-//! provider calls go through a background adapter, never through Markdown.
+//! Calendar inspector, workspace ownership and background jobs. The selected
+//! connection supplies events independently of the Markdown task store.
+mod apple;
 mod bridge;
 #[cfg(feature = "markdown-check")]
 pub(super) mod check;
@@ -14,49 +15,33 @@ mod time;
 mod view;
 
 use super::*;
-use bridge::{Native, Provider};
+use apple::Apple;
+use bridge::Native;
 use chrono::{Local, NaiveDate};
 use edit::Form;
 use integrations::OptionAction;
 pub(super) use integrations::{CalendarSetting, Picker};
-use protocol::{Access, Calendar, Detail, Event, Failure, Reply, Request};
-use serde::{Deserialize, Serialize};
-use time::{Range, Rows};
+use obim_calendar::{
+    Access, Calendar, Detail, Event, Failure, Preferences, Provider, Range, Read, Snapshot, Zone,
+};
+use protocol::AccessHint;
+use time::{EventDisplay, MacZone};
 
 pub(in crate::standalone) const AGENDA_PAGE: usize = 6;
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(default, rename_all = "camelCase")]
-struct Preferences {
-    enabled: bool,
-    allow_editing: bool,
-    visible_calendar_ids: Option<Vec<String>>,
-    default_calendar_id: Option<String>,
-    show_month_dots: bool,
-}
-
-impl Default for Preferences {
-    fn default() -> Self {
-        Self {
-            enabled: false,
-            allow_editing: false,
-            visible_calendar_ids: None,
-            default_calendar_id: None,
-            show_month_dots: true,
-        }
+// Preserve the original Apple files byte-for-byte. Future account IDs are
+// opaque, possibly sensitive and never usable as paths.
+fn storage_key(provider_id: &str) -> String {
+    use sha2::{Digest, Sha256};
+    if provider_id == apple::ID {
+        return apple::ID.to_owned();
     }
-}
-
-impl Preferences {
-    fn visible(&self, id: &str) -> bool {
-        self.visible_calendar_ids
-            .as_ref()
-            .is_none_or(|ids| ids.iter().any(|key| key == id))
-    }
+    format!("calendar-{:x}", Sha256::digest(provider_id.as_bytes()))
 }
 
 #[derive(Clone, PartialEq, Eq)]
 struct Key {
+    provider_id: String,
     workspace: Option<PathBuf>,
     range: Option<Range>,
     calendars: Option<Vec<String>>,
@@ -82,11 +67,8 @@ pub(super) struct State {
     prefs_error: Option<String>,
     receipts_error: Option<String>,
     provider: Arc<dyn Provider>,
-    status: Access,
-    calendars: Vec<Calendar>,
-    system_default: Option<String>,
+    data: Arc<Snapshot>,
     key: Option<Key>,
-    rows: Rows,
     error: Option<String>,
     watch_error: Option<String>,
     generation: u64,
@@ -116,12 +98,9 @@ impl State {
             prefs: Preferences::default(),
             prefs_error: None,
             receipts_error: None,
-            provider: Arc::new(Native),
-            status: Access::Unchecked,
-            calendars: vec![],
-            system_default: None,
+            provider: Arc::new(Apple(Arc::new(Native))),
+            data: Arc::default(),
             key: None,
-            rows: Rows::new(),
             error: None,
             watch_error: None,
             generation: 0,
@@ -146,10 +125,18 @@ impl State {
         }
     }
 
+    fn settings_name(&self) -> String {
+        format!("{}.json", storage_key(self.provider.id()))
+    }
+
+    fn receipts_dir(&self, store: &explorer::Store) -> Option<PathBuf> {
+        receipts::directory(store, self.provider.id())
+    }
+
     pub fn load(&mut self, store: &explorer::Store) {
         // An unreadable preference file must not turn a restricted calendar
         // selection into the default “all” on the next toggle.
-        match store.load_checked("apple-calendar.json") {
+        match store.load_checked(&self.settings_name()) {
             Ok(prefs) => {
                 self.prefs = prefs;
                 self.prefs_error = None;
@@ -177,12 +164,13 @@ impl State {
     // Keep refreshing the catalog so a returning account remains visible.
     fn needs_calendar_choice(&self) -> bool {
         self.no_calendars()
-            || (self.status == Access::Authorized
+            || (self.data.status == Access::Authorized
                 && !self.loading
                 && self.error.is_none()
                 && self.watch_error.is_none()
                 && self.prefs.visible_calendar_ids.is_some()
                 && !self
+                    .data
                     .calendars
                     .iter()
                     .any(|calendar| self.prefs.visible(&calendar.id)))
@@ -191,46 +179,34 @@ impl State {
     // Keep this slot reserved for events while macOS checks access. Do not
     // swap a task button under the pointer when the calendar is unavailable.
     pub(in crate::standalone) fn event_primary(&self) -> bool {
-        self.enabled() && self.prefs.allow_editing && !self.no_calendars()
+        self.enabled()
+            && self.provider.capabilities().create
+            && self.prefs.allow_editing
+            && !self.no_calendars()
     }
 
     pub fn modal(&self) -> bool {
         self.panel.is_some()
     }
 
-    fn writable(&self, source: Option<&str>) -> impl Iterator<Item = &Calendar> {
-        self.calendars.iter().filter(move |calendar| {
-            self.prefs.enabled
-                && self.prefs.allow_editing
-                && self.status == Access::Authorized
-                && self.prefs.visible(&calendar.id)
-                && !calendar.read_only
-                && source.is_none_or(|id| id == calendar.source_id)
-        })
+    fn writable<'a>(&'a self, source: Option<&'a str>) -> impl Iterator<Item = &'a Calendar> {
+        self.data
+            .writable(&self.prefs, source)
+            .filter(|_| self.data.provider_id == self.provider.id())
     }
 
     fn preferred_id(&self) -> Option<&str> {
-        self.prefs
-            .default_calendar_id
-            .as_deref()
-            .or(self.system_default.as_deref())
+        self.data.preferred_id(&self.prefs)
     }
 
     fn destination(&self) -> Option<String> {
-        // A hidden or unavailable default is not permission to write to a
-        // different account. The user must choose the destination explicitly.
-        let preferred = self.preferred_id()?;
-        self.writable(None)
-            .find(|item| item.id == preferred)
-            .map(|item| item.id.clone())
+        self.data.destination(&self.prefs)
     }
 
     fn clear(&mut self) {
         self.watch = None;
         self.watch_error = None;
-        self.rows.clear();
-        self.calendars.clear();
-        self.system_default = None;
+        self.data = Arc::default();
         self.key = None;
         self.generation += 1;
         self.read_owner = None;
@@ -240,7 +216,7 @@ impl State {
     }
 
     fn events(&self, date: NaiveDate) -> &[Arc<Event>] {
-        self.rows.get(&date).map_or(&[], Vec::as_slice)
+        self.data.rows.get(&date).map_or(&[], Vec::as_slice)
     }
 
     pub(in crate::standalone) fn event_dots(
@@ -260,7 +236,8 @@ impl State {
     }
 
     pub(in crate::standalone) fn month_event_summary(&self, date: NaiveDate) -> Option<String> {
-        if !self.enabled() || !self.prefs.show_month_dots || self.status != Access::Authorized {
+        if !self.enabled() || !self.prefs.show_month_dots || self.data.status != Access::Authorized
+        {
             return None;
         }
         let events = self.events(date);
@@ -280,16 +257,8 @@ impl State {
     }
 
     pub(in crate::standalone) fn can_add_event(&self) -> bool {
-        self.writable(None).next().is_some() && !self.modal()
+        self.data.capabilities.create && self.writable(None).next().is_some() && !self.modal()
     }
-}
-
-struct Snapshot {
-    status: Access,
-    calendars: Vec<Calendar>,
-    system_default: Option<String>,
-    rows: Rows,
-    error: Option<String>,
 }
 
 fn read(
@@ -298,66 +267,21 @@ fn read(
     connect: bool,
     active: impl Fn() -> bool,
 ) -> Result<Snapshot, Failure> {
-    // Disabling or hiding the integration during a permission/catalog read
-    // must not start another helper process to fetch events.
-    let perform = |request: &Request| {
-        if active() {
-            provider.perform(request)
-        } else {
-            Err(Failure::before("Calendar request cancelled."))
-        }
-    };
-    let empty = |status| Snapshot {
-        status,
-        calendars: vec![],
-        system_default: None,
-        rows: Rows::new(),
-        error: None,
-    };
-    if connect {
-        let permission = perform(&Request::Connect)?.status.unwrap_or_default();
-        if permission != Access::Authorized {
-            let mut denied = empty(permission);
-            if permission.can_connect() {
-                denied.error = Some("Full access was not granted. Check Calendars in System Settings, then reconnect.".into());
-            }
-            return Ok(denied);
-        }
+    if provider.id() != key.provider_id {
+        return Err(Failure::before("The calendar connection changed."));
     }
-    let catalog = perform(&Request::Calendars)?;
-    let status = catalog.status.unwrap_or_default();
-    if status != Access::Authorized {
-        return Ok(empty(status));
-    }
-    let mut snapshot = empty(status);
-    snapshot.calendars = catalog.calendars.unwrap_or_default();
-    snapshot.calendars.sort_by(|a, b| {
-        (&a.source_title, &a.title, &a.id).cmp(&(&b.source_title, &b.title, &b.id))
-    });
-    snapshot.system_default = catalog.default_calendar_id;
-    if let Some(range) = &key.range
-        && !key.calendars.as_ref().is_some_and(Vec::is_empty)
-    {
-        let request = range.query(key.calendars.clone()).ok_or_else(|| {
-            Failure::before("This month is outside Apple Calendar’s supported range.")
-        })?;
-        let mut reply = match perform(&request) {
-            Ok(reply) => reply,
-            Err(error) => {
-                snapshot.error = Some(error.message);
-                return Ok(snapshot);
-            }
-        };
-        if reply.status != Some(Access::Authorized) {
-            return Ok(empty(reply.status.unwrap_or_default()));
-        }
-        let mut events = reply.events.take().unwrap_or_default();
-        if let Some(ids) = &key.calendars {
-            events.retain(|event| ids.contains(&event.calendar_id));
-        }
-        snapshot.rows = range.rows(events);
-    }
-    Ok(snapshot)
+    let zone = MacZone::named(&key.zone)
+        .ok_or_else(|| Failure::before("This time zone is unavailable."))?;
+    obim_calendar::read(
+        provider,
+        Read {
+            connect,
+            range: key.range,
+            calendars: key.calendars.as_deref(),
+        },
+        &zone,
+        active,
+    )
 }
 
 impl AppView {
@@ -394,6 +318,7 @@ impl AppView {
             return None;
         }
         Some(Key {
+            provider_id: self.calendar.provider.id().to_owned(),
             workspace: self.explorer.root().map(Path::to_owned),
             range: active.then(|| Range::month(self.calendar_day())),
             // A visibility change has no effect on a catalog-only read.
@@ -412,7 +337,6 @@ impl AppView {
             if self.calendar.key.is_some() {
                 self.calendar.connecting = false;
                 self.calendar.clear();
-                self.calendar.status = Access::Unchecked;
                 self.refresh_provider_settings(cx);
             }
             return;
@@ -423,7 +347,11 @@ impl AppView {
             return;
         }
         if self.calendar.key.as_ref() != Some(&key) {
-            self.calendar.rows.clear();
+            if self.calendar.data.provider_id != key.provider_id {
+                self.calendar.data = Arc::default();
+            } else {
+                Arc::make_mut(&mut self.calendar.data).rows.clear();
+            }
             self.calendar.watch = None;
             self.calendar.watch_error = None;
             self.calendar.page = None;
@@ -484,35 +412,27 @@ impl AppView {
                     return;
                 }
                 match result {
-                    Ok(snapshot) => {
-                        let previous = state.status;
-                        state.status = snapshot.status;
-                        state.calendars = snapshot.calendars;
-                        state.system_default = snapshot.system_default;
-                        if snapshot.error.is_none() || snapshot.status != Access::Authorized {
-                            state.rows = snapshot.rows;
-                        }
-                        state.error = snapshot.error;
-                        if state.status != Access::Authorized {
+                    Ok(mut snapshot) => {
+                        let previous = state.data.status;
+                        state.error = snapshot.error.take();
+                        state.data = Arc::new(snapshot);
+                        if state.data.status != Access::Authorized {
                             state.watch = None;
                             state.watch_error = None;
                         }
                         app.reconcile_calendar_access(previous, w, cx);
                     }
                     Err(error) => {
-                        // Keep a known Connect action if its explicit request
-                        // failed. A failed passive access check cannot grant
-                        // permission to prompt or select a cached account.
-                        // An existing agenda may still show its stale rows.
-                        if !connect
-                            && (state.status != Access::Authorized
-                                || state.key.as_ref().is_none_or(|key| key.range.is_none()))
-                        {
-                            state.status = Access::Unchecked;
-                            state.calendars.clear();
-                            state.system_default = None;
+                        // Preserve the explicit Connect action on failure.
+                        // A failed passive access check cannot grant access
+                        // to cached events or allow a write.
+                        if !connect {
+                            let previous = state.data.status;
+                            state.data = Arc::default();
+                            state.watch = None;
+                            app.reconcile_calendar_access(previous, w, cx);
                         }
-                        state.error = Some(error.message);
+                        app.calendar.error = Some(error.message);
                     }
                 }
                 app.watch_calendar(w, cx);
@@ -525,9 +445,10 @@ impl AppView {
 
     fn watch_calendar(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         let state = &mut self.calendar;
-        if state.watch.is_some()
+        if !state.data.capabilities.watch
+            || state.watch.is_some()
             || state.watch_error.is_some()
-            || state.status != Access::Authorized
+            || state.data.status != Access::Authorized
             || !state.key.as_ref().is_some_and(|k| k.range.is_some())
             || state.no_calendars()
         {
@@ -535,12 +456,20 @@ impl AppView {
         }
         let provider = state.provider.clone();
         let (tx, rx) = async_channel::bounded(1);
-        let job = cx
-            .background_executor()
-            .spawn(async move { provider.watch(tx) });
+        let job = cx.background_executor().spawn(async move {
+            provider.watch(Arc::new(move |message| {
+                // Coalesce bursts. A terminal error takes priority over
+                // a pending refresh, even during synchronous startup.
+                if message.is_err() {
+                    let _ = tx.force_send(message);
+                } else {
+                    let _ = tx.try_send(message);
+                }
+            }))
+        });
         state.watch = Some(cx.spawn_in(w, async move |app, cx| {
             let error = match job.await {
-                Err(error) => error,
+                Err(error) => error.message,
                 Ok(_subscription) => loop {
                     match rx.recv().await {
                         Ok(Ok(())) => {
@@ -650,7 +579,7 @@ impl AppView {
     fn reload_receipts(&mut self) {
         self.calendar.pending.clear();
         self.calendar.receipts_error = None;
-        if let Some(dir) = self.explorer.store.calendar_receipts() {
+        if let Some(dir) = self.calendar.receipts_dir(&self.explorer.store) {
             match receipts::unresolved(&dir) {
                 Ok(list) => self.calendar.pending = list,
                 Err(error) => {

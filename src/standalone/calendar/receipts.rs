@@ -1,11 +1,9 @@
 //! Rust has no renderer round trip between preparing and dispatching a
 //! create. Allocate an attempt in the open form and atomically claim it on
 //! disk before sending anything. A crash or lost reply leaves it unresolved.
-use super::{
-    bridge::Provider,
-    protocol::{Failure, Input, Reply, Request},
-};
+use super::{explorer::Store, storage_key};
 use chrono::{DateTime, Utc};
+use obim_calendar::{CreateJournal, Event, Failure, Input};
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File},
@@ -73,13 +71,34 @@ pub(super) fn unresolved(dir: &Path) -> io::Result<Vec<Receipt>> {
     Ok(list)
 }
 
-pub(super) fn resolve(dir: &Path, id: Uuid) -> io::Result<()> {
+pub(super) fn directory(store: &Store, provider_id: &str) -> Option<PathBuf> {
+    store
+        .local_file(&storage_key(provider_id))
+        .ok()
+        .map(|root| root.join("create-attempts"))
+}
+
+// Serialize the duplicate check and durable claim across windows/processes.
+// Never allow a manual dismissal while a create is still in flight.
+fn lock(store: &Store, provider_id: &str) -> io::Result<File> {
+    store.try_lock(&format!("{}-create.lock", storage_key(provider_id)))
+}
+
+pub(super) fn resolve(store: &Store, provider_id: &str, id: Uuid) -> io::Result<()> {
+    let _lock = lock(store, provider_id)?;
+    let dir = directory(store, provider_id)
+        .ok_or_else(|| io::Error::other("Local storage is unavailable."))?;
+    remove_pending(&dir, id)
+}
+
+fn remove_pending(dir: &Path, id: Uuid) -> io::Result<()> {
     let path = dir.join(format!("{id}.json"));
     let receipt = read(&path)?;
     if receipt.event_id.is_some() {
         return Err(io::Error::other("This event is already confirmed."));
     }
-    fs::remove_file(path)
+    fs::remove_file(path)?;
+    File::open(dir)?.sync_all()
 }
 
 fn persist(dir: &Path, receipt: &Receipt) -> io::Result<()> {
@@ -96,47 +115,72 @@ fn persist(dir: &Path, receipt: &Receipt) -> io::Result<()> {
     File::open(dir)?.sync_all()
 }
 
-pub(super) fn create(
-    dir: &Path,
-    workspace: &Path,
+pub(super) struct Journal<'a> {
+    store: &'a Store,
+    workspace: &'a Path,
     attempt: Uuid,
-    input: Input,
-    provider: &dyn Provider,
-) -> Result<Reply, Failure> {
-    fs::create_dir_all(dir).map_err(Failure::before)?;
-    let previous = unresolved(dir).map_err(Failure::before)?;
-    if previous.len() >= 100 || previous.iter().any(|r| r.input == input) {
-        return Err(Failure::before(
-            "Review unconfirmed events in Apple Calendar settings before creating this event.",
-        ));
-    }
-    let mut receipt = Receipt {
-        id: attempt.to_string(),
-        when: Utc::now(),
-        workspace: workspace.into(),
-        input: input.clone(),
-        event_id: None,
-    };
-    persist(dir, &receipt).map_err(Failure::before)?;
-    let result = provider.perform(&Request::Create { input });
-    match &result {
-        Ok(reply) => {
-            receipt.event_id = Some(
-                reply
-                    .event
-                    .as_ref()
-                    .ok_or_else(|| {
-                        Failure::uncertain("The new event was not confirmed. Check Apple Calendar.")
-                    })?
-                    .id
-                    .clone(),
-            );
-            persist(dir, &receipt).map_err(Failure::uncertain)?;
+    pending: Option<Claim>,
+}
+
+struct Claim {
+    _lock: File,
+    dir: PathBuf,
+    receipt: Receipt,
+}
+
+impl<'a> Journal<'a> {
+    pub fn new(store: &'a Store, workspace: &'a Path, attempt: Uuid) -> Self {
+        Self {
+            store,
+            workspace,
+            attempt,
+            pending: None,
         }
-        Err(error) if !error.uncertain => {
-            resolve(dir, attempt).map_err(Failure::uncertain)?;
-        }
-        Err(_) => {}
     }
-    result
+
+    fn pending(&mut self) -> Result<&mut Claim, Failure> {
+        self.pending
+            .as_mut()
+            .ok_or_else(|| Failure::uncertain("The event creation receipt is missing."))
+    }
+}
+
+impl CreateJournal for Journal<'_> {
+    fn claim(&mut self, provider_id: &str, input: &Input) -> Result<String, Failure> {
+        let dir = directory(self.store, provider_id)
+            .ok_or_else(|| Failure::before("A local store is needed to verify new events."))?;
+        let lease = lock(self.store, provider_id).map_err(Failure::before)?;
+        fs::create_dir_all(&dir).map_err(Failure::before)?;
+        let previous = unresolved(&dir).map_err(Failure::before)?;
+        if previous.len() >= 100 || previous.iter().any(|r| &r.input == input) {
+            return Err(Failure::before(
+                "Review unconfirmed events in Calendar settings before creating this event.",
+            ));
+        }
+        let receipt = Receipt {
+            id: self.attempt.to_string(),
+            when: Utc::now(),
+            workspace: self.workspace.into(),
+            input: input.clone(),
+            event_id: None,
+        };
+        persist(&dir, &receipt).map_err(Failure::before)?;
+        self.pending = Some(Claim {
+            _lock: lease,
+            dir,
+            receipt,
+        });
+        Ok(self.attempt.to_string())
+    }
+
+    fn confirm(&mut self, event: &Event) -> Result<(), Failure> {
+        let claim = self.pending()?;
+        claim.receipt.event_id = Some(event.id.clone());
+        persist(&claim.dir, &claim.receipt).map_err(Failure::uncertain)
+    }
+
+    fn reject(&mut self) -> Result<(), Failure> {
+        let id = self.attempt;
+        remove_pending(&self.pending()?.dir, id).map_err(Failure::uncertain)
+    }
 }

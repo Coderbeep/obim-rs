@@ -2,20 +2,23 @@
 //! start a helper, inspect the user's calendars or request permission.
 mod integrations;
 use super::*;
-use async_channel::Sender;
+use bridge::Transport;
 use chrono::{NaiveDateTime, TimeZone};
 use explorer::check::Check;
-use protocol::stamp;
+use obim_calendar::{CreateJournal, Interval, Notify, stamp};
+use protocol::{Reply, Request};
 use serde_json::{Value, json};
 use std::{fs, sync::Mutex};
 
 pub(super) const DAY: &str = "2024-02-29";
 
+type WeakNotify = std::sync::Weak<dyn Fn(Result<(), String>) + Send + Sync>;
+
 #[derive(Default)]
 pub(in crate::standalone) struct Fake {
     pub granted: Mutex<bool>,
     pub requests: Mutex<Vec<Value>>,
-    pub stream: Mutex<Option<Sender<Result<(), String>>>>,
+    stream: Mutex<Option<WeakNotify>>,
     pub fail_create: Mutex<Option<bool>>,
     fail_catalog: Mutex<bool>,
     fail_detail: Mutex<bool>,
@@ -28,7 +31,7 @@ impl AppView {
     pub(in crate::standalone) fn simulated_calendar(&mut self) -> Arc<Fake> {
         let provider = Arc::new(Fake::default());
         *provider.granted.lock().unwrap() = true;
-        self.calendar.provider = provider.clone();
+        self.calendar.provider = Arc::new(Apple(provider.clone()));
         self.calendar.prefs.enabled = true;
         self.calendar.prefs.allow_editing = true;
         provider
@@ -81,7 +84,23 @@ pub(super) fn detail(id: &str) -> Value {
     })
 }
 
-impl Provider for Fake {
+fn apply_interval(row: &mut Value, interval: &Interval) {
+    row["allDay"] = json!(interval.all_day);
+    row["startDay"] = json!(interval.start_day);
+    row["endDayExclusive"] = json!(interval.end_day_exclusive);
+    if interval.all_day {
+        row["start"] = json!(at(&interval.start_day.unwrap().to_string(), "00:00"));
+        row["end"] = json!(at(
+            &interval.end_day_exclusive.unwrap().to_string(),
+            "00:00"
+        ));
+    } else {
+        row["start"] = json!(interval.start);
+        row["end"] = json!(interval.end);
+    }
+}
+
+impl Transport for Fake {
     fn perform(&self, request: &Request) -> Result<Reply, Failure> {
         self.requests
             .lock()
@@ -131,7 +150,17 @@ impl Provider for Fake {
                     detail["interval"] = Value::Null;
                 }
             }
-            Request::ResolveWallTime { day, time, .. } => result["times"] = json!([at(day, time)]),
+            Request::ResolveWallTime {
+                day,
+                time,
+                time_zone,
+            } => {
+                let wall =
+                    NaiveDateTime::parse_from_str(&format!("{day} {time}"), "%Y-%m-%d %H:%M")
+                        .unwrap();
+                let times = MacZone::named(time_zone).unwrap().choices(wall);
+                result["times"] = json!(times.into_iter().map(stamp).collect::<Vec<_>>());
+            }
             Request::Create { input } => {
                 if let Some(uncertain) = *self.fail_create.lock().unwrap() {
                     return Err(Failure {
@@ -142,6 +171,7 @@ impl Provider for Fake {
                 let mut row = sample("new");
                 row["title"] = json!(input.title);
                 row["calendarId"] = json!(input.calendar_id);
+                apply_interval(&mut row, &input.interval);
                 result["event"] = row;
             }
             Request::Update {
@@ -154,6 +184,12 @@ impl Provider for Fake {
                     return Err(Failure::before("This event changed in Apple Calendar."));
                 }
                 let mut row = sample("pickup");
+                if let Some(calendar) = &patch.calendar_id {
+                    row["calendarId"] = json!(calendar);
+                }
+                if let Some(interval) = &patch.interval {
+                    apply_interval(&mut row, interval);
+                }
                 if let Some(title) = &patch.title {
                     row["title"] = json!(title);
                 }
@@ -166,13 +202,11 @@ impl Provider for Fake {
                 result["deleted"] = json!(true);
             }
         }
-        serde_json::from_value::<Reply>(result)
-            .unwrap()
-            .checked(request)
+        serde_json::from_value(result).map_err(Failure::uncertain)
     }
 
-    fn watch(&self, events: Sender<Result<(), String>>) -> Result<Box<dyn Send>, String> {
-        *self.stream.lock().unwrap() = Some(events.clone());
+    fn watch(&self, events: Notify) -> Result<Box<dyn Send>, String> {
+        *self.stream.lock().unwrap() = Some(Arc::downgrade(&events));
         Ok(Box::new(events))
     }
 }
@@ -194,10 +228,10 @@ fn revoke(h: &mut Check, provider: &Fake, day: NaiveDate) {
     h.draw();
     h.draw();
     h.update(|app, _, _| {
-        assert_eq!(app.calendar.status, Access::NotDetermined);
+        assert_eq!(app.calendar.data.status, Access::NotDetermined);
         assert_eq!(app.calendar.event_count(day), 0);
         assert!(app.calendar.watch.is_none());
-        assert!(app.calendar.calendars.is_empty());
+        assert!(app.calendar.data.calendars.is_empty());
         assert!(!app.calendar.editable_form());
     });
 }
@@ -213,8 +247,8 @@ fn exercise_agenda_connect(h: &mut Check, provider: &Fake, day: NaiveDate) {
         assert_eq!(node.supports_action(accesskit::Action::Click), enabled);
     };
     let target = h.update(|app, _, cx| {
-        assert_eq!(app.calendar.status, Access::NotDetermined);
-        assert!(app.calendar.status.restriction().is_none());
+        assert_eq!(app.calendar.data.status, Access::NotDetermined);
+        assert!(app.calendar.data.status.restriction().is_none());
         assert!(
             app.calendar_event_action(day, ui::Palette::LIGHT, cx)
                 .is_none()
@@ -243,7 +277,7 @@ fn exercise_agenda_connect(h: &mut Check, provider: &Fake, day: NaiveDate) {
     );
     h.draw();
     h.update(|app, _, cx| {
-        assert_eq!(app.calendar.status, Access::Authorized);
+        assert_eq!(app.calendar.data.status, Access::Authorized);
         assert_eq!(app.calendar.event_count(day), 2);
         assert!(app.agenda_connect_button(ui::Palette::LIGHT, cx).is_none());
         assert!(app.calendar.popover.rect(&id).is_none());
@@ -285,7 +319,7 @@ fn exercise_access_retry(h: &mut Check, provider: &Fake) {
     h.key("space");
     h.draw();
     h.update(|app, w, cx| {
-        assert_eq!(app.calendar.status, Access::Unchecked);
+        assert_eq!(app.calendar.data.status, Access::Unchecked);
         assert!(app.calendar.error.is_some());
         assert!(app.calendar.controls.retry.is_focused(w));
         check_action(app, cx, true);
@@ -419,22 +453,29 @@ fn exercise_local_review(h: &mut Check, day: NaiveDate) {
     };
     open(h);
     h.key("enter");
-    let (dir, root) = h.update(|app, _, _| {
+    let (store, root) = h.update(|app, _, _| {
         assert!(app.calendar.pending.is_empty());
         (
-            app.explorer.store.calendar_receipts().unwrap(),
+            app.explorer.store.clone(),
             app.explorer.root().unwrap().to_owned(),
         )
     });
     h.key("escape");
     // A lost acknowledgment survives closing the review. Listing it while
     // all calendars are hidden never re-attempts the provider write.
-    let failed = Fake::default();
-    *failed.fail_create.lock().unwrap() = Some(true);
-    let mut draft = time::Draft::new(day, "work".into(), Local::now());
+    let dir = receipts::directory(&store, apple::ID).unwrap();
+    let mut draft = time::Draft::new(
+        day,
+        "work".into(),
+        Local::now().to_utc(),
+        time::system_zone(),
+    )
+    .unwrap();
     draft.change(time::TITLE, "Night sky calibration".into());
     let id = uuid::Uuid::new_v4();
-    assert!(receipts::create(&dir, &root, id, draft.input().unwrap(), &failed).is_err());
+    receipts::Journal::new(&store, &root, id)
+        .claim(apple::ID, &draft.input().unwrap())
+        .unwrap();
     open(h);
     h.key("end");
     h.update(|app, _, _| {
@@ -444,7 +485,7 @@ fn exercise_local_review(h: &mut Check, day: NaiveDate) {
     h.capture("calendar-unfinished-saves.png");
     h.key("escape");
     assert_eq!(receipts::unresolved(&dir).unwrap().len(), 1);
-    receipts::resolve(&dir, id).unwrap();
+    receipts::resolve(&store, apple::ID, id).unwrap();
 }
 
 fn exercise_visibility(h: &mut Check, day: NaiveDate, provider: &Fake) {
@@ -553,7 +594,7 @@ fn exercise_unknown_creation(h: &mut Check, provider: &Fake) {
     h.key("escape");
     h.update(|app, w, _| {
         assert!(app.inspector.focus.is_focused(w));
-        let dir = app.explorer.store.calendar_receipts().unwrap();
+        let dir = app.calendar.receipts_dir(&app.explorer.store).unwrap();
         assert_eq!(receipts::unresolved(&dir).unwrap().len(), 1);
     });
     assert_eq!(creates(), count + 1);
@@ -616,12 +657,15 @@ fn exercise_popovers(h: &mut Check, day: NaiveDate) {
     // refresh keeps the last visible anchor and never jumps to another row.
     let rows = h.update(|app, _, cx| {
         cx.notify();
-        app.calendar.rows.remove(&day).unwrap()
+        Arc::make_mut(&mut app.calendar.data)
+            .rows
+            .remove(&day)
+            .unwrap()
     });
     h.draw();
     assert_eq!(popover_bounds(h), editor);
     h.update(|app, _, cx| {
-        app.calendar.rows.insert(day, rows);
+        Arc::make_mut(&mut app.calendar.data).rows.insert(day, rows);
         cx.notify();
     });
     h.draw();
@@ -687,7 +731,10 @@ fn exercise_event_menu(h: &mut Check, day: NaiveDate, provider: &Fake) {
     row_menu(h, day);
     h.key("end");
     h.update(|app, _, cx| {
-        let rows = app.calendar.rows.get_mut(&day).unwrap();
+        let rows = Arc::make_mut(&mut app.calendar.data)
+            .rows
+            .get_mut(&day)
+            .unwrap();
         let row = rows.iter_mut().find(|row| row.id == "pickup").unwrap();
         Arc::make_mut(row).start += chrono::Duration::minutes(1);
         cx.notify();
@@ -707,7 +754,10 @@ fn exercise_event_menu(h: &mut Check, day: NaiveDate, provider: &Fake) {
         h.key(key);
     }
     h.update(|app, _, cx| {
-        let rows = app.calendar.rows.get_mut(&day).unwrap();
+        let rows = Arc::make_mut(&mut app.calendar.data)
+            .rows
+            .get_mut(&day)
+            .unwrap();
         let row = rows.iter_mut().find(|row| row.id == "pickup").unwrap();
         Arc::make_mut(row).calendar_id = "home".into();
         cx.notify();
@@ -748,7 +798,7 @@ fn long_agenda(day: NaiveDate) {
     let mut host = Check::new(None, 1160., 1140.);
     host.choose(&root);
     host.update(|app, w, cx| {
-        app.calendar.provider = provider;
+        app.calendar.provider = Arc::new(Apple(provider));
         app.calendar.prefs.enabled = true;
         app.select_calendar_day(day, w, cx);
     });
@@ -756,10 +806,14 @@ fn long_agenda(day: NaiveDate) {
     host.draw();
     host.update(|app, _, cx| {
         assert_eq!(app.calendar_count(day), AGENDA_PAGE + 1);
-        assert!(app.calendar.status == Access::Authorized);
-        let rows = app.calendar.rows.get_mut(&day).unwrap();
+        assert!(app.calendar.data.status == Access::Authorized);
+        let rows = Arc::make_mut(&mut app.calendar.data)
+            .rows
+            .get_mut(&day)
+            .unwrap();
         for index in rows.len()..=AGENDA_PAGE {
-            let item = serde_json::from_value(sample(&format!("row{index}"))).unwrap();
+            let mut item: Event = serde_json::from_value(sample(&format!("row{index}"))).unwrap();
+            item.provider_id = apple::ID.to_owned();
             rows.push(Arc::new(item));
         }
         cx.notify();
@@ -779,7 +833,7 @@ fn long_agenda(day: NaiveDate) {
         assert_eq!(app.calendar_day(), day);
         // An empty day must stay empty during a refresh. Losing the selected
         // account still leaves a route back to calendar selection.
-        app.calendar.rows.clear();
+        Arc::make_mut(&mut app.calendar.data).rows.clear();
         let p = ui::Palette::LIGHT;
         for loading in [true, false] {
             app.calendar.loading = loading;
@@ -811,7 +865,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     h.row("Field notes.md");
     h.update(|app, w, cx| {
         app.explorer.store = store.clone();
-        app.calendar.provider = provider.clone();
+        app.calendar.provider = Arc::new(Apple(provider.clone()));
         app.select_calendar_day(day, w, cx);
     });
     h.draw();
@@ -833,13 +887,13 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     assert!(provider.requests.lock().unwrap().is_empty());
     h.key("enter");
     h.draw();
-    h.update(|app, _, _| assert_eq!(app.calendar.status, Access::NotDetermined));
+    h.update(|app, _, _| assert_eq!(app.calendar.data.status, Access::NotDetermined));
     assert_eq!(provider.requests.lock().unwrap().len(), 1);
     h.key("down");
     h.key("enter");
     h.draw();
     h.update(|app, _, _| {
-        assert_eq!(app.calendar.status, Access::Authorized);
+        assert_eq!(app.calendar.data.status, Access::Authorized);
         assert_eq!(app.calendar.event_count(day), 2);
         assert!(!app.calendar.prefs.allow_editing);
     });
@@ -861,7 +915,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     exercise_visibility(&mut h, day, &provider);
     let watcher = provider.stream.lock().unwrap().clone().unwrap();
     let n = provider.requests.lock().unwrap().len();
-    watcher.try_send(Ok(())).unwrap();
+    watcher.upgrade().unwrap()(Ok(()));
     h.draw();
     h.draw();
     assert!(provider.requests.lock().unwrap().len() > n);
@@ -889,7 +943,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     revoke(&mut h, &provider, day);
     h.update(|app, _, _| assert!(!app.calendar.modal()));
     h.capture("calendar-connect.png");
-    assert!(watcher.is_closed());
+    assert!(watcher.upgrade().is_none());
     *provider.granted.lock().unwrap() = true;
     h.update(|app, _, cx| app.refresh_calendar(cx));
     h.draw();
@@ -1014,8 +1068,10 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
             app.calendar.form().unwrap().destination_focus.as_deref(),
             Some("work")
         );
-        let catalog = app.calendar.calendars.clone();
-        app.calendar.calendars.retain(|c| c.id != "work");
+        let catalog = app.calendar.data.calendars.clone();
+        Arc::make_mut(&mut app.calendar.data)
+            .calendars
+            .retain(|c| c.id != "work");
         app.reconcile_calendar_access(Access::Authorized, w, cx);
         cx.notify();
         catalog
@@ -1036,8 +1092,8 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
             app.calendar.form().unwrap().destination_focus.as_deref(),
             Some("home")
         );
-        app.calendar.calendars = catalog;
-        app.calendar.calendars.reverse();
+        Arc::make_mut(&mut app.calendar.data).calendars = catalog;
+        Arc::make_mut(&mut app.calendar.data).calendars.reverse();
         app.reconcile_calendar_access(Access::Authorized, w, cx);
         cx.notify();
     });
@@ -1056,7 +1112,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     h.draw();
     h.update(|app, _, _| assert!(!app.calendar.modal(), "{:?}", app.calendar.edit_error));
     assert!(
-        receipts::unresolved(&store.calendar_receipts().unwrap())
+        receipts::unresolved(&receipts::directory(&store, apple::ID).unwrap())
             .unwrap()
             .is_empty()
     );
@@ -1073,14 +1129,14 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     let watcher = provider.stream.lock().unwrap().clone().unwrap();
     h.key("cmd-alt-i");
     h.draw();
-    assert!(watcher.is_closed());
+    assert!(watcher.upgrade().is_none());
 
     let narrow_provider = Arc::new(Fake::default());
     let mut narrow = Check::new(output, 390., 560.);
     narrow.choose(&root);
     narrow.update(|app, w, cx| {
         app.explorer.store = store.clone();
-        app.calendar.provider = narrow_provider.clone();
+        app.calendar.provider = Arc::new(Apple(narrow_provider.clone()));
         app.calendar.load(&store);
         app.appearance(Some(true), cx);
         app.select_calendar_day(day, w, cx);

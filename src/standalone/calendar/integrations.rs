@@ -70,14 +70,21 @@ impl State {
 
     fn preferred(&self) -> Option<&Calendar> {
         let id = self.preferred_id()?;
-        self.calendars.iter().find(|calendar| calendar.id == id)
+        self.data
+            .calendars
+            .iter()
+            .find(|calendar| calendar.id == id)
     }
 
     pub(in crate::standalone) fn picker_label(&self, picker: Picker) -> String {
         match picker {
             Picker::Visible if self.prefs.visible_calendar_ids.is_none() => "All calendars".into(),
             Picker::Visible => {
-                let mut visible = self.calendars.iter().filter(|c| self.prefs.visible(&c.id));
+                let mut visible = self
+                    .data
+                    .calendars
+                    .iter()
+                    .filter(|c| self.prefs.visible(&c.id));
                 match visible.next() {
                     None => "None selected".into(),
                     Some(first) => match visible.count() {
@@ -125,7 +132,7 @@ impl State {
         if self.connecting {
             return "Waiting for permission…";
         }
-        match self.status {
+        match self.data.status {
             Access::Authorized => "Connected",
             Access::Unchecked if self.error.is_some() => "Access unknown",
             Access::Unchecked if self.key.is_none() => "On",
@@ -147,21 +154,22 @@ impl State {
             return rows;
         }
         let ready = !self.connecting;
-        if self.status.can_connect() {
+        if self.data.status.can_connect() {
             rows.push((
                 Connect,
                 "Ask macOS for full access to your calendars.".into(),
                 ready,
             ));
         }
-        if matches!(self.status, Access::Denied | Access::Restricted) {
+        if matches!(self.data.status, Access::Denied | Access::Restricted) {
             rows.push((Privacy, "Privacy & Security → Calendars".into(), ready));
         }
         if let Some(error) = self.error.as_ref().or(self.watch_error.as_ref()) {
             rows.push((Retry, error.clone(), ready && !self.loading));
         }
-        if self.status == Access::Authorized {
+        if self.data.status == Access::Authorized {
             let names = self
+                .data
                 .calendars
                 .iter()
                 .filter(|c| self.prefs.visible(&c.id))
@@ -181,8 +189,13 @@ impl State {
             "The agenda always shows visible events.".into(),
             ready,
         ));
-        rows.push((Editing, self.editing_hint().into(), ready));
-        if self.prefs.allow_editing && self.status == Access::Authorized {
+        if self.provider.capabilities().writable() {
+            rows.push((Editing, self.editing_hint().into(), ready));
+        }
+        if self.prefs.allow_editing
+            && self.data.status == Access::Authorized
+            && self.data.capabilities.create
+        {
             rows.push((Pick(Picker::Destination), self.destination_hint(), ready));
         }
         if let Some(error) = &self.receipts_error {

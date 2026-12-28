@@ -70,12 +70,6 @@ pub(super) struct Restored {
 impl Store {
     const LIMIT: u64 = 2 * 1024 * 1024;
 
-    pub(in crate::standalone) fn calendar_receipts(&self) -> Option<PathBuf> {
-        self.0
-            .as_ref()
-            .map(|dir| dir.join("apple-calendar").join("create-attempts"))
-    }
-
     pub fn native() -> Self {
         Self(
             std::env::home_dir()

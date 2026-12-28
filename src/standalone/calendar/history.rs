@@ -1,10 +1,8 @@
 //! An occurrence ID changes when a timed event becomes all-day. Persist its
 //! previous time by account and item and only reuse it for matching days.
-use super::{
-    explorer::Store,
-    protocol::{Detail, Input, Interval},
-};
+use super::{explorer::Store, storage_key};
 use chrono::NaiveDate;
+use obim_calendar::{Detail, Input, Interval};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::io;
@@ -18,23 +16,27 @@ struct Backup {
 }
 
 fn name(detail: &Detail) -> String {
-    let source = &detail.reference.source_id;
-    let item = &detail.reference.item_identifier;
+    let source = &detail.source_id;
+    let item = &detail.item_id;
     let key = Sha256::digest(format!("{source:?}/{item:?}"));
-    format!("apple-calendar-time-{key:x}.json")
+    format!(
+        "{}-time-{key:x}.json",
+        storage_key(&detail.event.provider_id)
+    )
 }
 
 pub(super) fn previous(store: &Store, detail: &Detail) -> Option<Interval> {
     let event = &detail.event;
-    if !detail.can_edit || !event.all_day {
+    if !detail.can_edit() || !event.all_day {
         return None;
     }
     let record = store.load::<Option<Backup>>(&name(detail))?;
     (record.calendar_id == event.calendar_id
         && Some(record.start) == event.start_day
         && Some(record.exclusive) == event.end_day_exclusive
-        && !record.interval.all_day)
-        .then_some(record.interval)
+        && !record.interval.all_day
+        && record.interval.valid())
+    .then_some(record.interval)
 }
 
 pub(super) struct History {

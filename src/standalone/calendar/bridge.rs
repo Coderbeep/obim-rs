@@ -1,7 +1,7 @@
 //! Run only the signed sibling helper. No shell, workspace executables,
 //! event arguments, stdin inherited from the app or unbounded output.
-use super::protocol::{Failure, Reply, Request};
-use async_channel::Sender;
+use super::protocol::{Reply, Request};
+use obim_calendar::{Failure, Notify, Subscription};
 use std::{
     io::{BufRead, BufReader, Read, Write},
     path::PathBuf,
@@ -13,10 +13,10 @@ use std::{
 
 const RESPONSE_LIMIT: u64 = 16 * 1024 * 1024;
 
-pub(super) trait Provider: Send + Sync {
+pub(super) trait Transport: Send + Sync {
     fn perform(&self, request: &Request) -> Result<Reply, Failure>;
     /// The subscription owns the child's stdin. Dropping it signals EOF.
-    fn watch(&self, events: Sender<Result<(), String>>) -> Result<Box<dyn Send>, String>;
+    fn watch(&self, events: Notify) -> Result<Subscription, String>;
 }
 
 pub(super) struct Native;
@@ -48,7 +48,7 @@ fn launch(watch: bool) -> Result<(Child, ChildStdin), Failure> {
     Ok((child, input))
 }
 
-impl Provider for Native {
+impl Transport for Native {
     fn perform(&self, request: &Request) -> Result<Reply, Failure> {
         let data = serde_json::to_vec(request).map_err(Failure::before)?;
         if data.len() > 64 * 1024 {
@@ -94,12 +94,10 @@ impl Provider for Native {
                 "Calendar ended unexpectedly. Check the event in Apple Calendar.",
             ));
         }
-        serde_json::from_slice::<Reply>(&bytes)
-            .map_err(Failure::uncertain)?
-            .checked(request)
+        serde_json::from_slice::<Reply>(&bytes).map_err(Failure::uncertain)
     }
 
-    fn watch(&self, events: Sender<Result<(), String>>) -> Result<Box<dyn Send>, String> {
+    fn watch(&self, events: Notify) -> Result<Subscription, String> {
         let (mut child, input) = launch(true).map_err(|e| e.message)?;
         thread::spawn(move || {
             let mut reader = BufReader::new(child.stdout.take().expect("piped stdout"));
@@ -118,7 +116,7 @@ impl Provider for Native {
                     Some("ready" | "changed") => {
                         // Catch changes made between the initial read and the
                         // helper subscribing. One refresh covers a whole burst.
-                        let _ = events.try_send(Ok(()));
+                        events(Ok(()));
                     }
                     _ => {
                         break value["error"]
@@ -130,7 +128,7 @@ impl Provider for Native {
             };
             let _ = child.kill();
             let _ = child.wait();
-            let _ = events.send_blocking(Err(error));
+            events(Err(error));
         });
         Ok(Box::new(input))
     }

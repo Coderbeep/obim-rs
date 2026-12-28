@@ -45,9 +45,14 @@ impl State {
                 !form.choosing()
                     && form.changed()
                     && self
-                        .writable(form.source())
-                        .any(|c| c.id == form.draft.calendar_id)
-                    && form.draft.input().is_ok()
+                        .data
+                        .plan(
+                            &self.prefs,
+                            &form.draft,
+                            form.detail.as_deref(),
+                            obim_calendar::Action::Save,
+                        )
+                        .is_ok()
             })
     }
 }
@@ -103,7 +108,7 @@ impl AppView {
         match &state.panel {
             Some(Panel::Editor(form)) if state.editable_form() => {
                 order.push(form.fields[TITLE].focus_handle(cx));
-                if form.detail.is_some() {
+                if form.detail.is_some() && state.data.capabilities.delete {
                     order.push(c.more.clone());
                 }
                 if state.can_change_destination(form) {
@@ -255,10 +260,13 @@ impl AppView {
             return false;
         };
         match kind {
-            edit::Decision::Delete => self
-                .calendar
-                .writable(form.source())
-                .any(|c| c.id == detail.event.calendar_id),
+            edit::Decision::Delete => {
+                self.calendar.can_delete(&detail.event)
+                    && self
+                        .calendar
+                        .writable(form.source())
+                        .any(|c| c.id == detail.event.calendar_id)
+            }
             edit::Decision::Reload => {
                 self.calendar.edit_error.is_some()
                     && self.calendar.prefs.visible(&detail.event.calendar_id)

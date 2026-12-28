@@ -54,8 +54,9 @@ impl State {
         };
         if !prefs.enabled
             || self.prefs_error.is_some()
-            || picker != Picker::Review && self.status != Access::Authorized
-            || picker == Picker::Destination && !prefs.allow_editing
+            || picker != Picker::Review && self.data.status != Access::Authorized
+            || picker == Picker::Destination
+                && (!prefs.allow_editing || !self.data.capabilities.create)
         {
             return vec![];
         }
@@ -69,7 +70,7 @@ impl State {
                 )
                 .check(prefs.visible_calendar_ids.is_none()),
             );
-            for c in &self.calendars {
+            for c in &self.data.calendars {
                 let hint = format!(
                     "{}{}",
                     c.source_title,
@@ -88,9 +89,10 @@ impl State {
                 OptionRow::new(
                     Default(None),
                     "Apple default",
-                    self.system_default
+                    self.data
+                        .system_default
                         .as_ref()
-                        .and_then(|id| self.calendars.iter().find(|c| &c.id == id))
+                        .and_then(|id| self.data.calendars.iter().find(|c| &c.id == id))
                         .map_or_else(
                             || "Choose a visible, writable calendar.".to_owned(),
                             |calendar| {
@@ -424,6 +426,7 @@ impl AppView {
             Calendar(id) => {
                 let ids = prefs.visible_calendar_ids.get_or_insert_with(|| {
                     self.calendar
+                        .data
                         .calendars
                         .iter()
                         .map(|c| c.id.clone())
@@ -474,9 +477,11 @@ impl AppView {
                             {
                                 return;
                             }
-                            if let Some(dir) = app.explorer.store.calendar_receipts()
-                                && let Err(error) = receipts::resolve(&dir, id)
-                            {
+                            if let Err(error) = receipts::resolve(
+                                &app.explorer.store,
+                                app.calendar.provider.id(),
+                                id,
+                            ) {
                                 app.calendar.edit_error = Some(error.to_string());
                             }
                             app.reload_receipts();
@@ -494,13 +499,16 @@ impl AppView {
                 return;
             }
         }
-        match self.explorer.store.save("apple-calendar.json", &prefs) {
+        match self
+            .explorer
+            .store
+            .save(&self.calendar.settings_name(), &prefs)
+        {
             Ok(()) => {
                 self.calendar.prefs = prefs;
                 if !self.calendar.prefs.enabled {
                     self.calendar.clear();
                     self.calendar.connecting = false;
-                    self.calendar.status = Access::Unchecked;
                     self.calendar.selection = OptionAction::Enabled;
                 } else if enabling {
                     self.reload_receipts();

@@ -108,7 +108,7 @@ impl AppView {
         cx: &Context<Self>,
     ) -> Option<Stateful<Div>> {
         let state = &self.calendar;
-        if !state.enabled() || state.no_calendars() || !state.status.can_connect() {
+        if !state.enabled() || state.no_calendars() || !state.data.status.can_connect() {
             return None;
         }
         let label = CalendarSetting::Connect.label();
@@ -127,7 +127,7 @@ impl AppView {
                 cx.listener(|app, _, w, cx| {
                     if !app.calendar.connecting
                         && !app.calendar.modal()
-                        && app.calendar.status.can_connect()
+                        && app.calendar.data.status.can_connect()
                         && let Some(key) = app.event_range_key()
                         && key.range.is_some()
                     {
@@ -235,7 +235,7 @@ impl AppView {
         let events = state.events(day);
         // Keep access and recovery actions available even when a day has no events.
         let error = state.error.as_ref().or(state.watch_error.as_ref());
-        if events.is_empty() && state.status == Access::Authorized && error.is_none() {
+        if events.is_empty() && state.data.status == Access::Authorized && error.is_none() {
             return None;
         }
         let mut section = section
@@ -289,7 +289,11 @@ impl AppView {
             let title = event.name().to_owned();
             let time = event.label(day);
             let mut label = format!("{title}, {time}, {}", event.calendar_name);
-            if event.read_only || !state.prefs.allow_editing {
+            if event.read_only
+                || !state.prefs.allow_editing
+                || !state.data.capabilities.details
+                || !state.data.capabilities.update
+            {
                 label.push_str(", read-only");
             }
             let tooltip = if event.location.trim().is_empty() {
@@ -353,7 +357,7 @@ impl AppView {
                 format!("{error} Events may be out of date.")
             };
             section = section.child(error_message("calendar-loading-warning", warning, p));
-            if state.status == Access::Authorized {
+            if state.data.status == Access::Authorized {
                 section = section.child(
                     Button::Ghost
                         .action(
@@ -367,19 +371,19 @@ impl AppView {
                 );
             }
         } else if events.is_empty()
-            && let Some(label) = state.status.restriction()
+            && let Some(label) = state.data.status.restriction()
         {
             section = section.child(detail(label, p).text_center().px(px(6.)));
         }
         if let Some(connect) = self.agenda_connect_button(p, cx) {
             section = section.child(connect);
-        } else if state.status == Access::Unchecked {
+        } else if state.data.status == Access::Unchecked {
             section = section.child(self.recheck_access_button("agenda-recheck", p, cx));
-        } else if matches!(state.status, Access::Denied | Access::Restricted) {
+        } else if matches!(state.data.status, Access::Denied | Access::Restricted) {
             section = section.child(
                 Button::Ghost.text("agenda-privacy", "Calendar privacy settings", p)
                     .on_click(cx.listener(|app, _, _, cx| {
-                        if app.calendar.prefs.enabled && matches!(app.calendar.status, Access::Denied | Access::Restricted) {
+                        if app.calendar.prefs.enabled && matches!(app.calendar.data.status, Access::Denied | Access::Restricted) {
                             cx.open_url("x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars");
                         }
                     })),
@@ -557,7 +561,7 @@ impl AppView {
         if let Some(error) = &state.edit_error {
             card = card.child(error_message("event-edit-error", error.to_owned(), p));
         }
-        if state.popover.switch_warning && state.status == Access::Authorized {
+        if state.popover.switch_warning && state.data.status == Access::Authorized {
             card = card.child(error_message(
                 "event-switch-warning",
                 "Finish or cancel the current event before switching to another event.",

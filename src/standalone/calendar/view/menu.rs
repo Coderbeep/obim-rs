@@ -43,7 +43,11 @@ impl State {
     }
 
     pub(in crate::standalone::calendar) fn can_delete(&self, event: &Event) -> bool {
-        !event.read_only && self.writable(None).any(|c| c.id == event.calendar_id)
+        self.data.capabilities.delete
+            && self.data.capabilities.details
+            && event.provider_id == self.data.provider_id
+            && !event.read_only
+            && self.writable(None).any(|c| c.id == event.calendar_id)
     }
 
     fn event_choices(&self, event: &Arc<Event>) -> Vec<MenuItem<Action>> {
@@ -59,12 +63,6 @@ impl State {
                 .danger()
                 .disabled(!self.can_delete(event)),
         ]
-    }
-}
-
-impl Event {
-    fn menu_detail(&self, day: NaiveDate) -> String {
-        format!("{} on {}", self.label(day), self.calendar_name)
     }
 }
 
