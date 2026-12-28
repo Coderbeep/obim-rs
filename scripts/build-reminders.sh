@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 scripts/build-guard.sh --helper
 target="${CARGO_TARGET_DIR:-target}"
 output="${1:-$target/release/apple-reminders}"
-cache="$target/swift-reminders-cache"
+cache="${2:-$target/swift-reminders-cache}"
 source_dir=src/standalone/reminders
 arch="$(uname -m)-apple-macosx12.0"
 mkdir -p "$(dirname "$output")" "$cache"

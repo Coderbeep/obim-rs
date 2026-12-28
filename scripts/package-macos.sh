@@ -53,16 +53,21 @@ fi
 # Objective-C bridge tracks even a change from unset to the Xcode default.
 cargo build --jobs 1 --locked --release --features markdown-editor --bin obim-editor
 export DEVELOPER_DIR="$developer"
+# Swift records absolute paths in precompiled modules. A relocated target
+# can reuse Cargo artifacts, but needs a fresh Swift module directory.
+target="$(cd "${CARGO_TARGET_DIR:-target}" && pwd -P)"
+location="$(printf '%s' "$target" | shasum -a 256 | cut -d ' ' -f 1)"
+swift_cache="$target/swift-modules/$location"
 candidate="$stage/Obim Editor.app"
 bundle="$candidate/Contents"
 resources="$bundle/Resources"
 mkdir -p "$bundle/MacOS" "$resources/licenses"
-install -m 755 "${CARGO_TARGET_DIR:-target}/release/obim-editor" "$bundle/MacOS/obim-editor"
-scripts/build-calendar.sh "$bundle/MacOS/apple-calendar"
+install -m 755 "$target/release/obim-editor" "$bundle/MacOS/obim-editor"
+scripts/build-calendar.sh "$bundle/MacOS/apple-calendar" "$swift_cache/calendar"
 cp packaging/Info.plist "$bundle/"
 cp packaging/Obim.icns LICENSE LICENSE-APACHE NOTICE "$resources/"
 cp licenses/* "$resources/licenses/"
-scripts/build-reminders.sh "$bundle/MacOS/apple-reminders"
+scripts/build-reminders.sh "$bundle/MacOS/apple-reminders" "$swift_cache/reminders"
 cp "$stage/before" "$candidate/$receipt"
 plutil -lint "$bundle/Info.plist"
 codesign --force --sign - --timestamp=none "$candidate"

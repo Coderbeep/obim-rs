@@ -46,6 +46,16 @@ case "${0##*/}" in
     rustc) [ "$1" = --probe ] || echo 'fake rustc' ;;
     xcrun)
         if [ "$1" = --show-sdk-version ]; then echo 1; exit 0; fi
+        if [ "$1" = swiftc ]; then
+            # Like Swift, reject a precompiled module copied from another path.
+            while [ "$1" != -module-cache-path ]; do shift; done
+            location="$(cd "$2" && pwd -P)"
+            if [ -f "$2/location" ] && [ "$(cat "$2/location")" != "$location" ]; then
+                echo "Stale Swift module in $location" >&2
+                exit 79
+            fi
+            printf '%s\n' "$location" > "$2/location"
+        fi
         while [ "$1" != -o ]; do shift; done
         cp "$TMPDIR/bin/probe" "$2" ;;
     mv)
@@ -162,6 +172,10 @@ final() {
     grep -Fq 'Skipping package' "$root/package.log"
     test "$(grep -c '^' "$root/cargo.log")" = 1
     test "$(grep -c '^xcrun swiftc ' "$root/probes")" = 2
+
+    # Carry the warm fixture cache to a new path before the next package.
+    mv "$CARGO_TARGET_DIR" "$root/relocated target"
+    export CARGO_TARGET_DIR="$root/relocated target"
 
     # Changes in either workspace package must invalidate the signed receipt.
     for input in crates/obim-core/src/lib.rs crates/obim-core/Cargo.toml; do
