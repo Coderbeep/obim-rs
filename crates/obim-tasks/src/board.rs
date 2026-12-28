@@ -1,10 +1,14 @@
 //! Calendar groups, workflow columns, saved filters and manual order.
+mod agenda;
+pub use agenda::{AgendaBucket, AgendaGroup, Review};
 mod dependencies;
 mod layout;
+mod pending;
 pub use dependencies::Dependencies;
 pub use layout::{
     Assignment, COLORS, Layout, LayoutChange, OrderEdit, Project, ProjectEdit, RemovedPin,
 };
+pub use pending::PendingLayout;
 
 use super::note::{Date, Key, Priority, Stage, Status, TaskNote, normalize};
 use chrono::{Datelike, Days};
@@ -38,7 +42,7 @@ impl Due {
 
 /// Agenda uses disjoint calendar days. The saved Week filter is the union
 /// of Today and the seven following days, including the same weekday next week.
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum DueBucket {
     Overdue,
     Today,
@@ -58,7 +62,6 @@ impl DueBucket {
 }
 
 mod sort;
-pub use sort::agenda;
 pub use sort::{Direction, Sort, Sorting};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]

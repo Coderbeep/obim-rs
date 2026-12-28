@@ -26,41 +26,10 @@ pub(super) enum Write {
     Trash(Arc<TaskNote>),
 }
 
-/// The journal may replay only the owning note's unpin and guarded order,
-/// never an arbitrary pin target or a project edit.
-#[derive(Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
-pub(in crate::standalone) struct PendingLayout {
-    path: Key,
-    status: Status,
-    stage: Stage,
-    project: String,
-    unpin: bool,
-    order: Option<OrderEdit>,
-}
-
-impl PendingLayout {
-    pub(in crate::standalone) fn matches(&self, source: &str) -> bool {
-        note::parse(self.path.clone(), source, SystemTime::now()).is_some_and(|task| {
-            task.issues.is_empty()
-                && task.status == self.status
-                && task.fields.stage == self.stage
-                && task.fields.project == self.project
-        })
-    }
-
-    pub(in crate::standalone) fn valid(&self) -> bool {
-        (self.unpin || self.order.is_some())
-            && self
-                .order
-                .as_ref()
-                .is_none_or(|order| order.valid_for(&self.path))
-    }
-}
-
 impl Tasks {
     pub(in crate::standalone) fn forget_pending(&mut self, path: Option<&Path>) {
         self.pending_layout
-            .retain(|_, p| Some(p.path.as_ref()) != path);
+            .retain(|_, p| Some(p.path().as_ref()) != path);
     }
 
     /// Follow Files operations without publishing a layout change for a dirty
@@ -85,18 +54,8 @@ impl Tasks {
         if let Some(recovery) = &mut self.recovery {
             recovery.remap(&map);
         }
-        self.pending_layout.retain(|_, pending| {
-            let Some(path) = map(&pending.path) else {
-                return false;
-            };
-            let pending = Arc::make_mut(pending);
-            pending.path = path;
-            if let Some(order) = &mut pending.order {
-                order.original = order.original.iter().filter_map(&map).collect();
-                order.next = order.next.iter().filter_map(&map).collect();
-            }
-            true
-        });
+        self.pending_layout
+            .retain(|_, pending| Arc::make_mut(pending).remap(&map));
         self.loaded = false;
     }
 }
@@ -108,8 +67,8 @@ impl AppView {
     ) -> Option<Arc<PendingLayout>> {
         let pending = self.tasks.pending_layout.get(&file.id)?;
         (matches!(file.recovery, None | Some(Recovery::Draft))
-            && Self::note_key(file, self.explorer.root()?)? == pending.path)
-            .then(|| pending.clone())
+            && Self::note_key(file, self.explorer.root()?)? == *pending.path())
+        .then(|| pending.clone())
     }
 
     pub(in crate::standalone) fn restore_task_layout(
@@ -121,7 +80,7 @@ impl AppView {
             && file.recovery == Some(Recovery::Draft)
             && let Some(folder) = self.explorer.folder.as_deref()
             && workspace == Store::workspace_name(Some(folder))
-            && Self::note_key(file, &folder.path).as_ref() == Some(&pending.path)
+            && Self::note_key(file, &folder.path).as_ref() == Some(pending.path())
         {
             self.tasks.pending_layout.insert(file.id, pending);
         }
@@ -141,25 +100,22 @@ impl AppView {
         let Some(pending) = self.tasks.pending_layout.remove(&doc) else {
             return;
         };
-        if new_path || path.as_ref() != Some(&pending.path) {
+        let Some(path) = path else { return };
+        if new_path || &path != pending.path() {
             return;
         }
         let Some(folder) = self.explorer.folder.as_ref() else {
             return;
         };
         let source = self.tab_editor(id).read(cx).input.text();
-        if Self::note_key(self.tab_file(id), &folder.path).as_ref() != Some(&pending.path)
-            || !pending.matches(&source)
-        {
+        if Self::note_key(self.tab_file(id), &folder.path).as_ref() != Some(pending.path()) {
             return;
         }
-        let pending = Arc::unwrap_or_clone(pending);
-        match folder.save_task_layout_with_undo(LayoutChange {
-            pin: pending.unpin.then_some((pending.path.clone(), false)),
-            order: pending.order,
-            project: None,
-        }) {
-            Ok(Some(pin)) => self.note_removed_pin(&pending.path, &source, pin),
+        let Some(change) = Arc::unwrap_or_clone(pending).into_change(&source) else {
+            return;
+        };
+        match folder.save_task_layout_with_undo(change) {
+            Ok(Some(pin)) => self.note_removed_pin(&path, &source, pin),
             Ok(None) => {}
             Err(e) => Self::error(
                 "Note saved. Couldn’t update the task board layout.",
@@ -399,7 +355,7 @@ impl AppView {
             return Err(io::Error::from(io::ErrorKind::AlreadyExists));
         }
         let revision = before.revision;
-        let edit = Self::task_edit(source, next);
+        let edit = note::source_edit(source, next);
         let saved = if was_dirty && reviewed.is_none() {
             None
         } else {
@@ -564,7 +520,13 @@ impl AppView {
                                 note::parse(task.path.clone(), &source, SystemTime::now())
                                     .map(Arc::new);
                         } else {
-                            saved_undo = undo::Saved::capture(task, change, &original, &source);
+                            saved_undo = undo::Saved::capture(
+                                task,
+                                change,
+                                &original,
+                                &source,
+                                SystemTime::now(),
+                            );
                         }
                         saved
                     },
@@ -583,18 +545,11 @@ impl AppView {
                             let text = self.tab_editor(id).read(cx).input.text();
                             if let Some(after) =
                                 note::parse(task.path.clone(), &text, SystemTime::now())
+                                && let Some(pending) = PendingLayout::capture(&after, layout)
                             {
-                                self.tasks.pending_layout.insert(
-                                    self.tab_file(id).id,
-                                    Arc::new(PendingLayout {
-                                        path: task.path.clone(),
-                                        status: after.status,
-                                        stage: after.fields.stage,
-                                        project: after.fields.project,
-                                        unpin: layout.pin.is_some(),
-                                        order: layout.order,
-                                    }),
-                                );
+                                self.tasks
+                                    .pending_layout
+                                    .insert(self.tab_file(id).id, Arc::new(pending));
                             }
                         }
                         if let Some(saved) = saved_undo {
@@ -865,7 +820,8 @@ fn publish(
                     result.appended =
                         note::parse(task.path.clone(), &source, SystemTime::now()).map(Arc::new);
                 } else {
-                    result.undo = undo::Saved::capture(&task, &change, &original, &source);
+                    result.undo =
+                        undo::Saved::capture(&task, &change, &original, &source, SystemTime::now());
                 }
             }
             if let Change::Fields(fields) = change

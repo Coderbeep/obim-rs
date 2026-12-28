@@ -25,14 +25,7 @@ fn month_start(day: Date) -> Date {
 
 impl Tasks {
     pub(super) fn tasks_due_on(&self, day: Date) -> Vec<&Arc<TaskNote>> {
-        let mut due: Vec<_> = self
-            .view
-            .ordered
-            .iter()
-            .filter(|task| task.status == Status::Open && task.fields.due == Some(day))
-            .collect();
-        due.sort_by(|a, b| board::agenda(a, b));
-        due
+        self.view.due_on(day)
     }
 }
 

@@ -67,7 +67,7 @@ impl Default for Layout {
     }
 }
 
-fn valid_path(s: &str) -> bool {
+pub(super) fn valid_path(s: &str) -> bool {
     !s.contains(['\\', '\0'])
         && s.as_bytes().get(1) != Some(&b':')
         && s.split('/').all(|c| !matches!(c, "" | "." | ".."))
@@ -92,7 +92,7 @@ pub struct OrderEdit {
 }
 
 impl OrderEdit {
-    pub fn valid_for(&self, task: &Key) -> bool {
+    pub(super) fn valid_for(&self, task: &Key) -> bool {
         self.next.contains(task)
             && [&self.original, &self.next].into_iter().all(|keys| {
                 let mut seen = HashSet::new();

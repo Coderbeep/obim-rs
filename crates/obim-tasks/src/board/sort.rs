@@ -236,7 +236,7 @@ fn text(a: &str, b: &str) -> Ordering {
     }
 }
 
-pub fn agenda(a: &TaskNote, b: &TaskNote) -> Ordering {
+pub(super) fn agenda(a: &TaskNote, b: &TaskNote) -> Ordering {
     compare(a.fields.due, b.fields.due, Direction::Ascending, Ord::cmp)
         .then_with(|| text(&a.fields.title, &b.fields.title))
         .then_with(|| text(&a.path.to_string_lossy(), &b.path.to_string_lossy()))

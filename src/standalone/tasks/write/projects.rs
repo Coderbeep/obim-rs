@@ -289,17 +289,9 @@ impl AppView {
                         self.publish_views(id, w, cx);
                         // A pending completion or reorder still belongs to
                         // this draft after its project name changes.
-                        if let Some(pending) = self.tasks.pending_layout.get_mut(&doc)
-                            && pending.path == task.path
-                            && pending.status == task.status
-                            && pending.stage == task.fields.stage
-                            && pending.project == task.fields.project
-                        {
-                            Arc::make_mut(pending).project = operation
-                                .assignment
-                                .to
-                                .clone()
-                                .unwrap_or_else(|| "Inbox".to_owned());
+                        if let Some(pending) = self.tasks.pending_layout.get_mut(&doc) {
+                            Arc::make_mut(pending)
+                                .follow_project(&task, operation.assignment.to.as_deref());
                         }
                     }
                     edited = true;

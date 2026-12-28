@@ -8,8 +8,7 @@ use std::{collections::HashSet, io, path::Path, sync::Arc, time::SystemTime};
 use uuid::Uuid;
 
 mod fields;
-pub use fields::sync_lifecycle;
-pub use fields::{Change, create, filename, filenames};
+pub use fields::{Change, create, filename, filenames, source_edit, sync_lifecycle};
 
 pub type Date = NaiveDate;
 pub type Key = Arc<Path>;

@@ -12,92 +12,8 @@ use uuid::Uuid;
 
 const LIFETIME: Duration = Duration::from_secs(8);
 
-enum Action {
-    Close,
-    Due,
-    Blocker,
-}
-
-pub(super) struct Saved {
-    after: Arc<TaskNote>,
-    inverse: Edit,
-    restored_links: Vec<Uuid>,
-    action: Action,
-    pub(super) removed_pin: Option<board::RemovedPin>,
-}
-
-impl Saved {
-    pub(super) fn capture(
-        before: &TaskNote,
-        change: &Change,
-        original: &str,
-        source: &str,
-    ) -> Option<Self> {
-        let action = match change {
-            Change::Status(Status::Done | Status::Cancelled) | Change::Move(Stage::Done)
-                if before.status == Status::Open =>
-            {
-                Action::Close
-            }
-            Change::NextDay | Change::Due(_) => Action::Due,
-            // A full form can also change the project and its manual order.
-            // Offer a single-field reversal only when that is all it changed.
-            Change::Fields(fields) => {
-                let mut expected = before.fields.clone();
-                let action = if expected.due != fields.due {
-                    expected.due = fields.due;
-                    Action::Due
-                } else if expected.blocked_by != fields.blocked_by
-                    || expected.dependencies != fields.dependencies
-                {
-                    expected.blocked_by.clone_from(&fields.blocked_by);
-                    expected.dependencies.clone_from(&fields.dependencies);
-                    Action::Blocker
-                } else {
-                    return None;
-                };
-                if expected != *fields {
-                    return None;
-                }
-                action
-            }
-            // In particular, applying an Undo cannot create a new notice.
-            _ => return None,
-        };
-        if original == source {
-            return None;
-        }
-        let after = note::parse(before.path.clone(), source, SystemTime::now())?;
-        if !after.issues.is_empty() {
-            return None;
-        }
-        // These commands edit YAML only. Keep the inverse in that header
-        // and avoid walking potentially large Markdown bodies character by
-        // character on the UI thread.
-        let body = note::body(original)?;
-        let header = &original[..original.len() - body.len()];
-        let inverse = AppView::task_edit(source.strip_suffix(body)?, header);
-        let restored_links = if matches!(action, Action::Blocker) && before.id.is_some() {
-            let retained: HashSet<_> = after.fields.dependencies.iter().collect();
-            before
-                .fields
-                .dependencies
-                .iter()
-                .filter(|id| !retained.contains(id))
-                .copied()
-                .collect()
-        } else {
-            vec![]
-        };
-        Some(Self {
-            after: Arc::new(after),
-            inverse,
-            restored_links,
-            action,
-            removed_pin: None,
-        })
-    }
-}
+use obim_tasks::undo::Action;
+pub(super) use obim_tasks::undo::TaskUndo as Saved;
 
 pub(super) struct Notice {
     id: Uuid,
@@ -108,14 +24,14 @@ pub(super) struct Notice {
 
 impl Notice {
     pub(super) fn unchanged_path(&self, map: &impl Fn(&Key) -> Option<Key>) -> bool {
-        let path = &self.saved.after.path;
+        let path = &self.saved.after().path;
         map(path).as_ref() == Some(path)
     }
 
     fn detail(&self) -> (&'static str, String) {
-        let task = &self.saved.after;
+        let task = self.saved.after();
         let title = &task.fields.title;
-        match self.saved.action {
+        match self.saved.action() {
             Action::Close if task.status == Status::Done => ("Task completed", title.clone()),
             Action::Close => ("Task cancelled", title.clone()),
             Action::Due => match task.fields.due {
@@ -138,9 +54,9 @@ impl Notice {
 impl AppView {
     pub(super) fn note_removed_pin(&mut self, path: &Path, source: &str, pin: board::RemovedPin) {
         if let Some(notice) = self.tasks.undo.iter_mut().find(|notice| {
-            notice.saved.after.path.as_ref() == path
-                && matches!(notice.saved.action, Action::Close)
-                && notice.saved.after.verify(source).is_ok()
+            notice.saved.after().path.as_ref() == path
+                && matches!(notice.saved.action(), Action::Close)
+                && notice.saved.after().verify(source).is_ok()
         }) {
             notice.saved.removed_pin = Some(pin);
         }
@@ -153,7 +69,7 @@ impl AppView {
         let id = Uuid::new_v4();
         self.tasks
             .undo
-            .retain(|n| n.saved.after.path != saved.after.path);
+            .retain(|n| n.saved.after().path != saved.after().path);
         self.tasks.undo.push(Notice {
             id,
             folder: Arc::downgrade(folder),
@@ -205,7 +121,7 @@ impl AppView {
             return false;
         }
         let saved = self.tasks.undo.pop().unwrap().saved;
-        if saved.restored_links.is_empty() {
+        if !saved.restores_links() {
             self.restore_task_edit(saved, w, cx);
         } else {
             // An unchanged source version cannot prove the inverse is still
@@ -217,8 +133,9 @@ impl AppView {
     }
 
     fn restore_task_edit(&mut self, saved: Saved, w: &mut Window, cx: &mut Context<Self>) {
+        let (after, change, pin) = saved.into_change();
         self.write_task(
-            write::Write::Undo(saved.after, Change::Undo(saved.inverse), saved.removed_pin),
+            write::Write::Undo(after, change, pin),
             LayoutChange::default(),
             w,
             cx,
@@ -238,7 +155,12 @@ impl AppView {
         cx.spawn_in(w, async move |app, cx| {
             let (folder, result) = job.await;
             let _ = app.update_in(cx, |app, w, cx| {
-                if !app.explorer.folder.as_ref().is_some_and(|root| Arc::ptr_eq(root, &folder)) {
+                if !app
+                    .explorer
+                    .folder
+                    .as_ref()
+                    .is_some_and(|root| Arc::ptr_eq(root, &folder))
+                {
                     return;
                 }
                 app.busy = false;
@@ -246,12 +168,7 @@ impl AppView {
                     let live = app.live_tasks(&index, cx);
                     for notes in [index.notes.as_slice(), live.as_slice()] {
                         let graph = board::Dependencies::new(notes);
-                        if saved.restored_links.iter().any(|&id| {
-                            graph.ambiguous(id)
-                                || graph.get(id).is_some_and(|t| graph.would_cycle(&saved.after, t))
-                        }) {
-                            return Err(io::Error::other("Can’t restore this dependency. The link is ambiguous or would create a loop."));
-                        }
+                        saved.check_dependencies(&graph)?;
                     }
                     Ok(())
                 });
@@ -261,7 +178,8 @@ impl AppView {
                 }
                 cx.notify();
             });
-        }).detach();
+        })
+        .detach();
     }
 
     pub(super) fn task_undo_notice(
@@ -272,7 +190,7 @@ impl AppView {
     ) -> Option<Stateful<Div>> {
         let undo = self.current_task_undo(cx)?;
         let (title, message) = undo.detail();
-        let task = &undo.saved.after;
+        let task = undo.saved.after();
         let target = format!(
             "{message}, {}, {}",
             task.fields.project,

@@ -56,39 +56,6 @@ fn with_completed_task(test: impl FnOnce(&mut TestAppContext, WindowHandle<AppVi
 }
 
 #[test]
-fn only_single_field_changes_offer_an_exact_non_chaining_inverse() {
-    let before = note::parse(Path::new("Task.md").into(), OPEN, SystemTime::now()).unwrap();
-    let today = note::date("2026-12-28").unwrap();
-    let mut fields = before.fields.clone();
-    fields.blocked_by = Some("Review β".into());
-    let mut dated = before.fields.clone();
-    dated.due = Some(today);
-    for change in [
-        Change::Fields(fields.clone()),
-        Change::Fields(dated),
-        Change::Due(Some(today)),
-        Change::Status(Status::Done),
-        Change::Move(note::Stage::Done),
-    ] {
-        let written = change.apply(&before, OPEN, today).unwrap();
-        let saved = super::Saved::capture(&before, &change, OPEN, &written).unwrap();
-        let inverse = Change::Undo(saved.inverse);
-        let restored = inverse.apply(&saved.after, &written, today).unwrap();
-        assert_eq!(restored, OPEN);
-        assert!(super::Saved::capture(&saved.after, &inverse, &written, &restored).is_none());
-        assert!(
-            inverse
-                .apply(&saved.after, &format!("{written}x"), today)
-                .is_err()
-        );
-    }
-    fields.project = "Other".into();
-    let change = Change::Fields(fields);
-    let written = change.apply(&before, OPEN, today).unwrap();
-    assert!(super::Saved::capture(&before, &change, OPEN, &written).is_none());
-}
-
-#[test]
 fn editor_reports_a_closed_task_undo_blocked_by_external_changes() {
     with_completed_task(|cx, window, path| {
         let changed = format!("{}Updated elsewhere\n", fs::read_to_string(path).unwrap());

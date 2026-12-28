@@ -4,76 +4,44 @@
 mod tests;
 
 use super::*;
-use board::{DueBucket, Layout, TaskPanel};
+use board::{AgendaBucket as Bucket, DueBucket, Layout, Review, TaskPanel};
 use note::Date;
 use obim_native_editor::ui::date_input::display_date;
 
-/// Local to this board tab. These narrow the live workspace, never the
-/// project's saved filters or the Calendar's deadlines.
-#[derive(Default, Clone, Copy, PartialEq, Eq)]
-enum Review {
-    #[default]
-    All,
-    Ready,
-    Undated,
-    Blocked,
-}
+const REVIEW_OPTIONS: [(Review, &str, &str); 4] = [
+    (Review::All, "All", "All open tasks  A"),
+    (
+        Review::Ready,
+        "Ready",
+        "Open tasks without blockers or metadata errors  R",
+    ),
+    (Review::Undated, "No date", "Tasks without a due date  N"),
+    (Review::Blocked, "Blocked", "Tasks with a blocker  B"),
+];
 
-impl Review {
-    const OPTIONS: [(Self, &'static str, &'static str); 4] = [
-        (Self::All, "All", "All open tasks  A"),
-        (
-            Self::Ready,
-            "Ready",
-            "Open tasks without blockers or metadata errors  R",
-        ),
-        (Self::Undated, "No date", "Tasks without a due date  N"),
-        (Self::Blocked, "Blocked", "Tasks with a blocker  B"),
-    ];
-
-    fn includes(self, task: &TaskNote, links: &board::Dependencies) -> bool {
-        match self {
-            Self::All => true,
-            Self::Ready => links.ready(task),
-            Self::Undated => task.fields.due.is_none(),
-            Self::Blocked => links.blocked(task),
-        }
-    }
-
-    fn empty(self) -> &'static str {
-        match self {
-            Self::All => "No open tasks in this workspace.",
-            Self::Ready => "No tasks ready. Check All for blockers or metadata errors.",
-            Self::Undated => "No open tasks without a due date.",
-            Self::Blocked => "No blocked tasks. Use Add blocker when editing a task.",
-        }
+fn empty_review(review: Review) -> &'static str {
+    match review {
+        Review::All => "No open tasks in this workspace.",
+        Review::Ready => "No tasks ready. Check All for blockers or metadata errors.",
+        Review::Undated => "No open tasks without a due date.",
+        Review::Blocked => "No blocked tasks. Use Add blocker when editing a task.",
     }
 }
 
-#[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-enum Bucket {
-    Due(DueBucket),
-    Undated,
-    Blocked,
-    Pinned,
+fn bucket_title(bucket: Bucket) -> &'static str {
+    match bucket {
+        Bucket::Due(DueBucket::Overdue) => "Overdue",
+        Bucket::Due(DueBucket::Today) => "Today",
+        Bucket::Due(DueBucket::Week) => "Next 7 days",
+        Bucket::Due(DueBucket::Later) => "Later",
+        Bucket::Undated => "No due date",
+        Bucket::Blocked => "Blocked without a due date",
+        Bucket::Pinned => "Pinned tasks",
+    }
 }
 
-impl Bucket {
-    fn title(self) -> &'static str {
-        match self {
-            Self::Due(DueBucket::Overdue) => "Overdue",
-            Self::Due(DueBucket::Today) => "Today",
-            Self::Due(DueBucket::Week) => "Next 7 days",
-            Self::Due(DueBucket::Later) => "Later",
-            Self::Undated => "No due date",
-            Self::Blocked => "Blocked without a due date",
-            Self::Pinned => "Pinned tasks",
-        }
-    }
-
-    fn limit(self) -> usize {
-        if self == Self::Pinned { 5 } else { 3 }
-    }
+fn bucket_limit(bucket: Bucket) -> usize {
+    if bucket == Bucket::Pinned { 5 } else { 3 }
 }
 
 #[derive(Clone, PartialEq, Eq)]
@@ -127,57 +95,12 @@ impl Insights {
         today: Date,
     ) {
         self.rows.clear();
-        if panel != TaskPanel::Day {
-            let active = view
-                .ordered
-                .iter()
-                .filter(|task| task.status == Status::Open);
-            if panel == TaskPanel::Pinned {
-                let pins = active
-                    .filter(|task| layout.pins.contains(&task.path))
-                    .collect::<Vec<_>>();
-                self.append(Bucket::Pinned, &pins);
-            } else {
-                let (mut scheduled, mut undated): (Vec<_>, Vec<_>) = active
-                    .filter(|task| self.review.includes(task, &view.dependencies))
-                    .partition(|task| task.fields.due.is_some());
-                scheduled.sort_by(|a, b| board::agenda(a, b));
-                let mut remaining = scheduled.as_slice();
-                for group in [
-                    DueBucket::Overdue,
-                    DueBucket::Today,
-                    DueBucket::Week,
-                    DueBucket::Later,
-                ] {
-                    let end = remaining.partition_point(|task| {
-                        task.fields
-                            .due
-                            .is_some_and(|due| DueBucket::for_day(due, today) == group)
-                    });
-                    self.append(Bucket::Due(group), &remaining[..end]);
-                    remaining = &remaining[end..];
-                }
-
-                // Keep dated blockers by their deadlines. With no deadline,
-                // put actionable work first and keep manual order within ties.
-                undated.sort_by_cached_key(|task| {
-                    let f = &task.fields;
-                    let stage = match f.stage {
-                        Stage::Doing => 0,
-                        Stage::Review => 1,
-                        _ => 2,
-                    };
-                    (
-                        view.dependencies.blocked(task),
-                        f.priority.is_none(),
-                        f.priority,
-                        stage,
-                    )
-                });
-                let split = undated.partition_point(|task| !view.dependencies.blocked(task));
-                self.append(Bucket::Undated, &undated[..split]);
-                if split < undated.len() {
-                    self.append(Bucket::Blocked, &undated[split..]);
+        match panel {
+            TaskPanel::Day => {}
+            TaskPanel::Pinned => self.append(Bucket::Pinned, &view.pinned(layout)),
+            TaskPanel::Agenda => {
+                for group in view.agenda(today, self.review) {
+                    self.append(group.bucket, &group.tasks);
                 }
             }
         }
@@ -191,7 +114,7 @@ impl Insights {
         if tasks.is_empty() && bucket != Bucket::Pinned {
             return;
         }
-        let limit = bucket.limit();
+        let limit = bucket_limit(bucket);
         self.rows.push(Row::Heading(bucket, tasks.len()));
         let count = if self.expanded.contains(&bucket) {
             tasks.len()
@@ -308,7 +231,7 @@ impl AppView {
             .items_stretch()
             .mt(px(4.));
         let per_row = if width < 236. { 2 } else { 4 };
-        for choices in Review::OPTIONS.chunks(per_row) {
+        for choices in REVIEW_OPTIONS.chunks(per_row) {
             let mut line = row().gap(px(2.));
             for &(review, label, hint) in choices {
                 line = line.child(
@@ -372,7 +295,7 @@ impl AppView {
             .position(|r| matches!(r, Row::Heading(g, _) if *g == group))
         {
             let offset = if state.insights.expanded.contains(&group) {
-                group.limit() + 1
+                bucket_limit(group) + 1
             } else {
                 1
             };
@@ -587,7 +510,7 @@ impl AppView {
                 })
                 .into_any_element()
         } else if panel == TaskPanel::Agenda && self.tasks.insights.rows.is_empty() {
-            muted(self.tasks.insights.review.empty(), p)
+            muted(empty_review(self.tasks.insights.review), p)
                 .p(px(12.))
                 .into_any_element()
         } else {
@@ -642,7 +565,7 @@ impl AppView {
             Row::Heading(group, n) => div()
                 .id(("task-insight-heading", index))
                 .role(Role::Heading)
-                .aria_label(format!("{}, {n}", group.title()))
+                .aria_label(format!("{}, {n}", bucket_title(*group)))
                 .flex()
                 .flex_col()
                 .gap(px(6.))
@@ -661,7 +584,7 @@ impl AppView {
                             Bucket::Blocked => p.document().warning,
                             _ => p.muted,
                         }))
-                        .child(div().min_w_0().child(group.title()))
+                        .child(div().min_w_0().child(bucket_title(*group)))
                         .child(count(*n, p)),
                 )
                 .when(*group == Bucket::Pinned && *n == 0, |el| {
@@ -684,7 +607,7 @@ impl AppView {
                 Button::Ghost
                     .control(
                         ("more-tasks", index),
-                        format!("{label}, {}", group.title()),
+                        format!("{label}, {}", bucket_title(group)),
                         p,
                     )
                     .aria_expanded(expanded)

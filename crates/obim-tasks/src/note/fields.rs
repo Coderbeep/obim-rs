@@ -573,3 +573,25 @@ impl Change {
         Ok(next)
     }
 }
+
+/// Use the minimal UTF-8 replacement so selections in the unchanged body
+/// travel with the source. Apply it only to the same editor revision.
+pub fn source_edit(before: &str, after: &str) -> obim_core::Edit {
+    let start = before
+        .chars()
+        .zip(after.chars())
+        .take_while(|(a, b)| a == b)
+        .map(|(a, _)| a.len_utf8())
+        .sum::<usize>();
+    let tail = before[start..]
+        .chars()
+        .rev()
+        .zip(after[start..].chars().rev())
+        .take_while(|(a, b)| a == b)
+        .map(|(a, _)| a.len_utf8())
+        .sum::<usize>();
+    obim_core::Edit::new(
+        start..before.len() - tail,
+        &after[start..after.len() - tail],
+    )
+}

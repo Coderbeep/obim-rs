@@ -8,7 +8,7 @@ mod reveal;
 mod undo;
 mod view;
 mod write;
-pub(super) use write::PendingLayout;
+pub(super) use board::PendingLayout;
 
 use super::{AppView, PlainTextEditor, explorer::TaskIndex, ui::reveal_list_item as reveal};
 use board::{Filters, Insertion, LayoutChange, Preferences, Projection};
@@ -784,27 +784,5 @@ impl AppView {
             self.save_task_preferences();
         }
         self.open_task_editor(task.path.clone(), target, w, cx);
-    }
-
-    /// Use the minimal UTF-8 replacement so selections in the unchanged body
-    /// travel with the source.
-    fn task_edit(before: &str, after: &str) -> Edit {
-        let start = before
-            .chars()
-            .zip(after.chars())
-            .take_while(|(a, b)| a == b)
-            .map(|(a, _)| a.len_utf8())
-            .sum::<usize>();
-        let tail = before[start..]
-            .chars()
-            .rev()
-            .zip(after[start..].chars().rev())
-            .take_while(|(a, b)| a == b)
-            .map(|(a, _)| a.len_utf8())
-            .sum::<usize>();
-        Edit::new(
-            start..before.len() - tail,
-            &after[start..after.len() - tail],
-        )
     }
 }
