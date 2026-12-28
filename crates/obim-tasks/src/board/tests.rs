@@ -1,7 +1,7 @@
 use super::super::note::{date, parse};
 use super::*;
 use serde_json::{Value, json};
-use std::time::SystemTime;
+use std::{path::Path, time::SystemTime};
 use uuid::Uuid;
 
 fn sample(title: &str, fields: &str) -> Arc<TaskNote> {
@@ -334,15 +334,13 @@ fn drag_before_a_column_anchor_keeps_unseen_rows_and_detects_a_second_reorder() 
         layout(json!({"projects":[],"taskOrder":["A.md","B.md","C.md","D.md","Unavailable.md"]}));
     let view = project(&tasks, &config, &mut Preferences::default());
     let edit = || LayoutChange {
-        order: Some(OrderEdit {
-            original: config.order.clone(),
-            next: view.order_after(
-                &tasks[0],
-                "Inbox",
-                Stage::Doing,
-                Insertion::Before(Path::new("D.md")),
-            ),
-        }),
+        order: view.order_edit(
+            &config,
+            &tasks[0],
+            "Inbox",
+            Stage::Doing,
+            Insertion::Before(Path::new("D.md")),
+        ),
         ..Default::default()
     };
     let bytes = config.edited(edit()).unwrap().unwrap();
@@ -367,15 +365,13 @@ fn cancelled_and_unreadable_slots_survive_reordering() {
     );
     let view = project(&tasks, &config, &mut Preferences::default());
     let change = LayoutChange {
-        order: Some(OrderEdit {
-            original: config.order.clone(),
-            next: view.order_after(
-                &tasks[3],
-                "Inbox",
-                Stage::Backlog,
-                Insertion::Before(Path::new("Cancelled.md")),
-            ),
-        }),
+        order: view.order_edit(
+            &config,
+            &tasks[3],
+            "Inbox",
+            Stage::Backlog,
+            Insertion::Before(Path::new("Cancelled.md")),
+        ),
         ..Default::default()
     };
     let next = Layout::decode(config.edited(change).unwrap().as_deref()).unwrap();
@@ -724,10 +720,7 @@ fn creation_uses_the_extra_active_slot_and_keeps_cancelled_slots_in_place() {
     let created = sample("Added", "");
     let placed = |stage| {
         let change = LayoutChange {
-            order: Some(OrderEdit {
-                original: config.order.clone(),
-                next: view.order_after(&created, "Inbox", stage, Insertion::First),
-            }),
+            order: view.order_edit(&config, &created, "Inbox", stage, Insertion::First),
             ..Default::default()
         };
         let next = Layout::decode(config.edited(change).unwrap().as_deref()).unwrap();

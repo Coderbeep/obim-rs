@@ -132,7 +132,7 @@ impl AppView {
                             .child("Retry remaining")
                             .on_click(cx.listener(|app, _, w, cx| app.retry_project(w, cx))),
                     )
-                    .when_some(recovery.pending.first().cloned(), |row, path| {
+                    .when_some(recovery.pending().first().cloned(), |row, path| {
                         row.child(
                             Button::Ghost
                                 .control("project-review-note", "Open note", p)

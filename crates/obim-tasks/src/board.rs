@@ -1,20 +1,27 @@
 //! Calendar groups, workflow columns, saved filters and manual order.
 mod agenda;
-pub use agenda::{AgendaBucket, AgendaGroup, Review};
 mod dependencies;
 mod layout;
+mod order;
 mod pending;
-pub use dependencies::Dependencies;
+mod projects;
+mod sort;
+
+pub use agenda::{AgendaBucket, AgendaGroup, Review};
+pub use dependencies::{Dependencies, Prerequisite};
 pub use layout::{
     Assignment, COLORS, Layout, LayoutChange, OrderEdit, Project, ProjectEdit, RemovedPin,
 };
+pub use order::{Insertion, NewTaskPlacement};
 pub use pending::PendingLayout;
+pub use projects::ProjectPlan;
+pub use sort::{Direction, Sort, Sorting};
 
 use super::note::{Date, Key, Priority, Stage, Status, TaskNote, normalize};
 use chrono::{Datelike, Days};
 use serde::{Deserialize, Serialize};
 use std::{cmp::Ordering, collections::HashMap};
-use std::{io, path::Path, sync::Arc};
+use std::{io, sync::Arc};
 
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Due {
@@ -60,9 +67,6 @@ impl DueBucket {
         }
     }
 }
-
-mod sort;
-pub use sort::{Direction, Sort, Sorting};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -329,15 +333,6 @@ pub struct Projection {
     pub calendar_counts: HashMap<Date, usize>,
 }
 
-/// Menus place a task at the top. Drops can also target an existing row
-/// or the end of the lane.
-#[derive(Clone, Copy)]
-pub enum Insertion<'a> {
-    First,
-    Before(&'a Path),
-    Last,
-}
-
 impl Projection {
     /// Project membership in Markdown is case-insensitive. Use the spelling
     /// from the layout for tabs and temporary visibility.
@@ -436,59 +431,6 @@ impl Projection {
             groups,
             ..workspace
         }
-    }
-
-    /// Resolve the destination against the complete sequence, then fill only
-    /// active slots. Cancelled notes retain their position for reopening.
-    pub fn order_after(
-        &self,
-        task: &TaskNote,
-        project: &str,
-        stage: Stage,
-        insertion: Insertion<'_>,
-    ) -> Vec<Key> {
-        let remaining: Vec<_> = self
-            .ordered
-            .iter()
-            .filter(|t| t.path != task.path && t.status != Status::Cancelled)
-            .collect();
-        let project = project.to_lowercase();
-        let belongs = |n: &&Arc<TaskNote>| {
-            n.fields.project.to_lowercase() == project
-                && n.status != Status::Cancelled
-                && n.column() == stage
-        };
-        let anchor = match insertion {
-            Insertion::First => Some(0),
-            Insertion::Before(path) => self.ordered.iter().position(|n| n.path.as_ref() == path),
-            Insertion::Last => None,
-        }
-        .and_then(|i| {
-            self.ordered[i..]
-                .iter()
-                .find(|t| t.path != task.path && belongs(t))
-        });
-        let index = anchor
-            .and_then(|a| remaining.iter().position(|t| t.path == a.path))
-            .or_else(|| remaining.iter().rposition(belongs).map(|i| i + 1))
-            .unwrap_or_default();
-        let mut paths: Vec<_> = remaining.iter().map(|t| t.path.clone()).collect();
-        paths.insert(index, task.path.clone());
-        let mut result = Vec::with_capacity(paths.len());
-        let mut next = paths.into_iter();
-        if !self.ordered.iter().any(|t| t.path == task.path) {
-            // A newly created file adds one active slot before the saved
-            // sequence. Only active paths move through the remaining slots.
-            result.push(next.next().unwrap());
-        }
-        result.extend(self.ordered.iter().map(|t| {
-            if t.status == Status::Cancelled {
-                t.path.clone()
-            } else {
-                next.next().unwrap()
-            }
-        }));
-        result
     }
 }
 #[cfg(test)]

@@ -1,76 +1,52 @@
 //! Project edits operate on all matching task notes, independent of filters.
 //! The manifest is the final write. Keep just the unfinished work for retry.
 use super::*;
-use board::Assignment;
+use board::ProjectPlan;
 use std::collections::BTreeSet;
 
 pub(in crate::standalone::tasks) struct ProjectRecovery {
-    assignment: Assignment,
-    pub(in crate::standalone::tasks) pending: BTreeSet<Key>,
-    original: HashSet<Key>,
+    plan: ProjectPlan,
     pub(in crate::standalone::tasks) error: String,
 }
 
 impl ProjectRecovery {
     pub(super) fn remap(&mut self, map: &impl Fn(&Key) -> Option<Key>) {
-        self.pending = self.pending.iter().filter_map(map).collect();
-        self.original = self.original.iter().filter_map(map).collect();
+        self.plan.remap(map);
+    }
+
+    pub(in crate::standalone::tasks) fn pending(&self) -> &BTreeSet<Key> {
+        self.plan.pending()
     }
 
     pub(in crate::standalone::tasks) fn remaining(&self) -> usize {
-        self.pending.len()
+        self.pending().len()
     }
 
     pub(in crate::standalone::tasks) fn title(&self) -> &'static str {
-        if self.assignment.to.is_some() {
+        if self.plan.assignment().to.is_some() {
             "Project rename incomplete"
         } else {
             "Project deletion incomplete"
         }
     }
 
-    fn tasks(&self, notes: Vec<Arc<TaskNote>>) -> io::Result<Vec<Arc<TaskNote>>> {
-        if self.assignment.reset_inbox() {
-            return Ok(vec![]);
-        }
-        let from = self.assignment.from.to_lowercase();
-        let to = self.assignment.to.as_ref().map(|name| name.to_lowercase());
-        let mut tasks = vec![];
-        for task in notes {
-            let project = task.fields.project.to_lowercase();
-            if project == from {
-                if self.pending.contains(&task.path) {
-                    tasks.push(task);
-                } else if !self.original.contains(&task.path)
-                    || self.assignment.to.as_ref() != Some(&task.fields.project)
-                {
-                    return Err(io::Error::other(
-                        "Project membership changed. Review the board before starting again.",
-                    ));
-                }
-            } else if Some(&project) == to.as_ref() && !self.original.contains(&task.path) {
-                return Err(io::Error::other("A project with this name already exists."));
-            }
-        }
-        Ok(tasks)
-    }
-
     fn record(&mut self, task: &TaskNote, result: io::Result<()>) {
-        if let Err(error) = result {
-            self.pending.insert(task.path.clone());
-            if self.error.is_empty() {
+        match result {
+            Ok(()) => self.plan.applied(task),
+            Err(error) if self.error.is_empty() => {
                 self.error = format!("{}, {error}", task.path.display());
             }
+            Err(_) => {}
         }
     }
 
     fn publish(mut self, folder: &Folder, closed: Vec<Arc<TaskNote>>) -> Option<Self> {
-        let change = Change::Project(self.assignment.to.clone());
+        let change = Change::Project(self.plan.assignment().to.clone());
         for task in &closed {
             self.record(task, folder.change_task(task, &change));
         }
-        if self.pending.is_empty() {
-            match folder.save_task_layout(self.assignment.layout()) {
+        if let Some(change) = self.plan.layout_change() {
+            match folder.save_task_layout(change) {
                 Ok(()) => return None,
                 Err(e) => self.error = format!("Couldn’t update .todo/taskboard.json. {e}"),
             }
@@ -81,47 +57,13 @@ impl ProjectRecovery {
 
 impl Tasks {
     fn project_operation(&self, from: String, to: Option<String>) -> io::Result<ProjectRecovery> {
-        let project = self
-            .view
-            .projects
-            .iter()
-            .find(|project| project.name == from)
-            .ok_or_else(|| {
-                io::Error::other("The project changed. Refresh the board and try again.")
-            })?;
         if !self.loaded || self.index.layout_error.is_some() || self.recovery.is_some() {
             return Err(io::Error::other(
                 "Refresh the board and finish any pending project change.",
             ));
         }
-        let assignment = Assignment {
-            from,
-            to,
-            configured: project.configured,
-        };
-        self.index.layout.edited(assignment.layout())?;
-        let key = assignment.from.to_lowercase();
-        if let Some(to) = assignment.to.as_ref().map(|name| name.to_lowercase())
-            && key != to
-            && self
-                .view
-                .projects
-                .iter()
-                .any(|project| project.name.to_lowercase() == to)
-        {
-            return Err(io::Error::other("A project with this name already exists."));
-        }
-        let pending: BTreeSet<_> = self
-            .view
-            .ordered
-            .iter()
-            .filter(|t| !assignment.reset_inbox() && t.fields.project.to_lowercase() == key)
-            .map(|t| t.path.clone())
-            .collect();
         Ok(ProjectRecovery {
-            assignment,
-            original: pending.iter().cloned().collect(),
-            pending,
+            plan: self.view.plan_project(&self.index.layout, from, to)?,
             error: String::new(),
         })
     }
@@ -173,7 +115,7 @@ impl AppView {
                 return;
             }
         };
-        let (title, detail, action) = if operation.assignment.reset_inbox() {
+        let (title, detail, action) = if operation.plan.assignment().reset_inbox() {
             (
                 "Reset Inbox settings?".to_owned(),
                 "Restore the default color and visibility. Task files stay unchanged.".to_owned(),
@@ -188,7 +130,7 @@ impl AppView {
                 }
             };
             (
-                format!("Delete “{}”?", operation.assignment.from),
+                format!("Delete “{}”?", operation.plan.assignment().from),
                 detail,
                 "Delete",
             )
@@ -251,18 +193,12 @@ impl AppView {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> io::Result<Vec<Arc<TaskNote>>> {
-        let tasks = operation.tasks(self.live_tasks(index, cx))?;
-        // Never mistake an unreadable note for a task moved to another project.
-        if let Some(path) = operation.pending.iter().find(|p| !index.contains_note(p)) {
-            return Err(io::Error::other(format!(
-                "Couldn’t read {}. Review the board before retrying.",
-                path.display()
-            )));
-        }
-        operation.pending.clear();
+        let tasks = operation
+            .plan
+            .prepare(self.live_tasks(index, cx), |p| index.contains_note(p))?;
         operation.error.clear();
         let mut closed = vec![];
-        let change = Change::Project(operation.assignment.to.clone());
+        let change = Change::Project(operation.plan.assignment().to.clone());
         let mut edited = false;
         for task in tasks {
             let Some(id) = self.open_note_id(&task.path) else {
@@ -291,9 +227,10 @@ impl AppView {
                         // this draft after its project name changes.
                         if let Some(pending) = self.tasks.pending_layout.get_mut(&doc) {
                             Arc::make_mut(pending)
-                                .follow_project(&task, operation.assignment.to.as_deref());
+                                .follow_project(&task, operation.plan.assignment().to.as_deref());
                         }
                     }
+                    operation.plan.applied(&task);
                     edited = true;
                 }
                 Err(error) => operation.record(&task, Err(error)),
@@ -323,7 +260,7 @@ impl AppView {
         w.blur(cx);
         cx.notify();
         let previous = self.tasks.index.clone();
-        let assignment = operation.assignment.clone();
+        let assignment = operation.plan.assignment().clone();
         let job = cx.background_executor().spawn(async move {
             let result = folder.scan_tasks(&previous).and_then(|index| {
                 folder.check_project_layout(&index, &assignment)?;
@@ -367,7 +304,7 @@ impl AppView {
             }) else {
                 return;
             };
-            let assignment = operation.assignment.clone();
+            let assignment = operation.plan.assignment().clone();
             let job = cx.background_executor().spawn(async move {
                 let recovery = operation.publish(&folder, closed);
                 (folder, recovery)

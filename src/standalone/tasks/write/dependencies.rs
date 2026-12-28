@@ -2,52 +2,11 @@
 //! the complete selection before any write, then persist the identities
 //! before the referring note. Never roll back somebody else's newer text.
 use super::*;
-use uuid::Uuid;
+use board::Prerequisite;
 
-struct Prerequisite {
-    id: Uuid,
-    task: Arc<TaskNote>,
+struct PendingLink {
+    link: Prerequisite,
     open: Option<EntityId>,
-}
-
-impl Prerequisite {
-    fn changed(&self) -> io::Error {
-        io::Error::other(format!(
-            "“{}” changed or can’t be identified. Remove the link and choose the task again.",
-            self.task.fields.title
-        ))
-    }
-
-    fn check(
-        &self,
-        graph: &board::Dependencies,
-        notes: &[Arc<TaskNote>],
-        source: Option<&TaskNote>,
-    ) -> io::Result<()> {
-        let current = notes
-            .iter()
-            .find(|t| t.path == self.task.path)
-            .ok_or_else(|| self.changed())?;
-        // A retry can find the ID already assigned by this very draft.
-        let assigned = self.task.id.is_none() && current.id == Some(self.id);
-        if current.status != Status::Open
-            || !current.issues.is_empty()
-            || (self.task.version != current.version && !assigned)
-            || graph.ambiguous(self.id)
-            || graph
-                .get(self.id)
-                .is_some_and(|target| target.path != self.task.path)
-            || current.id.is_some_and(|id| id != self.id)
-        {
-            return Err(self.changed());
-        }
-        if source.is_some_and(|source| graph.would_cycle(source, current)) {
-            return Err(io::Error::other(
-                "This link would create a dependency loop. Choose a different task.",
-            ));
-        }
-        Ok(())
-    }
 }
 
 fn prepare_links(
@@ -55,8 +14,8 @@ fn prepare_links(
     previous: &TaskIndex,
     write: &Write,
     dirty: Option<&str>,
-    pending: Vec<Prerequisite>,
-) -> io::Result<Vec<Prerequisite>> {
+    pending: Vec<PendingLink>,
+) -> io::Result<Vec<PendingLink>> {
     let index = folder.scan_tasks(previous)?;
     let graph = board::Dependencies::new(&index.notes);
     let source = if let Write::Note(source, change) = write {
@@ -77,18 +36,19 @@ fn prepare_links(
         None
     };
     let mut assign = Vec::new();
-    for link in pending {
+    for pending_link in pending {
+        let link = &pending_link.link;
         link.check(&graph, &index.notes, source)?;
         if graph.get(link.id).is_none() {
             let (_, session) =
                 folder.read_bounded_note(&link.task.path, None, note::MAX_BYTES as u64)?;
             link.task
                 .assign_id(&session.snapshot().text().to_string(), link.id)?;
-            assign.push(link);
+            assign.push(pending_link);
         }
     }
-    for link in &assign {
-        if link.open.is_none() {
+    for PendingLink { link, open } in &assign {
+        if open.is_none() {
             folder.change_task(&link.task, &Change::AssignId(link.id))?;
         }
     }
@@ -97,14 +57,14 @@ fn prepare_links(
 }
 
 impl AppView {
-    fn check_link_edits(&self, pending: &[Prerequisite], cx: &App) -> io::Result<()> {
+    fn check_link_edits(&self, pending: &[PendingLink], cx: &App) -> io::Result<()> {
         let form = self.tasks.form.as_ref().unwrap();
         let view = &self.tasks.view;
-        for link in pending {
+        for PendingLink { link, open } in pending {
             link.check(&view.dependencies, &view.ordered, form.task.as_deref())?;
             if link.task.id.is_none()
                 && (self.tasks.draft_paths().any(|path| path == link.task.path)
-                    || link.open.is_some_and(|id| {
+                    || open.is_some_and(|id| {
                         self.protected_task(id, cx) || self.tab_importing(id, cx)
                     }))
             {
@@ -119,15 +79,15 @@ impl AppView {
 
     fn assign_open_links(
         &mut self,
-        links: Vec<Prerequisite>,
+        links: Vec<PendingLink>,
         w: &mut Window,
         cx: &mut Context<Self>,
     ) -> io::Result<()> {
-        for link in links {
+        for PendingLink { link, open } in links {
             let Some(id) = self.open_note_id(&link.task.path) else {
                 return Err(link.changed());
             };
-            if Some(id) != link.open || self.protected_task(id, cx) {
+            if Some(id) != open || self.protected_task(id, cx) {
                 return Err(link.changed());
             }
             self.change_open_task_source(id, &link.task, &Change::AssignId(link.id), cx)?;
@@ -147,9 +107,11 @@ impl AppView {
         let pending: Vec<_> = form
             .blockers
             .pending()
-            .map(|(id, task)| Prerequisite {
-                id,
-                task: task.clone(),
+            .map(|(id, task)| PendingLink {
+                link: Prerequisite {
+                    id,
+                    task: task.clone(),
+                },
                 open: self.open_note_id(&task.path),
             })
             .collect();

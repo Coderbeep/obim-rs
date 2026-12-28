@@ -1,6 +1,6 @@
 //! Resolve links against the entire workspace, independent of board filters.
 use super::{Arc, HashMap, Status, TaskNote};
-use std::collections::HashSet;
+use std::{collections::HashSet, io};
 use uuid::Uuid;
 
 #[derive(Default)]
@@ -89,5 +89,53 @@ impl Dependencies {
             }
         }
         false
+    }
+}
+
+/// A selected target and its existing or proposed ID. Recheck it against
+/// both live and persisted tasks before assigning any IDs.
+pub struct Prerequisite {
+    pub id: Uuid,
+    pub task: Arc<TaskNote>,
+}
+
+impl Prerequisite {
+    pub fn changed(&self) -> io::Error {
+        io::Error::other(format!(
+            "“{}” changed or can’t be identified. Remove the link and choose the task again.",
+            self.task.fields.title
+        ))
+    }
+
+    pub fn check(
+        &self,
+        graph: &Dependencies,
+        notes: &[Arc<TaskNote>],
+        source: Option<&TaskNote>,
+    ) -> io::Result<()> {
+        let current = notes
+            .iter()
+            .find(|t| t.path == self.task.path)
+            .ok_or_else(|| self.changed())?;
+        // A retry can find the ID already assigned by this very draft.
+        let assigned = self.task.id.is_none() && current.id == Some(self.id);
+        if self.id.is_nil()
+            || current.status != Status::Open
+            || !current.issues.is_empty()
+            || (self.task.version != current.version && !assigned)
+            || graph.ambiguous(self.id)
+            || graph
+                .get(self.id)
+                .is_some_and(|target| target.path != self.task.path)
+            || current.id.is_some_and(|id| id != self.id)
+        {
+            return Err(self.changed());
+        }
+        if source.is_some_and(|source| graph.would_cycle(source, current)) {
+            return Err(io::Error::other(
+                "This link would create a dependency loop. Choose a different task.",
+            ));
+        }
+        Ok(())
     }
 }

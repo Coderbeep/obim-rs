@@ -411,9 +411,9 @@ impl Tasks {
                 Item::message(recovery.title()),
                 Item::action("Retry remaining", Choice::RetryProject).icon(icons::REFRESH),
             ];
-            if !recovery.pending.is_empty() {
+            if !recovery.pending().is_empty() {
                 let paths = recovery
-                    .pending
+                    .pending()
                     .iter()
                     .map(|path| {
                         Item::action(

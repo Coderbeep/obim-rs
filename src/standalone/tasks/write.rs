@@ -10,7 +10,7 @@ use crate::standalone::{
     disk::Recovery,
     explorer::{Folder, Store},
 };
-use board::{OrderEdit, ProjectEdit};
+use board::{NewTaskPlacement, ProjectEdit};
 use obim_native_editor::ViewChange;
 
 pub(super) enum Write {
@@ -233,10 +233,17 @@ impl AppView {
             && stage != Stage::Done
             && self.tasks.index.layout_error.is_none();
         LayoutChange {
-            order: reorder.then(|| OrderEdit {
-                original: self.tasks.index.layout.order.clone(),
-                next: self.tasks.view.order_after(task, project, stage, insertion),
-            }),
+            order: if reorder {
+                self.tasks.view.order_edit(
+                    &self.tasks.index.layout,
+                    task,
+                    project,
+                    stage,
+                    insertion,
+                )
+            } else {
+                None
+            },
             ..Default::default()
         }
     }
@@ -249,34 +256,12 @@ impl AppView {
         w: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if !self
-            .tasks
-            .view
-            .ordered
-            .iter()
-            .any(|entry| entry.path == task.path && entry.version == task.version)
-        {
+        if !self.tasks.view.can_move(&task, stage, insertion) {
             return;
         }
         let layout = self.task_order(&task, &task.fields.project, stage, insertion);
         let write = if task.column() == stage {
             if layout.order.is_none() {
-                return;
-            }
-            // Compare positions in the visible lane. A no-op drop must not
-            // shift closed or hidden notes in the canonical sequence.
-            let lane = &self.tasks.view.groups[stage as usize].tasks;
-            let position = lane.iter().position(|t| t.path == task.path);
-            let destination = match insertion {
-                Insertion::First => 0,
-                Insertion::Last => lane.len().saturating_sub(1),
-                Insertion::Before(path) => lane
-                    .iter()
-                    .filter(|t| t.path != task.path)
-                    .take_while(|t| t.path.as_ref() != path)
-                    .count(),
-            };
-            if position.is_none_or(|i| i == destination) {
                 return;
             }
             Write::Layout
@@ -488,7 +473,11 @@ impl AppView {
             Write::New { .. } => self.tasks.form.as_ref().map(|form| form.stage),
             _ => None,
         };
-        let placement = created_stage.and_then(|_| self.tasks.new_task_placement());
+        let placement = if created_stage.is_some() && self.tasks.index.layout_error.is_none() {
+            self.tasks.view.new_task_placement(&self.tasks.index.layout)
+        } else {
+            None
+        };
         let mut current = false;
         let mut saved_undo = None;
         let mut appended_open = None;
@@ -737,30 +726,6 @@ impl AppView {
     }
 }
 
-// Keep the full sequence, including filtered and cancelled notes. The
-// writer can only place the task after choosing a collision-free filename.
-struct NewTaskPlacement {
-    view: Projection,
-    original: Vec<Key>,
-}
-
-impl Tasks {
-    fn new_task_placement(&self) -> Option<NewTaskPlacement> {
-        // With no other cards, there is nothing to order. Avoid creating
-        // a layout file on an otherwise empty workspace.
-        if self.index.layout_error.is_some() || self.view.ordered.is_empty() {
-            return None;
-        }
-        Some(NewTaskPlacement {
-            view: Projection {
-                ordered: self.view.ordered.clone(),
-                ..Default::default()
-            },
-            original: self.index.layout.order.clone(),
-        })
-    }
-}
-
 #[derive(Default)]
 struct Published {
     project: Option<String>,
@@ -795,15 +760,7 @@ fn publish(
             let path = folder.new_task_in(tasks_directory, &title, &source, reserved)?;
             result.created = note::parse(path, &source, SystemTime::now());
             if let (Some(slot), Some(created)) = (placement, &result.created) {
-                layout.order = Some(OrderEdit {
-                    original: slot.original,
-                    next: slot.view.order_after(
-                        created,
-                        &project,
-                        created.column(),
-                        Insertion::First,
-                    ),
-                });
+                layout.order = slot.first(created);
             }
             result.project = Some(project);
         }
