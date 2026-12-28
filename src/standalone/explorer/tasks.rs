@@ -34,7 +34,11 @@ fn status(text: &str) -> Status {
     if text.len() > task_note::MAX_BYTES || !task_note::possible_header(text.as_bytes()) {
         return Status::Plain;
     }
-    match task_note::status(text) {
+    explorer_status(task_note::status(text))
+}
+
+fn explorer_status(status: Option<TaskStatus>) -> Status {
+    match status {
         Some(TaskStatus::Open) => Status::Open,
         Some(TaskStatus::Done) => Status::Done,
         Some(TaskStatus::Cancelled) => Status::Cancelled,
@@ -43,38 +47,7 @@ fn status(text: &str) -> Status {
 }
 
 pub(super) fn live(note: &Snapshot) -> Status {
-    let text = note.text();
-    let mut chunks = text.chunks().peekable();
-    if note.len_bytes() > task_note::MAX_BYTES
-        || !chunks
-            .peek()
-            .is_some_and(|chunk| task_note::possible_header(chunk.as_bytes()))
-    {
-        return Status::Plain;
-    }
-    // Scan the rope without flattening the body or an unterminated header.
-    // The board splits only at LF, unlike Rope::lines, which also splits at CR.
-    let mut start = 0;
-    let mut end = 0;
-    for part in chunks.flat_map(|chunk| chunk.split_inclusive('\n')) {
-        end += part.len();
-        if !part.ends_with('\n') && end != note.len_bytes() {
-            continue;
-        }
-        let fence = if part.len() == end - start {
-            task_note::fence(part.chars(), start == 0)
-        } else {
-            task_note::fence(text.byte_slice(start..end).chars(), start == 0)
-        };
-        if start == 0 && !fence {
-            return Status::Plain;
-        }
-        if start > 0 && fence {
-            return status(&text.byte_slice(..end).to_string());
-        }
-        start = end;
-    }
-    Status::Plain
+    explorer_status(task_note::snapshot_status(note))
 }
 
 pub(super) fn saved(folder: &Folder, path: &Path) -> Status {

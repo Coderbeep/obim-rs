@@ -493,12 +493,7 @@ impl AppView {
         }
         let undoing = matches!(&write, Write::Undo(..));
         if let Write::Note(task, change) | Write::Undo(task, change, _) = &write {
-            let closes = task.status == Status::Open
-                && matches!(
-                    change,
-                    Change::Status(Status::Done | Status::Cancelled) | Change::Move(Stage::Done)
-                );
-            if closes && self.tasks.is_pinned(&task.path) {
+            if change.closes_on_board(task) && self.tasks.is_pinned(&task.path) {
                 layout.pin = Some((task.path.clone(), false));
             }
             if let Some(id) = self.open_note_id(&task.path) {

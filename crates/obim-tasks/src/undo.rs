@@ -2,7 +2,7 @@
 //! Applying the inverse goes through the same version check as any edit.
 use crate::{
     board::{Dependencies, RemovedPin},
-    note::{self, Change, Stage, Status, TaskNote},
+    note::{self, Change, Key, TaskNote},
 };
 use obim_core::Edit;
 use std::{collections::HashSet, io, sync::Arc, time::SystemTime};
@@ -13,6 +13,30 @@ pub enum Action {
     Close,
     Due,
     Blocker,
+}
+
+/// The inverse is tied to both the task's path and its exact post-edit
+/// contents. A fresh snapshot of a different task cannot authorize it.
+pub struct Inverse {
+    path: Key,
+    version: [u8; 32],
+    edit: Edit,
+}
+
+impl Inverse {
+    pub(crate) fn apply(&self, task: &TaskNote, source: &mut String) -> io::Result<()> {
+        let range = self.edit.range.start.0..self.edit.range.end.0;
+        if self.path != task.path
+            || self.version != task.version
+            || source.get(range.clone()).is_none()
+        {
+            return Err(io::Error::other(
+                "This task change can no longer be undone.",
+            ));
+        }
+        source.replace_range(range, &self.edit.insert);
+        Ok(())
+    }
 }
 
 pub struct TaskUndo {
@@ -35,11 +59,7 @@ impl TaskUndo {
         modified: SystemTime,
     ) -> Option<Self> {
         let action = match change {
-            Change::Status(Status::Done | Status::Cancelled) | Change::Move(Stage::Done)
-                if before.status == Status::Open =>
-            {
-                Action::Close
-            }
+            _ if change.closes_on_board(before) => Action::Close,
             Change::NextDay | Change::Due(_) => Action::Due,
             // A full form can also change the project and its manual order.
             // Offer a single-field reversal only when that is all it changed.
@@ -129,6 +149,11 @@ impl TaskUndo {
     /// Apply this change to the returned snapshot. Restore a removed pin
     /// only after the note write succeeds, with the layout's own guard.
     pub fn into_change(self) -> (Arc<TaskNote>, Change, Option<RemovedPin>) {
-        (self.after, Change::Undo(self.inverse), self.removed_pin)
+        let inverse = Inverse {
+            path: self.after.path.clone(),
+            version: self.after.version,
+            edit: self.inverse,
+        };
+        (self.after, Change::Undo(inverse), self.removed_pin)
     }
 }

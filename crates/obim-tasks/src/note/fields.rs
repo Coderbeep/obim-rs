@@ -21,9 +21,8 @@ pub enum Change {
     Project(Option<String>),
     Status(Status),
     Due(Option<Date>),
-    // A private, one-shot reversal of a verified UI write. Never exported
-    // through agent or provider operations.
-    Undo(obim_core::Edit),
+    /// Only created by the task undo API for a specific note version.
+    Undo(crate::undo::Inverse),
     NextDay,
     Move(Stage),
     Toggle(usize),
@@ -390,6 +389,18 @@ impl TaskNote {
 }
 
 impl Change {
+    /// Closing a task from the board also removes its pin. Other providers
+    /// handle their own publication and undo policies.
+    pub fn closes_on_board(&self, task: &TaskNote) -> bool {
+        task.status == Status::Open
+            && matches!(
+                self,
+                Self::Status(Status::Done | Status::Cancelled) | Self::Move(Stage::Done)
+            )
+    }
+
+    /// Apply to the same source used to parse the task. Revalidate the
+    /// editor revision or file identity again when publishing the result.
     pub fn apply(&self, task: &TaskNote, source: &str, today: Date) -> io::Result<String> {
         if let Self::AssignId(id) = self {
             return task.assign_id(source, *id);
@@ -425,17 +436,7 @@ impl Change {
                     set(&mut next, "task-due", date.map(|d| d.to_string()))?;
                 }
             }
-            Self::Undo(edit) => {
-                // The exact post-edit version was checked above. Restore the
-                // original spelling, comments and position, even after Clear.
-                let range = edit.range.start.0..edit.range.end.0;
-                if next.get(range.clone()).is_none() {
-                    return Err(io::Error::other(
-                        "This task change can no longer be undone.",
-                    ));
-                }
-                next.replace_range(range, &edit.insert);
-            }
+            Self::Undo(inverse) => inverse.apply(task, &mut next)?,
             Self::NextDay => {
                 let date = task
                     .next_day()
@@ -519,7 +520,7 @@ impl Change {
         checked_size(next)
     }
 
-    pub fn checklist(&self, source: &str, checks: &[Check]) -> io::Result<String> {
+    pub(super) fn checklist(&self, source: &str, checks: &[Check]) -> io::Result<String> {
         let mut next = source.to_string();
         match self {
             Self::Toggle(index) => {
@@ -527,8 +528,11 @@ impl Change {
                     .get(*index)
                     .ok_or_else(|| io::Error::other("Checkbox no longer exists."))?;
                 if !matches!(
-                    source.get(item.at..item.at + 3),
-                    Some("[x]" | "[X]" | "[ ]")
+                    (
+                        item.checked,
+                        source.get(item.at..).and_then(|tail| tail.get(..3))
+                    ),
+                    (true, Some("[x]" | "[X]")) | (false, Some("[ ]"))
                 ) {
                     return Err(io::Error::other("The checkbox has changed."));
                 }
@@ -547,9 +551,12 @@ impl Change {
                 } else {
                     "\n"
                 };
-                let last_is_item = checks
-                    .last()
-                    .is_some_and(|item| source[item.at + 3..].trim() == item.text);
+                let last_is_item = checks.last().is_some_and(|item| {
+                    source
+                        .get(item.at..)
+                        .and_then(|tail| tail.get(3..))
+                        .is_some_and(|tail| tail.trim() == item.text)
+                });
                 if !next.is_empty() {
                     if !next.ends_with('\n') {
                         next.push_str(nl);

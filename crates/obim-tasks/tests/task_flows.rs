@@ -29,6 +29,17 @@ fn only_single_field_changes_offer_an_exact_non_chaining_inverse() {
         let (after, inverse, _) = saved.into_change();
         let restored = inverse.apply(&after, &written, today).unwrap();
         assert_eq!(restored, OPEN);
+        assert!(
+            inverse
+                .apply(&task("Copy.md", &written), &written, today)
+                .is_err()
+        );
+        let newer = format!("{written}x");
+        assert!(
+            inverse
+                .apply(&task("Task.md", &newer), &newer, today)
+                .is_err()
+        );
         assert!(TaskUndo::capture(&after, &inverse, &written, &restored, UNIX_EPOCH).is_none());
         assert!(
             inverse
@@ -231,4 +242,45 @@ fn draft_order_follows_a_move_and_project_rename_but_never_overwrites_a_new_orde
     .unwrap();
     assert!(other.edited(change).is_err());
     assert!(!pending.remap(|_| None));
+}
+
+#[test]
+fn live_snapshots_replace_disk_tasks_even_when_the_last_draft_is_plain_or_too_large() {
+    let saved = Arc::new(task("Saved.md", OPEN));
+    let untouched = Arc::new(task("Untouched.md", OPEN));
+    let large = Arc::new(task("Large.md", OPEN));
+    let source = OPEN.replace("status: open", "status: done").replace(
+        "type: task",
+        &format!("type: task\ncustom: {}", "ø".repeat(900)),
+    );
+    let snapshot = |text: &str| Session::new("draft".into(), text).snapshot();
+    let done = snapshot(&source);
+    let oversize = snapshot(&format!("{OPEN}{}", "x".repeat(note::MAX_BYTES)));
+    assert_eq!(note::snapshot_status(&done), Some(Status::Done));
+    assert_eq!(note::snapshot_status(&oversize), None);
+    let live = note::with_drafts(
+        &[saved.clone(), untouched.clone(), large.clone()],
+        [
+            (saved.path.clone(), done.clone(), UNIX_EPOCH),
+            (key("New.md"), done.clone(), UNIX_EPOCH),
+            (key("Recipe.knap.md"), done, UNIX_EPOCH),
+            (large.path.clone(), oversize, UNIX_EPOCH),
+            (saved.path.clone(), snapshot("Plain note"), UNIX_EPOCH),
+        ],
+    );
+    assert_eq!(live.len(), 2);
+    assert_eq!(live[0].path, key("New.md"));
+    assert_eq!(live[0].status, Status::Done);
+    assert!(Arc::ptr_eq(&live[1], &untouched));
+}
+
+#[test]
+fn an_invalid_cached_checkbox_offset_cannot_address_an_unrelated_character() {
+    let source = format!("{OPEN}- [ ] Done\n");
+    let today = note::date("2028-02-29").unwrap();
+    let mut before = task("Review.md", &source);
+    before.checks[0].checked = true;
+    assert!(Change::Toggle(0).apply(&before, &source, today).is_err());
+    before.checks[0].at = usize::MAX;
+    assert!(Change::Toggle(0).apply(&before, &source, today).is_err());
 }

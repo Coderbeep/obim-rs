@@ -659,21 +659,14 @@ impl AppView {
     }
 
     pub(super) fn live_tasks(&self, index: &TaskIndex, cx: &App) -> Vec<Arc<TaskNote>> {
-        let mut notes = index.notes.clone();
-        // A dirty draft may have gained or lost its type in any tab.
-        for (path, id) in self
+        let drafts = self
             .workspace_notes()
             .filter(|(_, id)| self.tab_changed(*id, cx))
-        {
-            notes.retain(|t| t.path != path);
-            let editor = self.tab_editor(id).read(cx);
-            if editor.input.session.snapshot().len_bytes() <= note::MAX_BYTES
-                && let Some(task) = note::parse(path, &editor.input.text(), SystemTime::now())
-            {
-                notes.insert(0, Arc::new(task));
-            }
-        }
-        notes
+            .map(|(path, id)| {
+                let snapshot = self.tab_editor(id).read(cx).input.session.snapshot();
+                (path, snapshot, SystemTime::now())
+            });
+        note::with_drafts(&index.notes, drafts)
     }
 
     fn project_tasks(&mut self, cx: &mut Context<Self>) {

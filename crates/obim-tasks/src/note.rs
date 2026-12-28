@@ -7,7 +7,9 @@ use sha2::{Digest, Sha256};
 use std::{collections::HashSet, io, path::Path, sync::Arc, time::SystemTime};
 use uuid::Uuid;
 
+mod drafts;
 mod fields;
+pub use drafts::{snapshot_status, with_drafts};
 pub use fields::{Change, create, filename, filenames, source_edit, sync_lifecycle};
 
 pub type Date = NaiveDate;
