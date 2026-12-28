@@ -106,7 +106,7 @@ impl AppView {
         let (Some(layout), Some(info)) = (&reader.layout, &reader.info) else {
             return;
         };
-        let page = layout.position.page;
+        let page = layout.position().page;
         add("Go to page", "", Action::EnterPage, true);
         add("Previous page", "←", Action::Page(-1), page > 0);
         add(
@@ -201,7 +201,7 @@ impl AppView {
     ) -> Option<ContextMenu<A>> {
         let reader = self.pdf.readers.get(&id)?;
         let layout = reader.layout.as_ref()?;
-        let position = layout.position;
+        let position = layout.position();
         let mut items = Vec::new();
         if let Some(point) = at {
             let hit = reader.hit(point, true);

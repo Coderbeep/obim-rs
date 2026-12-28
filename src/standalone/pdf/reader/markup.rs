@@ -99,14 +99,7 @@ impl Picker {
             return Some(origin.clone());
         }
         self.hit()
-            .and_then(|h| h.id.reference())
-            .filter(|id| {
-                self.hits
-                    .iter()
-                    .filter(|h| h.id.reference().as_ref() == Some(id))
-                    .count()
-                    == 1
-            })
+            .and_then(|h| h.id.unique_reference(self.hits.iter().map(|mark| mark.id)))
             .map(PdfFocus::Annotation)
             .or_else(|| {
                 self.mapping
@@ -129,7 +122,7 @@ impl Picker {
         }
         let (text, span) = self.mapping.as_ref()?;
         let page = layout.rect(self.page);
-        let mut points = text.handles(self.preview.unwrap_or(*span));
+        let mut points = text.handles(self.preview.unwrap_or(*span))?;
         for (x, y) in &mut points {
             *x = page.x + *x * page.w;
             *y = page.y + *y * page.h;
@@ -148,9 +141,9 @@ impl Picker {
         let mut rect = layout
             .rect(self.page)
             .project(geometry::bounds(&self.boxes)?);
-        if rect.y > layout.viewport.height
+        if rect.y > layout.viewport().height
             || rect.y + rect.h < 0.
-            || rect.x > layout.viewport.width
+            || rect.x > layout.viewport().width
             || rect.x + rect.w < 0.
         {
             self.field.as_ref()?;
@@ -308,9 +301,7 @@ impl AppView {
         };
         hits.sort_by(|a, b| area(a).total_cmp(&area(b)));
         let active = if let Some(PdfFocus::Annotation(id)) = &reader.passage.focus {
-            hits.iter()
-                .position(|h| h.id.reference().as_ref() == Some(id))
-                .unwrap_or_default()
+            obim_pdf::annotations::reference_index(&hits, id).unwrap_or_default()
         } else {
             0
         };
@@ -351,11 +342,11 @@ impl AppView {
         let job = self.pdf.worker.run_text(source.clone(), page, move |book| {
             let text = book.text(page)?;
             let span = match origin {
-                Some(focus) => Some(book.resolve_passage(page, &text, &focus)?),
+                Some(focus) => Some(book.document.resolve_passage(page, &text, &focus)?),
                 None => text.covered(&boxes),
             };
             Ok(span.map(|range| {
-                let prepared = excerpt::Prepared::new(book, page, &text, range, selected);
+                let prepared = excerpt::Prepared::new(&book.document, page, &text, range, selected);
                 ((text, range), prepared)
             }))
         });

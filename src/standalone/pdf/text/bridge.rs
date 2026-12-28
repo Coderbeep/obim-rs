@@ -165,7 +165,7 @@ impl Session {
             let text = Name(output);
             let len = JSStringGetLength(text.0);
             let chars = JSStringGetCharactersPtr(text.0);
-            if chars.is_null() || !(2..=32 * 1024 * 1024).contains(&len) {
+            if chars.is_null() || !(2..=obim_pdf::text::MAX_TEXT_UNITS).contains(&len) {
                 return Err(unavailable());
             }
             String::from_utf16(std::slice::from_raw_parts(chars, len)).map_err(|_| unavailable())

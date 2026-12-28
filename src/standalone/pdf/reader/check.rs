@@ -130,7 +130,7 @@ fn page(h: &mut Check, number: usize) {
         assert!(reader.layout.is_some());
         assert_eq!(file.position.page + 1, number);
         let dims = reader.bounds.get().size;
-        let viewport = reader.layout.as_ref().unwrap().viewport;
+        let viewport = reader.layout.as_ref().unwrap().viewport();
         assert!(
             (f32::from(dims.width) - viewport.width).abs() < 2.,
             "{dims:?} vs {viewport:?}"
@@ -185,8 +185,8 @@ fn wait_ready(h: &mut Check) {
                 && reader.error.is_none()
                 && reader.info.is_some()
                 && !app.pdf.pages.is_empty()
-                && (f32::from(dims.width) - layout.viewport.width).abs() < 2.
-                && (f32::from(dims.height) - layout.viewport.height).abs() < 2.
+                && (f32::from(dims.width) - layout.viewport().width).abs() < 2.
+                && (f32::from(dims.height) - layout.viewport().height).abs() < 2.
         });
         if ready {
             return;
@@ -226,16 +226,16 @@ fn assert_geometry(h: &mut Check, factor: f32) {
         };
         let expected_height = f32::from(w.viewport_size().height) - chrome - TOOLBAR;
         assert!(
-            (layout.viewport.height - expected_height).abs() < 1.5,
+            (layout.viewport().height - expected_height).abs() < 1.5,
             "zoom {factor}: PDF viewport height {} != expected {expected_height}",
-            layout.viewport.height
+            layout.viewport().height
         );
         let bounds = reader.bounds.get().size;
         assert!(
-            (f32::from(bounds.width) - layout.viewport.width).abs() < 2.
-                && (f32::from(bounds.height) - layout.viewport.height).abs() < 2.,
+            (f32::from(bounds.width) - layout.viewport().width).abs() < 2.
+                && (f32::from(bounds.height) - layout.viewport().height).abs() < 2.,
             "zoom {factor}: measured PDF bounds {bounds:?} != viewport {:?}",
-            layout.viewport
+            layout.viewport()
         );
         let rendered = if app.tabs.combined() {
             0
@@ -245,9 +245,9 @@ fn assert_geometry(h: &mut Check, factor: f32) {
         let pane = f32::from(app.tabs.panes[rendered].bounds.get().size.width);
         assert!(pane > 0.);
         assert!(
-            (layout.viewport.width - pane).abs() < 1.5,
+            (layout.viewport().width - pane).abs() < 1.5,
             "zoom {factor}: PDF viewport width {} != pane width {pane}",
-            layout.viewport.width
+            layout.viewport().width
         );
     });
 }
@@ -274,7 +274,10 @@ fn workspace_zoom_regression(output: Option<PathBuf>, root: &Path) {
             .layout
             .as_ref()
             .unwrap();
-        assert!(layout.viewport.width < 520., "test requires a narrow pane");
+        assert!(
+            layout.viewport().width < 520.,
+            "test requires a narrow pane"
+        );
         assert_eq!(app.tabs.panes.len(), 2);
         assert_eq!(app.tab_file(app.tabs.panes[0].active).name(), PDF);
         assert_eq!(
@@ -323,7 +326,7 @@ fn workspace_zoom_regression(output: Option<PathBuf>, root: &Path) {
             .layout
             .as_ref()
             .unwrap()
-            .y
+            .y()
     });
     let at = point_on_page(&mut h, 0, 0.47, 0.41);
     h.event(PlatformInput::Scroll(ScrollEvent {
@@ -338,9 +341,9 @@ fn workspace_zoom_regression(output: Option<PathBuf>, root: &Path) {
             .as_ref()
             .unwrap();
         assert!(
-            (layout.y - before - 53.).abs() < 0.1,
+            (layout.y() - before - 53.).abs() < 0.1,
             "{before} -> {}",
-            layout.y
+            layout.y()
         );
     });
     action(&mut h, Action::GoTo(0));
@@ -366,7 +369,7 @@ fn workspace_zoom_regression(output: Option<PathBuf>, root: &Path) {
     action(&mut h, Action::Outline);
     h.update(|app, _, _| {
         let reader = &app.pdf.readers[&app.editor.entity_id()];
-        let width = reader.layout.as_ref().unwrap().viewport.width;
+        let width = reader.layout.as_ref().unwrap().viewport().width;
         assert!(reader.outline && width < 520.);
         assert_eq!(reader.outline_width(width), 0.);
         assert!(!reader.panel.open);
@@ -1085,17 +1088,17 @@ fn long_book(output: Option<PathBuf>, root: &Path) {
     let expected = h.update(|app, _, _| {
         let reader = &app.pdf.readers[&id];
         let layout = reader.layout.as_ref().unwrap();
-        assert!(matches!(layout.position.zoom, Zoom::Scale(_)));
+        assert!(matches!(layout.position().zoom, Zoom::Scale(_)));
         let key = reader.key(layout, 0);
         assert!(key.width > layout.rect(0).w as u32);
         assert!(app.pdf.pages.contains_key(&key));
-        layout.y
+        layout.y()
     });
     h.event(wheel(-53., false));
     page(&mut h, 1);
     h.update(|app, _, _| {
         let layout = app.pdf.readers[&id].layout.as_ref().unwrap();
-        assert!((layout.y - expected - 53.).abs() < 0.1);
+        assert!((layout.y() - expected - 53.).abs() < 0.1);
     });
     h.capture("pdf-zoom.png");
     // Match Obim's replacement contract even while scrolled horizontally
@@ -1114,8 +1117,8 @@ fn long_book(output: Option<PathBuf>, root: &Path) {
     h.update(|app, _, _| {
         let reader = &app.pdf.readers[&id];
         let layout = reader.layout.as_ref().unwrap();
-        assert_eq!(layout.position, before);
-        assert!((layout.y - expected - 53.).abs() < 0.1);
+        assert_eq!(layout.position(), before);
+        assert!((layout.y() - expected - 53.).abs() < 0.1);
         assert_eq!(Stamp::current(&path), Some(reader.source.stamp));
     });
     h.key("enter");
@@ -1333,7 +1336,10 @@ fn compact(output: Option<PathBuf>, root: &Path) {
             .layout
             .as_ref()
             .unwrap();
-        assert!(layout.viewport.width < 248., "test requires a narrow pane");
+        assert!(
+            layout.viewport().width < 248.,
+            "test requires a narrow pane"
+        );
     });
     h.key("pagedown");
     page(&mut h, 2);
@@ -1397,7 +1403,7 @@ fn sidebar_relaunch(output: Option<PathBuf>) {
     h.update(|app, _, _| {
         let reader = &app.pdf.readers[&app.editor.entity_id()];
         assert!(reader.outline && !reader.outline_overlay);
-        assert!(reader.layout.as_ref().unwrap().viewport.width < 520.);
+        assert!(reader.layout.as_ref().unwrap().viewport().width < 520.);
     });
     action(&mut h, Action::OutlinePage(1));
     h.update(|app, _, _| {
@@ -1506,7 +1512,7 @@ fn obim_examples(output: Option<PathBuf>, repo: &Path, root: &Path) {
         let r = layout
             .rect(*index)
             .project(geometry::bounds(quads).unwrap());
-        assert!(r.y > 0. && r.y + r.h < layout.viewport.height, "{r:?}");
+        assert!(r.y > 0. && r.y + r.h < layout.viewport().height, "{r:?}");
         assert!(app.file.pdf.as_ref().unwrap().position.y.is_some());
     });
     h.capture("pdf-reference.png");

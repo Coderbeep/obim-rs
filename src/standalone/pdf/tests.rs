@@ -1,6 +1,5 @@
 use super::{
     engine::{self, Book, Destination, Select},
-    layout::{Layout, Size, Spread, Zoom},
     *,
 };
 use crate::standalone::Document;
@@ -142,94 +141,6 @@ fn render_and_text_geometry_agree_on_cropped_pages_at_every_quarter_turn() {
 }
 
 #[test]
-fn bitmap_budget_also_bounds_long_and_narrow_pages() {
-    for height in [1., 50., 600., 5000., 10_000.] {
-        for width in [1., 50., 600., 5000., 10_000.] {
-            let (w, h) = engine::bitmap_dimensions(Size { width, height }, u32::MAX);
-            assert!(w.min(h) > 0 && w.max(h) <= 4096 && w * h <= 6_002_048);
-        }
-    }
-}
-
-#[test]
-fn view_anchors_survive_zoom_resize_and_spread_changes() {
-    let sizes = vec![
-        Size {
-            width: 500.,
-            height: 700.
-        };
-        120
-    ];
-    let viewport = Size {
-        width: 840.,
-        height: 608.,
-    };
-    let mut position = Position::default();
-    position.jump(47);
-    let layout = Layout::new(&sizes, viewport, position);
-    assert_eq!(layout.rect(47).y, 16.);
-    let layout = Layout::new(&sizes, viewport, layout.scroll(0., 222.));
-    let before = layout.rect(47);
-    let anchor = (260., 302.);
-    let next = Layout::new(
-        &sizes,
-        viewport,
-        layout.zoom_at(&sizes, Zoom::Scale(3.), anchor.0, anchor.1),
-    );
-    let after = next.rect(47);
-    assert!(((anchor.0 - before.x) / before.w - (anchor.0 - after.x) / after.w).abs() < 0.0001);
-    assert!(((anchor.1 - before.y) / before.h - (anchor.1 - after.y) / after.h).abs() < 0.0001);
-    let other = Size {
-        width: 424.,
-        height: 550.,
-    };
-    let resized = Layout::new(&sizes, other, next.position);
-    assert!(
-        ((other.height / 2. - resized.rect(47).y) / resized.rect(47).h - next.position.y.unwrap())
-            .abs()
-            < 0.0001
-    );
-    position.zoom = Zoom::Page;
-    for (mode, first, second) in [(Spread::Odd, 46, 47), (Spread::Even, 47, 48)] {
-        position.spread = mode;
-        let view = Layout::new(&sizes, viewport, position);
-        assert_eq!(view.rect(first).y, view.rect(second).y);
-        assert!(view.rect(first).x < view.rect(second).x);
-        assert_eq!(view.nearest(view.rect(second).x + 1., 100.), second);
-        assert!(view.visible().contains(&position.page));
-    }
-}
-
-#[test]
-fn legacy_pdf_position_restores_with_sidebar_closed() {
-    let position: Position = serde_json::from_str(r#"{"page":4,"zoom":"Page"}"#).unwrap();
-    assert_eq!(position.page, 4);
-    assert_eq!(position.zoom, Zoom::Page);
-    assert_eq!(position.sidebar, None);
-}
-
-#[test]
-fn boundary_positions_cannot_overflow_or_allocate_by_untrusted_page_number() {
-    let size = Size {
-        width: 500.,
-        height: 700.,
-    };
-    let position = Position {
-        page: usize::MAX,
-        x: -1e30,
-        y: Some(1e30),
-        zoom: Zoom::Scale(1000.),
-        spread: Spread::Even,
-        ..Position::default()
-    };
-    let layout = Layout::new(&[size; 3], size, position);
-    assert_eq!(layout.position.page, 2);
-    assert_eq!(layout.scale(), 5.);
-    assert!(layout.visible().end <= 3);
-    assert_eq!(layout.scroll(0., -1e9).page, 0);
-}
-
-#[test]
 fn copied_page_references_keep_literal_wiki_names_or_fall_back_to_escaped_markdown() {
     use obim_native_editor::markdown::PdfReference;
     assert_eq!(
@@ -318,8 +229,8 @@ fn passage_geometry_round_trips_all_crop_rotations() {
             };
             assert!(book.locate(index, bad).is_err());
             assert!(text.resolve(end, start).is_none());
-            assert!(text.resize(span, true, x, y).first > span.first);
-            assert!(text.resize(span, false, x, y).last < span.last);
+            assert!(text.resize(span, true, x, y).first() > span.first());
+            assert!(text.resize(span, false, x, y).last() < span.last());
         }
     });
 }
@@ -361,17 +272,5 @@ fn passage_links_encode_special_paths_and_never_serialize_invalid_offsets_or_loc
         },
     ] {
         assert!(PdfReference::passage_link(main, 1, Some(&focus)).is_none());
-    }
-}
-
-#[test]
-fn passage_quad_hit_testing_handles_both_orders_without_hitting_a_sloping_gutter() {
-    for q in [
-        geometry::Quad([0., 0.2, 0.8, 0.7, 0., 0.4, 0.8, 0.9]),
-        geometry::Quad([0., 0.2, 0.8, 0.7, 0.8, 0.9, 0., 0.4]),
-    ] {
-        assert!(q.contains(0.4, 0.55));
-        assert!(!q.contains(0.02, 0.85));
-        assert!(!q.contains(0.76, 0.3));
     }
 }

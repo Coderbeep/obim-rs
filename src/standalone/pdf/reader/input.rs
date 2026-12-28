@@ -62,16 +62,7 @@ impl Reader {
     pub(super) fn hit(&self, point: Point<Pixels>, strict: bool) -> Option<PdfPoint> {
         let layout = self.layout.as_ref()?;
         let (x, y) = self.local(point);
-        let page = layout.nearest(x, y);
-        let rect = layout.rect(page);
-        if strict && !rect.contains(x, y) {
-            return None;
-        }
-        Some(PdfPoint {
-            page,
-            x: ((x - rect.x) / rect.w).clamp(0., 1.),
-            y: ((y - rect.y) / rect.h).clamp(0., 1.),
-        })
+        layout.hit(x, y, strict)
     }
 }
 
@@ -98,7 +89,7 @@ impl AppView {
             // A trackpad can send several events before GPUI paints again.
             // Each delta must start from the previous event's position.
             if let Some(reader) = self.pdf.readers.get_mut(&id)
-                && let Some(viewport) = reader.layout.as_ref().map(|l| l.viewport)
+                && let Some(viewport) = reader.layout.as_ref().map(|l| l.viewport())
             {
                 reader.arrange(viewport, position);
             }
@@ -146,7 +137,7 @@ impl AppView {
         let (Some(layout), Some(info)) = (&reader.layout, &reader.info) else {
             return;
         };
-        let (x, y) = at.unwrap_or((layout.viewport.width / 2., layout.viewport.height / 2.));
+        let (x, y) = at.unwrap_or((layout.viewport().width / 2., layout.viewport().height / 2.));
         let position = layout.zoom_at(&info.pages, zoom, x, y);
         self.set_pdf_position(id, position, cx);
     }
@@ -657,7 +648,7 @@ impl AppView {
             "pagedown" | "right" => Action::Page(1),
             "up" | "down" | "space" => {
                 let step = if key == "space" {
-                    layout.viewport.height * 0.85
+                    layout.viewport().height * 0.85
                 } else {
                     48.
                 };
@@ -873,9 +864,9 @@ impl AppView {
                     (((if vertical { y } else { x }) - offset) / (track - len)).clamp(0., 1.);
                 let new = (total - f64::from(track)) * f64::from(progress);
                 if vertical {
-                    layout.scroll(0., new - layout.y)
+                    layout.scroll(0., new - layout.y())
                 } else {
-                    layout.scroll(new as f32 - layout.x, 0.)
+                    layout.scroll(new as f32 - layout.x(), 0.)
                 }
             }
             Drag::Resize { first, start } => {

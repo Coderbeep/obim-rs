@@ -65,7 +65,7 @@ impl View<'_, '_> {
         } = *self;
         let info = reader.info.as_ref();
         let pages = info.map_or(0, |i| i.pages.len());
-        let index = reader.layout.as_ref().map_or(0, |l| l.position.page);
+        let index = reader.layout.as_ref().map_or(0, |l| l.position().page);
         let zoom = reader.layout.as_ref().map_or(1., Layout::scale);
         let mut bar = div()
             .id("pdf-toolbar")
@@ -331,7 +331,7 @@ impl View<'_, '_> {
         let active = reader
             .layout
             .as_ref()
-            .map(|l| l.position.page)
+            .map(|l| l.position().page)
             .unwrap_or_default();
         let selected = info.outline.iter().rposition(|s| s.page <= active);
         let rows = info.outline.iter().enumerate().map(|(i, section)| {

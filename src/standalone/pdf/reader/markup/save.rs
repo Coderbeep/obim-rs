@@ -38,7 +38,7 @@ impl AppView {
         let expected = source.clone();
         let job = self.pdf.worker.run(source.clone(), move |book| {
             let quads = if target.is_none() && quads.is_none() {
-                Some(book.unproject(page, &fallback)?)
+                Some(book.document.unproject(page, &fallback)?)
             } else {
                 quads
             };

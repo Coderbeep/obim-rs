@@ -76,10 +76,7 @@ fn markup_incremental_revisions_keep_highlight_links_and_unrelated_content() {
         assert_eq!(next.locate(1, focus.clone()).unwrap(), linked);
         let text = next.text(1).unwrap();
         let span = text.covered(&linked).unwrap();
-        let resized = text::Span {
-            last: span.last - 4,
-            ..span
-        };
+        let resized = text.span(span.first(), span.last() - 4).unwrap();
         let edit = Edit {
             quads: Some(text.quads(resized, false)),
             color: None,
@@ -412,14 +409,11 @@ fn markup_preserves_nonzero_generation_and_rejects_repaired_cross_references() {
         let xref = bytes.windows(9).rposition(|w| w == b"startxref").unwrap();
         bytes.truncate(xref);
         bytes.extend_from_slice(b"startxref\n0\n%%EOF\n");
-        let p = geometry::Projection {
-            matrix: [1., 0., 0., 1., 0., 0.],
-            size: Size {
-                width: 510.,
-                height: 680.,
-            },
-        };
-        assert!(change(1, id).apply(&bytes, 4, p).is_err());
+        assert!(
+            Book::from_bytes(bytes, None)
+                .and_then(|b| b.document.prepare_edit(&change(1, id), chrono::Utc::now()))
+                .is_err()
+        );
     });
 }
 
@@ -459,7 +453,7 @@ fn quote_survives_incremental_marks_but_rejects_replaced_paper_and_mistyped_coor
             .unwrap();
         let span = text.covered(&[Quad::from_rect(marks[0].rects[0])]).unwrap();
         assert_eq!(text.quote_text(span).as_deref(), Some("three bright stars"));
-        let focus = book.quote_focus(1, &text, span).unwrap();
+        let focus = book.document.quote_focus(1, &text, span).unwrap();
         let quads = text.quads(span, true);
         assert_eq!(book.locate(1, focus.clone()).unwrap(), quads);
         let mut wrong = focus.clone();

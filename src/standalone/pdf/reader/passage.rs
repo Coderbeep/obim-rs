@@ -1,8 +1,9 @@
 //! Passage requests belong to one tab and one file edition. Their tasks
 //! are dropped on manual navigation, a newer target or an unmount.
-use super::super::geometry::{self, Quad};
+use super::super::geometry::Quad;
 use super::*;
 use obim_native_editor::markdown::{PdfFocus, PdfReference};
+use obim_pdf::annotations::reference_index;
 
 pub(super) struct Hover {
     pub owner: EntityId,
@@ -25,12 +26,8 @@ impl Host {
         }
         match &target.focus {
             PdfFocus::Annotation(reference) => {
-                let mut hits = page
-                    .highlights
-                    .iter()
-                    .filter(|h| h.id.reference().as_ref() == Some(reference));
-                let first = hits.next()?;
-                hits.next().is_none().then_some(first.quads.as_slice())
+                let index = reference_index(&page.highlights, reference)?;
+                Some(&page.highlights[index].quads)
             }
             PdfFocus::Selection { .. } | PdfFocus::Quote { .. } => reader
                 .panel
@@ -245,7 +242,7 @@ impl AppView {
             .pdf
             .worker
             .run_job(source.clone(), text_page, move |book| {
-                let size = book.page_size(index)?;
+                let size = book.document.page_size(index)?;
                 match focus {
                     Target::Link(origin) => {
                         let quads = book.locate(index, origin.clone())?;
@@ -255,7 +252,7 @@ impl AppView {
                         Ok((size, quads, Some(origin), None))
                     }
                     Target::Stored(id) => {
-                        let hit = book.highlight(index, id)?;
+                        let hit = book.document.highlight(index, id)?;
                         Ok((size, hit.quads.clone(), None, Some(hit)))
                     }
                 }
@@ -312,25 +309,17 @@ impl AppView {
                 if info.pages[index] != size {
                     info.pages[index] = size;
                     if let Some(layout) = reader.layout.take() {
-                        reader.arrange(layout.viewport, position);
+                        reader.arrange(layout.viewport(), position);
                     }
                 }
                 let Some(layout) = reader.layout.as_ref() else {
                     return;
                 };
-                let Some(mut region) = geometry::bounds(&quads) else {
+                let Some(next) = layout.reveal_passage(index, &quads) else {
                     reader.passage.retry = retry;
                     reader.passage.notice = Some("The passage is outside the visible page.".into());
                     return;
                 };
-                let page = layout.rect(index);
-                if (region.h * page.h > layout.viewport.height * 0.8
-                    || region.w * page.w > layout.viewport.width)
-                    && let Some(first) = quads.iter().find_map(|q| q.visible())
-                {
-                    region = first;
-                }
-                let next = layout.reveal(index, region);
                 reader.passage.linked = Some((index, quads));
                 reader.passage.focus = origin;
                 app.set_pdf_position(id, next, cx);

@@ -204,7 +204,7 @@ fn late_page_utf16_boundaries_round_trip_through_cached_reads() {
             }
         );
         let ligature = text.resolve((0, 2), (0, 5)).unwrap();
-        assert_eq!(ligature.first, ligature.last);
+        assert_eq!(ligature.first(), ligature.last());
         assert_eq!(
             text.reference(ligature),
             PdfFocus::Selection {

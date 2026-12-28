@@ -686,7 +686,7 @@ fn split_views(output: Option<PathBuf>, base: &Path, pdf: &[u8], quote: &str) {
         h.update(|app, _, _| {
             assert_eq!(app.editor.entity_id(), reader);
             let r = &app.pdf.readers[&reader];
-            assert_eq!(r.layout.as_ref().unwrap().position.page, 0);
+            assert_eq!(r.layout.as_ref().unwrap().position().page, 0);
             assert!(r.passage.unverified && r.passage.linked.is_none());
             assert!(r.passage.notice.is_some());
             assert_eq!(Some(r.source.stamp), Stamp::current(&path));
@@ -1198,7 +1198,7 @@ mod tests {
         follow(&mut h, A);
         h.update(|app, _, _| {
             let reader = &app.pdf.readers[&app.editor.entity_id()];
-            assert_eq!(reader.layout.as_ref().unwrap().position.page, 0);
+            assert_eq!(reader.layout.as_ref().unwrap().position().page, 0);
             assert!(reader.passage.unverified && reader.passage.linked.is_none());
             assert!(reader.passage.focus.is_none());
         });

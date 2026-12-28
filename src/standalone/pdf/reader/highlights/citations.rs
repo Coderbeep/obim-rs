@@ -2,53 +2,11 @@
 //! separate from embedded marks. Measure cited pages even when offscreen so
 //! groups stay stable across scrolling; read-only geometry work stays on the
 //! serial PDF worker.
-use super::super::super::geometry::Quad;
 use super::*;
 use crate::standalone::explorer::{Citation, CitationVersion};
 use std::collections::BTreeSet;
 
-// Bounding the painted overlay must not remove note links from the panel.
-// Keep ordinary work proportional to the page being measured.
-const PAGE_QUADS: usize = 4_000;
-const READER_QUADS: usize = 32 * 1024 * 1024 / std::mem::size_of::<Quad>();
-const PAGE_GLYPH_VISITS: usize = 5_000_000;
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::standalone::pdf::reader) enum Line {
-    Stored(usize),
-    Selection(usize),
-    Note(usize),
-}
-
-pub(in crate::standalone::pdf::reader) struct Quote {
-    pub focus: PdfFocus,
-    pub quads: Vec<Quad>,
-    pub stored: Option<Identity>,
-    pub ambiguous: bool,
-}
-
-#[derive(Clone, Debug, Eq, PartialEq, Hash)]
-enum Key {
-    Link(usize, PdfFocus),
-    // A direct PDF dictionary has no portable ID. Use its local identity
-    // only to group references in the current edition.
-    Direct(usize, Identity),
-}
-
-impl Key {
-    fn stored(page: usize, id: Identity) -> Self {
-        match id.reference() {
-            Some(target) => Self::Link(page, PdfFocus::Annotation(target)),
-            None => Self::Direct(page, id),
-        }
-    }
-
-    fn page(&self) -> usize {
-        match self {
-            Self::Link(page, _) | Self::Direct(page, _) => *page,
-        }
-    }
-}
+use obim_pdf::citations::{self, Key, Quote};
 
 #[derive(Default, Clone, Copy)]
 struct Label {
@@ -126,58 +84,20 @@ impl Citations {
     }
 
     pub(super) fn rebuild(&mut self, rows: &[Summary]) {
-        let mut displayed = Vec::new();
-        let mut stored = HashSet::new();
-        let mut ambiguous = HashSet::new();
-        for (i, mark) in rows.iter().enumerate() {
-            let key = Key::stored(mark.page, mark.id);
-            if !stored.insert(key.clone()) {
-                ambiguous.insert(key.clone());
-            }
-            displayed.push((key, Line::Stored(i)));
-        }
-        // A selection citation can predate saving the exact same mark.
-        // Its note belongs with that highlight, without rewriting either.
-        let mut aliases = HashMap::new();
-        for (&page, quotes) in &self.quotes {
-            for quote in quotes {
-                if let Some(id) = quote.stored {
-                    aliases.insert(Key::Link(page, quote.focus.clone()), Key::stored(page, id));
-                }
-            }
-        }
-        let mut groups = HashMap::<Key, Vec<usize>>::new();
-        for (i, cite) in self.references.iter().enumerate() {
-            let key = Key::Link(cite.page, cite.focus.clone());
-            let key = aliases.get(&key).cloned().unwrap_or(key);
-            if ambiguous.contains(&key) {
-                continue;
-            }
-            let group = groups.entry(key.clone()).or_default();
-            if group.is_empty()
-                && matches!(&key, Key::Link(_, focus) if focus.selection_bounds().is_some())
-            {
-                displayed.push((key, Line::Selection(i)));
-            }
-            group.push(i);
-        }
+        let grouped = citations::group(
+            rows,
+            self.references.iter().map(|cite| (cite.page, &cite.focus)),
+            &self.quotes,
+        );
         self.labels.clear();
         self.labels.resize(self.references.len(), Label::default());
-        self.groups.clear();
-        for (key, notes) in groups {
+        for notes in grouped.groups.values() {
             if notes.len() > 1 {
-                self.label_group(&notes);
-            }
-            self.groups.insert(key, notes.into());
-        }
-        displayed.sort_by_key(|(key, _)| key.page());
-        self.lines.clear();
-        for (key, target) in displayed {
-            self.lines.push(target);
-            if let Some(notes) = self.groups.get(&key) {
-                self.lines.extend(notes.iter().copied().map(Line::Note));
+                self.label_group(notes);
             }
         }
+        self.lines = grouped.lines;
+        self.groups = grouped.groups;
     }
 
     // The scan sorts each target by path, then byte offset. Qualify equal
@@ -385,7 +305,7 @@ impl AppView {
         let Some(layout) = &reader.layout else {
             return;
         };
-        let current_page = layout.position.page;
+        let current_page = layout.position().page;
         let notes = &panel.notes;
         let pending = &notes.pending;
         // Prefer visible pages, then the pending neighbor on either side.
@@ -405,7 +325,7 @@ impl AppView {
         else {
             return;
         };
-        let page_budget = PAGE_QUADS.min(READER_QUADS.saturating_sub(notes.retained_quads));
+        let page_budget = citations::page_budget(notes.retained_quads);
         if page_budget == 0 {
             let notes = &mut self.pdf.readers.get_mut(&id).unwrap().panel.notes;
             notes.pending.clear();
@@ -419,13 +339,12 @@ impl AppView {
                 .map(|h| (h.id, h.quads.clone()))
                 .collect::<Vec<_>>()
         });
-        let mut unique = HashSet::new();
         let start = notes.references.partition_point(|c| c.page < page);
         let end = notes.references.partition_point(|c| c.page <= page);
         let targets = notes.references[start..end]
             .iter()
             .filter(|c| c.focus.selection_bounds().is_some())
-            .filter_map(|c| unique.insert(c.focus.clone()).then_some(c.focus.clone()))
+            .map(|c| c.focus.clone())
             .collect::<Vec<_>>();
         let job = self.pdf.worker.run_text(source.clone(), page, move |book| {
             let text = book.text(page)?;
@@ -444,48 +363,23 @@ impl AppView {
                     })
                     .unwrap_or_default(),
             };
-            let mut out = Vec::new();
-            let mut left = page_budget;
-            let mut visits = PAGE_GLYPH_VISITS;
-            let mut limited = false;
-            for focus in targets {
-                let Ok(span) = book.resolve_passage(page, &text, &focus) else {
-                    continue;
-                };
-                let count = span.last - span.first + 1;
-                if count > visits || left == 0 {
-                    limited = true;
-                    continue;
-                }
-                visits -= count;
-                let mut quads = text.quads(span, true);
-                if quads.len() > left {
-                    limited = true;
-                    continue;
-                }
-                quads.shrink_to_fit();
-                left -= quads.len();
-                // Two highlights can occupy exactly the same range. Never
-                // attribute a quotation to whichever appeared first.
-                let mut matches = marks
-                    .iter()
-                    .filter(|(_, boxes)| same_geometry(boxes, &quads));
-                let first = matches.next();
-                let ambiguous = matches.next().is_some();
-                out.push(Quote {
-                    focus,
-                    quads,
-                    stored: first.filter(|_| !ambiguous).map(|(id, _)| *id),
-                    ambiguous,
-                });
-            }
-            Ok((out, limited))
+            Ok(citations::measure(
+                &book.document,
+                page,
+                &text,
+                targets,
+                &marks,
+                page_budget,
+            ))
         });
         let panel = &mut self.pdf.readers.get_mut(&id).unwrap().panel;
         panel.notes.measurement = panel.notes.measurement.wrapping_add(1);
         let measurement_token = panel.notes.measurement;
         panel.notes.measuring = Some(cx.spawn(async move |app, cx| {
-            let (hits, limited) = job.await.unwrap_or_default();
+            let citations::Measurement {
+                quotes: hits,
+                limited,
+            } = job.await.unwrap_or_default();
             let _ = app.update(cx, |app, cx| {
                 let Some(panel) = app
                     .pdf
@@ -584,15 +478,4 @@ impl AppView {
             }
         }
     }
-}
-
-fn same_geometry(left: &[Quad], right: &[Quad]) -> bool {
-    left.len() == right.len()
-        && left.iter().zip(right).all(|(a, b)| {
-            let a = a.bounds();
-            let b = b.bounds();
-            [a.x - b.x, a.y - b.y, a.w - b.w, a.h - b.h]
-                .iter()
-                .all(|d| d.abs() < 0.0001)
-        })
 }

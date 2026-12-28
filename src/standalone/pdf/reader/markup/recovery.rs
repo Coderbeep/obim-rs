@@ -84,7 +84,7 @@ impl Host {
         let target = CommentTarget {
             source: source.clone(),
             page: picker.page,
-            boxes: if picker.boxes.len() <= 2_000 {
+            boxes: if picker.boxes.len() <= obim_pdf::MAX_QUADS {
                 picker.boxes.clone()
             } else {
                 Vec::new()
@@ -115,7 +115,7 @@ impl AppView {
             || target.source != *source
             || target.color.is_some_and(|c| c >= COLORS.len())
             || target.hit.is_some_and(|(_, c)| c >= COLORS.len())
-            || target.boxes.len() > 2_000
+            || target.boxes.len() > obim_pdf::MAX_QUADS
             || !target.boxes.iter().all(|q| q.valid())
             || geometry::bounds(&target.boxes).is_none();
         let hit = target.hit.map(|(id, color)| Highlight {

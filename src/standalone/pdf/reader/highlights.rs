@@ -4,8 +4,9 @@
 mod citations;
 use super::super::annotations::{Identity, Summary};
 use super::{passage::Target, *};
-pub(super) use citations::{Citations, Line};
+pub(super) use citations::Citations;
 use obim_native_editor::markdown::{PdfFocus, PdfReference};
+pub(super) use obim_pdf::citations::Line;
 
 #[derive(Default)]
 pub(super) struct Panel {
@@ -61,7 +62,10 @@ impl AppView {
             return;
         }
         let source = reader.source.clone();
-        let job = self.pdf.worker.run(source.clone(), engine::Book::summaries);
+        let job = self
+            .pdf
+            .worker
+            .run(source.clone(), |book| book.document.summaries());
         panel.loading = Some(cx.spawn(async move |app, cx| {
             let result = job.await;
             let _ = app.update(cx, |app, cx| {
@@ -130,12 +134,8 @@ impl AppView {
             else {
                 return;
             };
-            if let Some(reference) = identity.reference()
-                && rows
-                    .iter()
-                    .filter(|r| r.page == page && r.id.object == identity.object)
-                    .count()
-                    == 1
+            if let Some(reference) =
+                identity.unique_reference(rows.iter().filter(|r| r.page == page).map(|r| r.id))
                 && let Some(link) = PdfReference::passage_link(
                     &relative,
                     page as u64 + 1,
@@ -147,7 +147,7 @@ impl AppView {
             }
             let source = reader.source.clone();
             let job = self.pdf.worker.run_text(source.clone(), page, move |book| {
-                let mark = book.highlight(page, identity)?;
+                let mark = book.document.highlight(page, identity)?;
                 let text = book.text(page)?;
                 Ok(text.covered(&mark.quads).map(|range| text.reference(range)))
             });

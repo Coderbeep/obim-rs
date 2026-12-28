@@ -109,7 +109,7 @@ impl View<'_, '_> {
             let Some(rect) = picker.anchor(layout) else {
                 return surface;
             };
-            (rect, layout.viewport)
+            (rect, layout.viewport())
         } else {
             // A replacement may have a PDF header but fail native decoding.
             // Keep the comment accessible while opening and in the error state.

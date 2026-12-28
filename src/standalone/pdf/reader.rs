@@ -10,6 +10,7 @@ use super::{
 };
 use crate::standalone::{AppView, PlainTextEditor, tabs, ui::HitBox};
 use gpui::{prelude::*, *};
+use obim_pdf::resolution;
 use std::{
     collections::{HashMap, HashSet},
     path::Path,
@@ -206,15 +207,15 @@ impl Reader {
 
     fn arrange(&mut self, viewport: Size, position: Position) {
         if let Some(layout) = &mut self.layout
-            && layout.viewport == viewport
-            && layout.position.zoom == position.zoom
-            && layout.position.spread == position.spread
+            && layout.viewport() == viewport
+            && layout.position().zoom == position.zoom
+            && layout.position().spread == position.spread
         {
-            if layout.position != position {
+            if layout.position() != position {
                 layout.reposition(position);
             }
         } else if let Some(info) = &self.info {
-            self.layout = Some(Layout::new(&info.pages, viewport, position));
+            self.layout = Layout::new(&info.pages, viewport, position);
         }
     }
 
@@ -345,12 +346,6 @@ impl Host {
             let _ = w.drop_image(old.image);
         }
     }
-}
-
-fn resolution(size: Size, logical: f32, factor: f32) -> u32 {
-    // Quantization lets a live split resize reuse slightly larger bitmaps.
-    let requested = (logical * factor / 64.).ceil().clamp(1., 64.) as u32 * 64;
-    engine::bitmap_dimensions(size, requested).0
 }
 
 impl AppView {
@@ -522,7 +517,7 @@ impl AppView {
                     page.used = self.pdf.generation;
                 } else if !self.pdf.failed.contains(&key) {
                     requests.push((
-                        index.abs_diff(layout.position.page),
+                        index.abs_diff(layout.position().page),
                         key,
                         reader.source.clone(),
                     ));
@@ -734,7 +729,7 @@ impl AppView {
         let viewport = reader
             .layout
             .as_ref()
-            .map(|l| (l.viewport, reader.pixel_ratio));
+            .map(|l| (l.viewport(), reader.pixel_ratio));
         let probe = cx.background_executor().spawn({
             let source = source.clone();
             let import_stamp = reader.import_stamp;
@@ -771,8 +766,11 @@ impl AppView {
                                 // Stage the replacement page before retiring a
                                 // working version, including its text geometry.
                                 let cover = if let Some((viewport, ratio)) = viewport {
-                                    let layout = Layout::new(&info.pages, viewport, position);
-                                    let index = layout.position.page;
+                                    let layout = Layout::new(&info.pages, viewport, position)
+                                        .ok_or_else(|| {
+                                            std::io::Error::other("The PDF page layout is invalid.")
+                                        })?;
+                                    let index = layout.position().page;
                                     let width =
                                         resolution(info.pages[index], layout.rect(index).w, ratio);
                                     let key = Key {

@@ -1,14 +1,11 @@
 //! PDF resources. A PDF never supplies a text save path. Tabs
 //! persist the view, while a worker owns the native objects and page data.
-mod annotations;
+use obim_pdf::{annotations, check_header, geometry, layout, search};
 mod engine;
 #[cfg(any(test, feature = "markdown-check"))]
 pub(super) mod fixture;
-mod geometry;
-mod layout;
 mod password;
 mod reader;
-mod search;
 #[cfg(feature = "markdown-check")]
 pub(super) use reader::check;
 #[cfg(test)]
@@ -33,7 +30,7 @@ pub(super) use layout::SidePanel;
 // the Format menu independent from the reader's actual-size command.
 gpui::actions!(obim_pdf, [ActualSize]);
 
-pub(super) const MAX_BYTES: u64 = 256 * 1024 * 1024;
+pub(super) use obim_pdf::MAX_BYTES;
 
 /// Render a generated first page without publishing a temporary PDF.
 pub(super) fn preview_page(bytes: &[u8], width: u32) -> io::Result<image::RgbaImage> {
@@ -67,16 +64,6 @@ pub(super) struct Source {
 
 fn invalid() -> io::Error {
     io::Error::other("The PDF or its original folder changed. Reopen it from Files.")
-}
-
-fn check_header(bytes: &[u8]) -> io::Result<()> {
-    if !bytes[..bytes.len().min(1024)]
-        .windows(5)
-        .any(|s| s == b"%PDF-")
-    {
-        return Err(io::Error::other("This file is missing its PDF header."));
-    }
-    Ok(())
 }
 
 impl Source {

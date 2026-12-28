@@ -58,6 +58,22 @@ fn hit(h: &mut Check, x: f32, y: f32) {
     settle(h);
 }
 
+fn check_draft_backlink(h: &mut Check) {
+    h.update(|app, _, _| {
+        let reader = &app.pdf.readers[&app.editor.entity_id()];
+        assert!(!reader.panel.open);
+        let notes = &reader.panel.notes;
+        let links = notes
+            .for_picker(reader.picker.as_ref().unwrap())
+            .expect("A saved highlight retains its draft backlink with the sidebar closed");
+        assert_eq!(links.len(), 1);
+        assert_eq!(
+            notes.references[links[0]].note.as_ref(),
+            Path::new("Draft.md")
+        );
+    });
+}
+
 pub(super) fn run(output: Option<PathBuf>, root: &Path) {
     fs::create_dir_all(root).unwrap();
     let path = root.join(PDF);
@@ -116,6 +132,7 @@ pub(super) fn run(output: Option<PathBuf>, root: &Path) {
     assert_eq!(fs::read(&path).unwrap(), bytes);
     h.update(|app, _, _| assert!(app.pdf.readers[&app.editor.entity_id()].comment().is_none()));
     click(&mut h, 154., 20.);
+    check_draft_backlink(&mut h);
     h.capture("pdf-highlight.png");
     let (id, quads) = picker(&mut h, |p| {
         let hit = p.hit().expect("new highlight");
@@ -132,6 +149,7 @@ pub(super) fn run(output: Option<PathBuf>, root: &Path) {
     h.key("cmd-enter");
     settle(&mut h);
     picker(&mut h, |p| assert_eq!(p.hit().unwrap().comment, first));
+    check_draft_backlink(&mut h);
     h.capture("pdf-annotated.png");
     h.key("escape");
     action(&mut h, Action::Highlights);
@@ -1551,7 +1569,6 @@ mod tests {
         use super::{
             Action, Check, PDF, PdfReference, Source, action, engine, fixture, fs, page, settle,
         };
-        use crate::standalone::pdf::text::Span;
 
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().canonicalize().unwrap();
@@ -1562,7 +1579,8 @@ mod tests {
             let book = engine::Book::open(&source).unwrap();
             let text = book.text(0).unwrap();
             (0..text.glyph_count())
-                .flat_map(|last| (0..=last).map(move |first| Span { first, last }))
+                .flat_map(|last| (0..=last).map(move |first| (first, last)))
+                .filter_map(|(first, last)| text.span(first, last))
                 .take(4100)
                 .map(|span| {
                     PdfReference::passage_link(PDF, 1, Some(&text.reference(span))).unwrap()
