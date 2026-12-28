@@ -186,10 +186,14 @@ After the eight-second task action expires, a closed task file has no global Und
 
 The [shared task library](features/shared-tasks.md) works with Markdown notes and the existing board layout. A host supplies workspace paths, note text, the local date and access to storage. The [runnable example](../crates/obim-tasks/src/lib.rs) creates, schedules and completes a task in memory.
 
+The [shared calendar library](features/shared-calendar.md) groups external events by date and prepares creates, updates and deletions. The Mac inspector shows these events alongside task due dates and daily notes. Its [Apple adapter](../src/standalone/calendar/apple.rs) talks to the EventKit helper. Event changes never rewrite Markdown tasks.
+
 [Markdown and field edits](../crates/obim-tasks/src/note/fields.rs) · [Projection and filtering](../crates/obim-tasks/src/board.rs) · [Agenda](../crates/obim-tasks/src/board/agenda.rs) · [Directory access](../src/standalone/explorer/directory/task_files.rs) · [GPUI controls](../src/standalone/tasks/view.rs)
 
 ```sh
 scripts/iterate.sh tasks
+scripts/iterate.sh calendar
+scripts/iterate.sh test standalone::calendar::
 scripts/iterate.sh test explorer::tests::tasks::
 scripts/iterate.sh ui tasks
 scripts/iterate.sh ui explorer-watch

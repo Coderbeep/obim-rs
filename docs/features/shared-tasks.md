@@ -119,3 +119,6 @@ and avoid repeating a successful creation or project change.
 
 The host integration is tested on macOS. An iPhone or iPad host still
 needs Swift bindings, its own interface, storage access and services.
+
+For external events alongside task dates, see the
+[shared calendar library and provider guide](shared-calendar.md).
