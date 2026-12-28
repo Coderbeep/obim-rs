@@ -2,25 +2,13 @@
 //! cannot block GPUI or keep an uninterruptible regex running in the editor.
 mod bridge;
 
+pub(super) use obim_core::file_type::{is_template, template_title};
 use serde_json::Value;
 use std::io::{self, Read, Write};
-use std::path::Path;
 
 const MAX_REQUEST: usize = 6 * 1024 * 1024;
 const MAX_RESPONSE: usize = 4 * 1024 * 1024;
 const FAILED: &str = "Couldn’t render the template. Check its size and syntax.";
-
-pub(super) fn template_title(path: &Path) -> Option<&str> {
-    let name = path.file_name()?.to_str()?;
-    let suffix = ".knap.md";
-    let (stem, end) = name.split_at_checked(name.len().checked_sub(suffix.len())?)?;
-    (!stem.trim().is_empty() && !stem.starts_with('.') && end.eq_ignore_ascii_case(suffix))
-        .then_some(stem)
-}
-
-pub(super) fn is_template(path: &Path) -> bool {
-    template_title(path).is_some()
-}
 
 pub(super) fn worker() {
     let mut request = Vec::new();

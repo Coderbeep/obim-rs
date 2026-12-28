@@ -274,3 +274,42 @@ fn canonical_unique_and_readable_heading_targets_agree() {
     assert_eq!(doc.anchor("broken%"), None);
     assert_eq!(doc.anchor("hidden"), None);
 }
+
+#[test]
+fn only_web_urls_and_current_heading_fragments() {
+    for target in [
+        "file:///etc/hosts",
+        "javascript:void(0)",
+        "note.md",
+        "data:text/html,test",
+        "https://x@y.com/a",
+        "///example.com",
+        "https:///example.com",
+        "//example.com\\share",
+        "//server/share",
+        "//host.local/share",
+        "//alice@example.org",
+        "//@example.org",
+        "//example.org\n/sky",
+    ] {
+        assert!(web_link(target).is_none(), "{target}");
+    }
+    assert_eq!(
+        web_link("https://example.com/a b").unwrap().as_str(),
+        "https://example.com/a%20b"
+    );
+    assert_eq!(
+        web_link("WWW.example.test").unwrap().as_str(),
+        "https://www.example.test/"
+    );
+    assert_eq!(
+        web_link("//example.org/sky?a=b#heading").unwrap().as_str(),
+        "https://example.org/sky?a=b#heading"
+    );
+    assert!(web_link("https:local").is_none());
+    let s = Session::new("x".into(), "## **Résumé** ✨\n\n### Čas letí\n");
+    let doc = Markdown::parse(&s.snapshot());
+    assert_eq!(doc.anchor("R%C3%A9sum%C3%A9%20✨"), Some(3));
+    assert_eq!(doc.anchor("čas-letí"), Some(doc.headings[1].label.start));
+    assert!(doc.anchor("missing").is_none());
+}

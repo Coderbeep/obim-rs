@@ -3,7 +3,7 @@
 mod commands;
 pub(crate) use commands::execute_grouped;
 mod destination;
-pub use destination::{Destination, ResourceTarget, serialize_destination};
+pub use destination::{Destination, ResourceTarget, serialize_destination, web_link};
 mod pdf;
 pub use pdf::{PdfFocus, PdfReference};
 mod clipboard;

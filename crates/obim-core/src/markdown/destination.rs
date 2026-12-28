@@ -2,6 +2,50 @@
 use super::{Block, Kind, Markdown, Span};
 use std::{borrow::Cow, ops::Range};
 
+use url::Url;
+
+/// Parse a Markdown link for explicit activation in a browser. This does
+/// not authorize a background download or resolve any network addresses.
+pub fn web_link(url: &str) -> Option<Url> {
+    if url.contains(char::is_control) || url.contains('\\') {
+        return None;
+    }
+    let relative = url.strip_prefix("//");
+    let www = url.get(..4).is_some_and(|s| s.eq_ignore_ascii_case("www."));
+    let authority = if let Some(rest) = relative {
+        rest
+    } else if www {
+        url
+    } else {
+        let (scheme, rest) = url.split_once("://")?;
+        if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
+            return None;
+        }
+        rest
+    };
+    let host = authority.split(['/', '?', '#']).next()?;
+    if host.is_empty() || host.contains('@') {
+        return None;
+    }
+    let parsed = if relative.is_some() || www {
+        Url::parse(&format!("https://{authority}"))
+    } else {
+        Url::parse(url)
+    }
+    .ok()?;
+    if relative.is_some()
+        && let Some(domain) = parsed.domain()
+    {
+        // Avoid treating //server/share and local machine names as websites.
+        let domain = domain.trim_end_matches('.');
+        if !domain.contains('.') || domain.ends_with(".local") || domain.ends_with(".localhost") {
+            return None;
+        }
+    }
+    (parsed.host().is_some() && parsed.username().is_empty() && parsed.password().is_none())
+        .then_some(parsed)
+}
+
 pub fn serialize_destination(raw: &str, angled: bool) -> String {
     let surround =
         !angled && (raw.contains(['(', ')', '<', '>']) || raw.contains(char::is_whitespace));

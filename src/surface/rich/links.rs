@@ -65,47 +65,7 @@ impl OpenResource {
     }
 }
 
-/// Parse a Markdown link for explicit activation in a browser. This does
-/// not authorize a background download or resolve any network addresses.
-pub fn web_link(url: &str) -> Option<Url> {
-    if url.contains(char::is_control) || url.contains('\\') {
-        return None;
-    }
-    let relative = url.strip_prefix("//");
-    let www = url.get(..4).is_some_and(|s| s.eq_ignore_ascii_case("www."));
-    let authority = if let Some(rest) = relative {
-        rest
-    } else if www {
-        url
-    } else {
-        let (scheme, rest) = url.split_once("://")?;
-        if !scheme.eq_ignore_ascii_case("http") && !scheme.eq_ignore_ascii_case("https") {
-            return None;
-        }
-        rest
-    };
-    let host = authority.split(['/', '?', '#']).next()?;
-    if host.is_empty() || host.contains('@') {
-        return None;
-    }
-    let parsed = if relative.is_some() || www {
-        Url::parse(&format!("https://{authority}"))
-    } else {
-        Url::parse(url)
-    }
-    .ok()?;
-    if relative.is_some()
-        && let Some(domain) = parsed.domain()
-    {
-        // Avoid treating //server/share and local machine names as websites.
-        let domain = domain.trim_end_matches('.');
-        if !domain.contains('.') || domain.ends_with(".local") || domain.ends_with(".localhost") {
-            return None;
-        }
-    }
-    (parsed.host().is_some() && parsed.username().is_empty() && parsed.password().is_none())
-        .then_some(parsed)
-}
+pub use obim_core::markdown::web_link;
 
 /// Mail and phone links are explicit OS actions only. Keep these out of
 /// web_link so a preview or image fetch can never invoke a contact handler.
@@ -269,7 +229,7 @@ impl PlainTextEditor {
 
 #[cfg(test)]
 mod tests {
-    use super::{Markdown, Session, contact_link, web_link};
+    use super::{contact_link, web_link};
 
     #[test]
     fn contact_actions_are_distinct_from_website_previews() {
@@ -298,45 +258,6 @@ mod tests {
         ] {
             assert!(contact_link(raw).is_none(), "{raw}");
         }
-    }
-
-    #[test]
-    fn only_web_urls_and_current_heading_fragments() {
-        for target in [
-            "file:///etc/hosts",
-            "javascript:void(0)",
-            "note.md",
-            "data:text/html,test",
-            "https://x@y.com/a",
-            "///example.com",
-            "https:///example.com",
-            "//example.com\\share",
-            "//server/share",
-            "//host.local/share",
-            "//alice@example.org",
-            "//@example.org",
-            "//example.org\n/sky",
-        ] {
-            assert!(web_link(target).is_none(), "{target}");
-        }
-        assert_eq!(
-            web_link("https://example.com/a b").unwrap().as_str(),
-            "https://example.com/a%20b"
-        );
-        assert_eq!(
-            web_link("WWW.example.test").unwrap().as_str(),
-            "https://www.example.test/"
-        );
-        assert_eq!(
-            web_link("//example.org/sky?a=b#heading").unwrap().as_str(),
-            "https://example.org/sky?a=b#heading"
-        );
-        assert!(web_link("https:local").is_none());
-        let s = Session::new("x".into(), "## **Résumé** ✨\n\n### Čas letí\n");
-        let doc = Markdown::parse(&s.snapshot());
-        assert_eq!(doc.anchor("R%C3%A9sum%C3%A9%20✨"), Some(3));
-        assert_eq!(doc.anchor("čas-letí"), Some(doc.headings[1].label.start));
-        assert!(doc.anchor("missing").is_none());
     }
 }
 

@@ -57,9 +57,41 @@ pub fn is_svg(path: &Path) -> bool {
         .is_some_and(|ext| ext.eq_ignore_ascii_case("svg") || ext.eq_ignore_ascii_case("svgz"))
 }
 
+/// Only named, visible Knap sources are templates. Their generated task
+/// notes are ordinary Markdown documents.
+pub fn template_title(path: &Path) -> Option<&str> {
+    let name = path.file_name()?.to_str()?;
+    let suffix = ".knap.md";
+    let (stem, end) = name.split_at_checked(name.len().checked_sub(suffix.len())?)?;
+    (!stem.trim().is_empty() && !stem.starts_with('.') && end.eq_ignore_ascii_case(suffix))
+        .then_some(stem)
+}
+
+pub fn is_template(path: &Path) -> bool {
+    template_title(path).is_some()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn template_names_match_for_rendering_and_task_discovery() {
+        assert_eq!(
+            template_title(Path::new("Work/Résumé.KNAP.MD")),
+            Some("Résumé")
+        );
+        for name in [
+            "Plan.md",
+            ".private.knap.md",
+            ".knap.md",
+            "  .knap.md",
+            "a.knap.md.bak",
+            "雪",
+        ] {
+            assert!(!is_template(Path::new(name)), "{name}");
+        }
+    }
     #[test]
     fn path_matching_is_case_insensitive_and_uses_the_last_extension() {
         for (names, expected) in [
