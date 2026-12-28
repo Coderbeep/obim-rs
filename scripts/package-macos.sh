@@ -27,6 +27,7 @@ snapshot() {
         crates/obim-tasks/src crates/obim-tasks/Cargo.toml \
         crates/obim-calendar/src crates/obim-calendar/Cargo.toml \
         crates/obim-canvas/src crates/obim-canvas/Cargo.toml \
+        crates/obim-pdf/src crates/obim-pdf/Cargo.toml \
         packaging licenses Cargo.toml Cargo.lock LICENSE LICENSE-APACHE NOTICE \
         .cargo/config.toml scripts/build-calendar.sh scripts/build-reminders.sh \
         scripts/package-macos.sh -type f -print0 > "$stage/paths"
