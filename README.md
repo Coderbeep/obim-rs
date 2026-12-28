@@ -96,9 +96,10 @@ Drag notes, images and PDFs onto a board. Label the connections between cards. O
 
 ## Development
 
-Obim uses Rust and GPUI. The [editing core](src/lib.rs) uses Ropey snapshots, byte-range transactions and [per-view undo history](src/session/views.rs). The [Markdown layer](src/markdown/mod.rs) plans edits, the [GPUI surface](src/surface/rich/mod.rs) handles layout and input, and the [macOS app](src/standalone.rs) manages files and workspaces.
+The [shared Rust core](crates/obim-core/src/lib.rs) owns document snapshots, selections, [per-view undo history](crates/obim-core/src/session/views.rs), [Markdown commands](crates/obim-core/src/markdown/mod.rs) and text reconciliation. It builds independently of GPUI and macOS. The [native editor](src/lib.rs) re-exports these types. Its [GPUI surface](src/surface/rich/mod.rs) handles layout and native events, and the [macOS app](src/standalone.rs) manages files, workspaces and system services. See [core responsibilities and tests](docs/features/shared-core.md).
 
 ```sh
+scripts/iterate.sh core
 scripts/iterate.sh check-app
 scripts/iterate.sh lint
 scripts/iterate.sh verify
@@ -113,8 +114,9 @@ Run [the iteration helper](scripts/iterate.sh) from one checkout. It reuses the 
 
 | Command after `scripts/iterate.sh` | What it checks |
 | --- | --- |
+| `core` | Only `obim-core`, first with no optional features and then with all of them |
 | `check-app` / `check` | The packaged app's feature set or all development features |
-| `test FILTER` / `lib FILTER` / `suite NAME FILTER` | Matching tests in the app, library or named integration suite |
+| `test FILTER` / `lib FILTER` / `suite NAME FILTER` | Matching tests in the app, workspace libraries or named integration suite |
 | `ui-lib` / `ui catalog` | The standalone UI feature and the [component catalog](docs/ui.md) |
 | `ui VIEW` | A virtual window for `editor`, `explorer`, `explorer-watch`, `inspector`, `details`, `tasks`, `pdf` or `canvas`. Use `all` for every view and the catalog. |
 | `drivers` | Build and packaging scripts with temporary test tools |
@@ -128,7 +130,7 @@ scripts/iterate.sh ui canvas artifacts/canvas
 
 For a manual check, run `scripts/iterate.sh preview` once and launch `target/preview/obim-editor --empty`. The preview uses the normal editor settings and omits the packaged Apple helpers.
 
-Run `cargo test --locked` in an ordinary terminal for headless tests. The [reference scripts](scripts/reference) capture [expected results](tests/data) for regression tests.
+Run `cargo test --locked` in an ordinary terminal for headless tests across both packages. The [reference scripts](scripts/reference) capture expected results for [core editing](crates/obim-core/tests/data) and [host behavior](tests/data).
 
 </details>
 

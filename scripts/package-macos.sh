@@ -22,7 +22,8 @@ trap 'exit 143' TERM HUP
 # resources, helper sources and toolchain inputs, independent of file mtimes.
 developer="${DEVELOPER_DIR:-$(xcode-select -p)}"
 snapshot() {
-    find src packaging licenses Cargo.toml Cargo.lock LICENSE LICENSE-APACHE NOTICE \
+    find src crates/obim-core/src crates/obim-core/Cargo.toml \
+        packaging licenses Cargo.toml Cargo.lock LICENSE LICENSE-APACHE NOTICE \
         .cargo/config.toml scripts/build-calendar.sh scripts/build-reminders.sh \
         scripts/package-macos.sh -type f -print0 > "$stage/paths"
     xargs -0 shasum -a 256 < "$stage/paths" > "$stage/hashes"

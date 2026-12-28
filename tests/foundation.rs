@@ -1,4 +1,27 @@
 use obim_native_editor::*;
+
+#[test]
+fn native_and_core_hosts_share_sessions_commands_and_view_changes() {
+    let mut native = obim_native_editor::session::Session::new("shared".into(), "Café");
+    let mut peer: obim_core::Session = native.fork_view();
+    native.share_view(true);
+    native.select(Revision(0), Selection::range(5, 0)).unwrap();
+    let doc = markdown::Markdown::parse(&native.snapshot());
+    obim_core::markdown::execute(&mut native, &doc, markdown::Command::Bold)
+        .unwrap()
+        .unwrap();
+    let change: obim_core::ViewChange = native.take_view_change().unwrap();
+    let commit: Commit = peer.receive_view_change(&change).unwrap();
+    assert_eq!(commit.after_revision, native.snapshot().revision);
+    assert_eq!(peer.snapshot().text(), "**Café**");
+    assert!(peer.snapshot().text().is_instance(native.snapshot().text()));
+    assert!(!peer.can_undo());
+    native.undo().unwrap().unwrap();
+    peer.receive_view_change(&native.take_view_change().unwrap())
+        .unwrap();
+    assert_eq!(peer.snapshot().text(), "Café");
+}
+
 fn session(text: &str) -> Session {
     Session::new("test".into(), text)
 }

@@ -768,7 +768,9 @@ impl PlainTextEditor {
         } else {
             0
         };
-        let previous_prefix = self.input.session.protected_prefix();
+        let Ok(changed) = self.input.session.set_protected_prefix(prefix) else {
+            return false;
+        };
         let previous_hidden = self
             .markdown
             .as_ref()
@@ -776,16 +778,7 @@ impl PlainTextEditor {
         if let Some(state) = self.markdown.as_mut() {
             state.set_hidden_frontmatter(hidden, &self.list);
         }
-        self.input.session.set_protected_prefix(prefix);
-        let selection = self.input.session.selections().clone();
-        let needs_clamp = selection
-            .ranges()
-            .iter()
-            .any(|s| s.anchor.offset.0 < prefix || s.head.offset.0 < prefix);
-        if needs_clamp {
-            let _ = self.input.session.select_many(snapshot.revision, selection);
-        }
-        needs_clamp || hidden != previous_hidden || prefix != previous_prefix
+        changed || hidden != previous_hidden
     }
     /// Host-controlled opt-in for hiding safe managed frontmatter in the
     /// live Markdown preview. Unmanaged editors keep source visible.
@@ -866,68 +859,13 @@ impl PlainTextEditor {
             return false;
         }
         let before = self.input.session.snapshot();
-        if before.text() != expected_source || expected_source == updated_source {
-            return false;
-        }
-        let a = expected_source.as_bytes();
-        let b = updated_source.as_bytes();
-        let limit = a.len().min(b.len());
-        let mut prefix = 0;
-        while prefix < limit && a[prefix] == b[prefix] {
-            prefix += 1;
-        }
-        while prefix > 0
-            && (!expected_source.is_char_boundary(prefix)
-                || !updated_source.is_char_boundary(prefix))
-        {
-            prefix -= 1;
-        }
-        let mut suffix = 0;
-        let mut ai = expected_source[prefix..].chars().rev();
-        let mut bi = updated_source[prefix..].chars().rev();
-        loop {
-            match (ai.next(), bi.next()) {
-                (Some(left), Some(right)) if left == right => suffix += left.len_utf8(),
-                _ => break,
-            }
-        }
-        let range = prefix..expected_source.len() - suffix;
-        let insert = updated_source[prefix..updated_source.len() - suffix].to_owned();
-        let after_end = range.start + insert.len();
-        let change = ChangedRange {
-            before: ByteOffset(range.start)..ByteOffset(range.end),
-            after: ByteOffset(range.start)..ByteOffset(after_end),
-        };
-        let map = |offset: usize| {
-            ChangeMap::map_batch(
-                TextPoint::new(offset, Affinity::Right),
-                std::slice::from_ref(&change),
-            )
-            .offset
-            .0
-        };
-        let Ok(selection_after) = self.input.session.selections().map(|s| {
-            Ok(Selection {
-                anchor: TextPoint::new(map(s.anchor.offset.0), s.anchor.affinity),
-                head: TextPoint::new(map(s.head.offset.0), s.head.affinity),
-            })
-        }) else {
+        let Ok(Some(commit)) =
+            frontmatter::apply(&mut self.input.session, expected_source, updated_source)
+        else {
             return false;
         };
-        let Ok(commit) = self.input.session.apply_many(Transaction {
-            expected_revision: before.revision,
-            edits: vec![Edit::new(range, insert)],
-            selection_after,
-            origin: Origin::Host,
-            history_group: HistoryGroup::Isolated,
-        }) else {
-            return false;
-        };
-        let changed = commit.before_revision != commit.after_revision;
-        if changed {
-            self.changed(before, Ok(Some(commit)), cx);
-        }
-        changed
+        self.changed(before, Ok(Some(commit)), cx);
+        true
     }
     /// Reuse the find field's single-line layout, native text services and
     /// history. The surrounding host handles Return and Escape.
@@ -1140,13 +1078,10 @@ impl PlainTextEditor {
             return Err(EditorError::StaleRevision);
         }
         let before = self.input.session.snapshot();
-        let commit = match group {
-            HistoryGroup::Isolated => self.input.session.apply_host_edits(revision, edits)?,
-            _ => self
-                .input
-                .session
-                .apply_host_group(revision, edits, group)?,
-        };
+        let commit = self
+            .input
+            .session
+            .apply_host_group(revision, edits, group)?;
         self.changed(before, Ok(Some(commit)), cx);
         Ok(())
     }
@@ -1286,24 +1221,7 @@ impl PlainTextEditor {
             return Err(EditorError::StaleRevision);
         }
         let before = self.input.session.snapshot();
-        let start = edit.range.start;
-        let change = ChangedRange {
-            before: edit.range.clone(),
-            after: start
-                ..ByteOffset(
-                    start
-                        .0
-                        .checked_add(edit.insert.len())
-                        .ok_or(EditorError::Overflow)?,
-                ),
-        };
-        let map = |p| ChangeMap::map_batch(p, std::slice::from_ref(&change));
-        let selection_after = self.input.session.selections().map(|s| {
-            Ok(Selection {
-                anchor: map(s.anchor),
-                head: map(s.head),
-            })
-        })?;
+        let selection_after = edit.map_selections(self.input.session.selections())?;
         let commit = self.input.session.apply_many(Transaction {
             expected_revision,
             edits: vec![edit],

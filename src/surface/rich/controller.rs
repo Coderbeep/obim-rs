@@ -282,7 +282,9 @@ impl PlainTextEditor {
                     } else {
                         Command::Type(text.into())
                     };
-                    let result = self.input.type_markdown(&doc, command);
+                    let result = self
+                        .input
+                        .type_markdown(&doc, command, std::time::Instant::now());
                     self.changed(before, result, cx);
                     self.suggest_resources(false, cx);
                     return true;
@@ -450,7 +452,7 @@ impl PlainTextEditor {
                     }
                 }
                 "enter" => {
-                    self.insert_literal(paste::LiteralInput::LineBreak, cx);
+                    self.insert_literal(crate::input::LiteralInput::LineBreak, cx);
                     return true;
                 }
                 "tab" if source => {

@@ -3527,6 +3527,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "obim-core"
+version = "0.1.0"
+dependencies = [
+ "icu_collator",
+ "icu_locale_core",
+ "percent-encoding",
+ "pulldown-cmark",
+ "regex",
+ "ropey",
+ "saphyr-parser",
+ "scraper",
+ "serde",
+ "serde_json",
+ "unicode-normalization",
+ "unicode-segmentation",
+ "url",
+]
+
+[[package]]
 name = "obim-native-editor"
 version = "0.1.0"
 dependencies = [
@@ -3550,6 +3569,7 @@ dependencies = [
  "mermaid-rs-renderer",
  "notify",
  "nucleo-matcher",
+ "obim-core",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-core-graphics",
@@ -3564,8 +3584,6 @@ dependencies = [
  "resvg",
  "ropey",
  "rustix",
- "saphyr-parser",
- "scraper",
  "serde",
  "serde_json",
  "serde_yaml",

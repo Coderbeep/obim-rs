@@ -1,6 +1,6 @@
 # Obim native UI
 
-[`obim_native_editor::ui`](../src/ui/mod.rs) is a Rust module for building GPUI surfaces. Enable `ui` for controls alone or `markdown-editor` for the full editor. The default headless library keeps its original dependencies. A separate application can use the module without the Markdown renderer, workspace, macOS adapters or app binary.
+[`obim_native_editor::ui`](../src/ui/mod.rs) is a Rust module for building GPUI surfaces. Enable `ui` for controls alone or `markdown-editor` for the full editor. A separate application can use the module without the Markdown renderer, workspace, macOS adapters or app binary. For editing without GPUI, depend directly on [`obim-core`](features/shared-core.md).
 
 The [component catalog](../tests/ui_catalog.rs) tests the public controls and icons. Its `ui-catalog` feature adds the macOS test renderer and builds independently of the Markdown editor. It renders in virtual windows without opening a folder, a document or a desktop window.
 

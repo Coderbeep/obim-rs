@@ -34,7 +34,7 @@ const source = [
   ...arms, "_ => FileType::External,", "}", "}", "",
 ].join("\n");
 const canonical = execFileSync("rustfmt", ["--edition", "2024", "--emit", "stdout"], {input: source, encoding: "utf8"});
-const file = join(__dirname, "../../src/file_type/extensions.rs");
+const file = join(__dirname, "../../crates/obim-core/src/file_type/extensions.rs");
 if (process.argv[3] === "--write") writeFileSync(file, canonical);
 assert.equal(readFileSync(file, "utf8"), canonical, "File associations differ. Review changes and regenerate with --write.");
 console.log("Verified " + extensions.size + " extensions against Obim", Object.fromEntries(

@@ -128,7 +128,7 @@ impl Probe {
         let change = if next == text {
             None
         } else {
-            let edits = merge::edits(&text, next, true);
+            let edits = obim_core::reconcile::edits(&text, next);
             let Ok(change) = ViewChange::from_external(self.before.clone(), &edits) else {
                 return Update::Conflict;
             };

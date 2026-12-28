@@ -393,7 +393,7 @@ impl PlainTextEditor {
         cx: &mut Context<Self>,
     ) -> io::Result<()> {
         let before = self.input.session.snapshot();
-        let eol = paste::literal_eol(&before, before.text().byte_to_line(target.start));
+        let eol = before.line_ending(before.text().byte_to_line(target.start));
         text = if cell {
             crate::markdown::table::encode(&text)
         } else {
@@ -410,23 +410,10 @@ impl PlainTextEditor {
             }
         }
         let edit = Edit::new(target.clone(), text);
-        let change = ChangedRange {
-            before: edit.range.clone(),
-            after: edit.range.start..ByteOffset(target.start + edit.insert.len()),
-        };
         let selection_after = if advance {
             Selection::caret(caret).into()
         } else {
-            let map = |p: TextPoint| ChangeMap::map_batch(p, std::slice::from_ref(&change));
-            self.input
-                .session
-                .selections()
-                .map(|s| {
-                    Ok(Selection {
-                        anchor: map(s.anchor),
-                        head: map(s.head),
-                    })
-                })
+            edit.map_selections(self.input.session.selections())
                 .map_err(io::Error::other)?
         };
         let result = self.input.session.apply_many(Transaction {

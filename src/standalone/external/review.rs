@@ -87,7 +87,7 @@ fn line_endings(s: &str) -> &'static str {
 }
 
 fn differences(source: &str, disk: &str) -> Vec<[Span; 2]> {
-    let edits = merge::edits(source, disk, true);
+    let edits = obim_core::reconcile::edits(source, disk);
     let mut offset = 0isize;
     let mut hunks = Vec::with_capacity(edits.len());
     for edit in edits {

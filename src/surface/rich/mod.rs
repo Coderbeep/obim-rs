@@ -111,7 +111,7 @@ pub(super) struct State {
     _subscription: Subscription,
     pub interaction: Interaction,
     reported_hover: Option<crate::markdown::PdfReference>,
-    composition: Option<composition::Cell>,
+    composition: crate::input::TableComposition,
     copied_line: Option<String>,
     imports: imports::Queue,
     file_hover: Option<file_drop::Hover>,
@@ -158,7 +158,7 @@ impl State {
             _subscription: subscription,
             interaction: Interaction::default(),
             reported_hover: None,
-            composition: None,
+            composition: Default::default(),
             copied_line: None,
             imports: imports::Queue::default(),
             file_hover: None,
@@ -317,7 +317,7 @@ impl State {
         }
         let snapshot = input.session.snapshot();
         if input.marked().is_none() {
-            self.composition = None;
+            self.composition = Default::default();
         }
         let doc = self.synchronize(&snapshot, list)?;
         let editable = !input.session.is_read_only();

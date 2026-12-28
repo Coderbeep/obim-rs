@@ -12,6 +12,8 @@ cp scripts/*.sh "$root/editor/scripts/"
 cp .cargo/config.toml "$root/editor/.cargo/"
 cd "$root/editor"
 mkdir src packaging licenses
+mkdir -p crates/obim-core/src
+touch crates/obim-core/Cargo.toml crates/obim-core/src/lib.rs
 touch Cargo.toml Cargo.lock LICENSE LICENSE-APACHE NOTICE src/main.rs licenses/example \
     packaging/Info.plist packaging/Calendar.plist packaging/Reminders.plist packaging/Obim.icns
 export TMPDIR="$root" PATH="$root/bin:/usr/bin:/bin" CARGO_TARGET_DIR="$root/warm target"
@@ -28,6 +30,8 @@ printf '%s|%s|%s|%s|%s\n' "$CARGO_BUILD_JOBS" "$RUST_TEST_THREADS" "$RAYON_NUM_T
 printf '%s\n' "${OBIM_UI_CATALOG_OUTPUT:-}" >> "$TMPDIR/catalog.log"
 scripts/build-guard.sh rustc --probe
 case "$*" in
+    *"tree --locked --package obim-core --all-features --prefix none"*)
+        printf '%s\n' "${CORE_DEPENDENCY:-ropey v1.6.1}" ;;
     *build*)
         mkdir -p "$CARGO_TARGET_DIR/release"
         cp "$TMPDIR/bin/probe" "$CARGO_TARGET_DIR/release/obim-editor" ;;
@@ -83,7 +87,7 @@ roles() {
     reject 'subagents' env OBIM_BUILD_ROLE=worker "$driver" --coordinator check
     (
         export CODEX_THREAD_ID=worker
-        for action in check check-app ui-lib drivers preview lint integration verify; do
+        for action in core check check-app ui-lib drivers preview lint integration verify; do
             reject 'subagents' "$driver" --coordinator "$action"
         done
         reject 'subagents' "$driver" --coordinator test filter
@@ -104,7 +108,7 @@ lock() {
     lockfile="$root/obim-native-iterate-$(id -u).lock"
     /usr/bin/shlock -p "$$" -f "$lockfile"
     cp "$lockfile" "$root/owner"
-    for action in check check-app ui-lib preview verify; do
+    for action in core check check-app ui-lib preview verify; do
         reject 'Obim build lock' "$driver" --coordinator "$action"
     done
     reject 'Obim build lock' "$driver" --coordinator package --final
@@ -114,6 +118,14 @@ lock() {
 }
 
 iteration() {
+    export CORE_DEPENDENCY='gpui_platform v0.2.2'
+    reject 'outside obim-core' "$driver" --coordinator core
+    export CORE_DEPENDENCY='objc2-app-kit v0.3.2'
+    reject 'outside obim-core' "$driver" --coordinator verify
+    unset CORE_DEPENDENCY
+    "$driver" --coordinator core
+    grep -Fq -- 'test --locked --release --package obim-core --no-default-features' "$root/cargo.log"
+    grep -Fq -- 'test --locked --release --package obim-core --all-features' "$root/cargo.log"
     "$driver" --coordinator test filter
     "$driver" --coordinator ui editor "$root/visual checks"
     "$driver" --coordinator ui canvas "$root/visual checks"
@@ -131,7 +143,7 @@ iteration() {
     grep -Fq -- '--all-features --test * --no-fail-fast' "$root/cargo.log"
     "$driver" --coordinator preview > "$root/preview.log"
     test -x "$CARGO_TARGET_DIR/preview/obim-editor"
-    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
+    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-core.opt-level=0 --config profile.release.package.obim-core.incremental=true --config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
     grep -Fq -- '--bin obim-editor -- filter' "$root/cargo.log"
     (unset CODEX_THREAD_ID CODEX_SESSION_ID; "$driver" check)
     test ! -d dist
@@ -151,6 +163,13 @@ final() {
     test "$(grep -c '^' "$root/cargo.log")" = 1
     test "$(grep -c '^xcrun swiftc ' "$root/probes")" = 2
 
+    # Changes in either workspace package must invalidate the signed receipt.
+    for input in crates/obim-core/src/lib.rs crates/obim-core/Cargo.toml; do
+        echo changed > "$input"
+        "$driver" --coordinator package --final > "$root/package.log"
+        if cmp -s "$root/original" "$app/Contents/Resources/ObimBuildInputs.sha256"; then exit 1; fi
+        cp "$app/Contents/Resources/ObimBuildInputs.sha256" "$root/original"
+    done
     echo changed > src/welcome.md
     for failure in FAIL_SIGN FAIL_SELF_TEST EDIT_DURING_BUILD FAIL_PUBLISH; do
         case "$failure" in

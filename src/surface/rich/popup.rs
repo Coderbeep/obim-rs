@@ -426,7 +426,7 @@ impl MenuHost<Action> for PlainTextEditor {
             }
             Action::Grid(at, command) if !self.input.session.is_read_only() => {
                 let result =
-                    crate::markdown::table_menu(&mut self.input.session, &doc, at, command);
+                    crate::markdown::execute_table_at(&mut self.input.session, &doc, at, command);
                 self.changed(snapshot, result, cx);
             }
             Action::Edit(command) if !self.input.session.is_read_only() => {
