@@ -184,9 +184,12 @@ After the eight-second task action expires, a closed task file has no global Und
 
 ## Development
 
-[Markdown and field edits](../src/standalone/tasks/note.rs) · [Projection and filtering](../src/standalone/tasks/board.rs) · [Directory access](../src/standalone/explorer/directory/task_files.rs) · [GPUI controls](../src/standalone/tasks/view.rs)
+The [shared task library](features/shared-tasks.md) works with Markdown notes and the existing board layout. A host supplies workspace paths, note text, the local date and access to storage. The [runnable example](../crates/obim-tasks/src/lib.rs) creates, schedules and completes a task in memory.
+
+[Markdown and field edits](../crates/obim-tasks/src/note/fields.rs) · [Projection and filtering](../crates/obim-tasks/src/board.rs) · [Agenda](../crates/obim-tasks/src/board/agenda.rs) · [Directory access](../src/standalone/explorer/directory/task_files.rs) · [GPUI controls](../src/standalone/tasks/view.rs)
 
 ```sh
+scripts/iterate.sh tasks
 scripts/iterate.sh test explorer::tests::tasks::
 scripts/iterate.sh ui tasks
 scripts/iterate.sh ui explorer-watch

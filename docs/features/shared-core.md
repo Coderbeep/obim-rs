@@ -19,11 +19,13 @@ service and changes to the workspace format are outside this step.
 - [`obim-workspace`](shared-workspace.md) uses the core for decisions about
   paths, links, bookmarks, attachment recovery and external edits. A host
   that only edits one buffer can depend on the core alone.
+- [`obim-tasks`](shared-tasks.md) uses the core's Markdown parser, snapshots
+  and edits for task notes, checklists, project changes and agenda results.
 - The [surface](../../src/surface/rich/mod.rs) owns layout, focus, event
   routing and native clipboard access. For example, the surface reads
   clipboard data and the core decides how to paste it at multiple carets.
 - The [app](../../src/standalone.rs) owns file access, saves, recovery journals,
-  task and calendar integrations and OS services. It supplies
+  Calendar and Reminders integration and OS services. It supplies
   [file-specific validation](../../src/standalone/external/merge.rs) for
   the core's three-way text merge.
 

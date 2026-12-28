@@ -48,7 +48,8 @@ mobile UI and changes to the workspace format are outside this extraction.
 5. Give [`external::plan`](../../crates/obim-workspace/src/external.rs) the
    saved text, working snapshot, recovery state and observed version. The
    host checks whether referenced attachments still need saving and
-   validates combined task or canvas data. Deliver accepted changes to
+   supplies the [task validator](shared-tasks.md) or the canvas validator.
+   Deliver accepted changes to
    every current view without adding remote edits to local Undo.
 
 ## Acceptance
