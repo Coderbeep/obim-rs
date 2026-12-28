@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo 'Usage: scripts/iterate.sh [--coordinator] [core | workspace | tasks | check | check-app | ui-lib | drivers | preview | test FILTER | lib FILTER | suite NAME FILTER | integration | lint | verify]'
+    echo 'Usage: scripts/iterate.sh [--coordinator] [core | workspace | tasks | calendar | check | check-app | ui-lib | drivers | preview | test FILTER | lib FILTER | suite NAME FILTER | integration | lint | verify]'
     echo '       scripts/iterate.sh [--coordinator] ui {catalog|editor|details|explorer|explorer-watch|inspector|pdf|tasks|canvas|all} [OUTPUT_DIR]'
     echo '       scripts/iterate.sh [--coordinator] package --final'
 }
@@ -18,7 +18,7 @@ case "${1:-check}" in
     -h|--help) usage; exit 0 ;;
     package)
         if [ "$#" -ne 2 ] || [ "$2" != --final ]; then usage >&2; exit 2; fi ;;
-    core|workspace|tasks|check|check-app|ui-lib|drivers|preview|integration|lint|verify) if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi ;;
+    core|workspace|tasks|calendar|check|check-app|ui-lib|drivers|preview|integration|lint|verify) if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi ;;
     test|lib)
         if [ "$#" -ne 2 ]; then usage >&2; exit 2; fi
         case "$2" in ''|-*) usage >&2; exit 2 ;; esac ;;
@@ -61,6 +61,8 @@ iterate() {
         --config 'profile.release.package.obim-workspace.incremental=true' \
         --config 'profile.release.package.obim-tasks.opt-level=0' \
         --config 'profile.release.package.obim-tasks.incremental=true' \
+        --config 'profile.release.package.obim-calendar.opt-level=0' \
+        --config 'profile.release.package.obim-calendar.incremental=true' \
         --config 'profile.release.package.obim-native-editor.opt-level=0' \
         --config 'profile.release.package.obim-native-editor.incremental=true' \
         "$@"
@@ -82,7 +84,7 @@ case "${1:-check}" in
         check_portable_dependencies obim-core
         iterate test --locked --release --package obim-core --no-default-features
         iterate test --locked --release --package obim-core --all-features ;;
-    workspace|tasks)
+    workspace|tasks|calendar)
         check_portable_dependencies "obim-$1"
         iterate test --locked --release --package "obim-$1" --all-features ;;
     check) iterate check --locked --release --all-features --bin obim-editor ;;
@@ -123,7 +125,7 @@ case "${1:-check}" in
             fi
         done ;;
     verify)
-        for package in obim-core obim-workspace obim-tasks; do
+        for package in obim-core obim-workspace obim-tasks obim-calendar; do
             check_portable_dependencies "$package"
         done
         iterate test --locked --release --workspace --all-features --all-targets --no-fail-fast ;;
