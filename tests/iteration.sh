@@ -12,7 +12,7 @@ cp scripts/*.sh "$root/editor/scripts/"
 cp .cargo/config.toml "$root/editor/.cargo/"
 cd "$root/editor"
 mkdir src packaging licenses
-for package in obim-core obim-workspace obim-tasks obim-calendar; do
+for package in obim-core obim-workspace obim-tasks obim-calendar obim-canvas; do
     mkdir -p "crates/$package/src"
     touch "crates/$package/Cargo.toml" "crates/$package/src/lib.rs"
 done
@@ -40,6 +40,8 @@ case "$*" in
         printf '%s\n' "${TASKS_DEPENDENCY:-obim-core v0.1.0}" ;;
     *"tree --locked --package obim-calendar --all-features --prefix none"*)
         printf '%s\n' "${CALENDAR_DEPENDENCY:-chrono v0.4.45}" ;;
+    *"tree --locked --package obim-canvas --all-features --prefix none"*)
+        printf '%s\n' "${CANVAS_DEPENDENCY:-obim-core v0.1.0}" ;;
     *build*)
         mkdir -p "$CARGO_TARGET_DIR/release"
         cp "$TMPDIR/bin/probe" "$CARGO_TARGET_DIR/release/obim-editor" ;;
@@ -157,6 +159,12 @@ iteration() {
     unset CALENDAR_DEPENDENCY
     "$driver" --coordinator calendar
     grep -Fq -- 'test --locked --release --package obim-calendar --all-features' "$root/cargo.log"
+    export CANVAS_DEPENDENCY='objc2-pencil-kit v0.3.2'
+    reject 'outside obim-canvas' "$driver" --coordinator canvas
+    reject 'outside obim-canvas' "$driver" --coordinator verify
+    unset CANVAS_DEPENDENCY
+    "$driver" --coordinator canvas
+    grep -Fq -- 'test --locked --release --package obim-canvas --all-features' "$root/cargo.log"
     "$driver" --coordinator workspace
     grep -Fq -- 'test --locked --release --package obim-workspace --all-features' "$root/cargo.log"
     "$driver" --coordinator core
@@ -179,7 +187,7 @@ iteration() {
     grep -Fq -- '--all-features --test * --no-fail-fast' "$root/cargo.log"
     "$driver" --coordinator preview > "$root/preview.log"
     test -x "$CARGO_TARGET_DIR/preview/obim-editor"
-    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-core.opt-level=0 --config profile.release.package.obim-core.incremental=true --config profile.release.package.obim-workspace.opt-level=0 --config profile.release.package.obim-workspace.incremental=true --config profile.release.package.obim-tasks.opt-level=0 --config profile.release.package.obim-tasks.incremental=true --config profile.release.package.obim-calendar.opt-level=0 --config profile.release.package.obim-calendar.incremental=true --config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
+    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-core.opt-level=0 --config profile.release.package.obim-core.incremental=true --config profile.release.package.obim-workspace.opt-level=0 --config profile.release.package.obim-workspace.incremental=true --config profile.release.package.obim-tasks.opt-level=0 --config profile.release.package.obim-tasks.incremental=true --config profile.release.package.obim-calendar.opt-level=0 --config profile.release.package.obim-calendar.incremental=true --config profile.release.package.obim-canvas.opt-level=0 --config profile.release.package.obim-canvas.incremental=true --config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
     grep -Fq -- '--bin obim-editor -- filter' "$root/cargo.log"
     (unset CODEX_THREAD_ID CODEX_SESSION_ID; "$driver" check)
     test ! -d dist
@@ -207,7 +215,8 @@ final() {
     for input in crates/obim-core/src/lib.rs crates/obim-core/Cargo.toml \
         crates/obim-workspace/src/lib.rs crates/obim-workspace/Cargo.toml \
         crates/obim-tasks/src/lib.rs crates/obim-tasks/Cargo.toml \
-        crates/obim-calendar/src/lib.rs crates/obim-calendar/Cargo.toml; do
+        crates/obim-calendar/src/lib.rs crates/obim-calendar/Cargo.toml \
+        crates/obim-canvas/src/lib.rs crates/obim-canvas/Cargo.toml; do
         echo changed > "$input"
         "$driver" --coordinator package --final > "$root/package.log"
         if cmp -s "$root/original" "$app/Contents/Resources/ObimBuildInputs.sha256"; then exit 1; fi
