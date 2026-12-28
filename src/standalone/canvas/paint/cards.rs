@@ -10,7 +10,7 @@ impl Painter {
         w: &mut Window,
         cx: &mut App,
     ) {
-        let n = &board.scene.nodes[i];
+        let n = &board.scene.nodes()[i];
         let r = board.rect(i);
         let b = self.bounds(r);
         let z = self.camera.zoom as f32;
@@ -117,8 +117,7 @@ impl Painter {
                             FontWeight::NORMAL,
                         );
                         let _ = line.paint(origin, px(21. * z), TextAlign::Left, None, w, cx);
-                    } else {
-                        let body = n.preview.get_or_init(|| Body::preview(value, None));
+                    } else if let Some(body) = n.preview() {
                         self.body(body, b.dilate(-pad), z, w, cx);
                     }
                 }

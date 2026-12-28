@@ -43,49 +43,7 @@ impl Board {
     pub(super) fn visible(&self) -> (Vec<usize>, Vec<usize>) {
         let view = self.camera.visible().expand(20. / self.camera.zoom);
         let wire_view = view.expand(96. / self.camera.zoom);
-        let query = |offset: Pt| {
-            (
-                self.scene.cards.query(view.translated(offset)),
-                self.scene.wires.query(wire_view.translated(offset)),
-            )
-        };
-        // Query the stationary and moving parts in their original coordinates.
-        // Only wires crossing the selection can change shape during a move.
-        let (mut cards, mut wires) = match &self.gesture {
-            Some(Gesture::Move {
-                nodes,
-                delta,
-                crossing,
-                ..
-            }) if *delta != Pt::default() => {
-                let (mut cards, mut wires) = query(*delta * -1.);
-                if nodes.len() == self.scene.nodes.len() {
-                    return (cards, wires);
-                }
-                let (fixed_cards, fixed_wires) = query(Pt::default());
-                cards.extend(fixed_cards);
-                wires.extend(fixed_wires);
-                wires.extend_from_slice(crossing);
-                (cards, wires)
-            }
-            Some(Gesture::Resize { node, .. }) => {
-                let (mut cards, mut wires) = query(Pt::default());
-                cards.push(*node);
-                wires.extend_from_slice(&self.scene.incident[*node]);
-                (cards, wires)
-            }
-            _ => return query(Pt::default()),
-        };
-        cards.sort_unstable();
-        cards.dedup();
-        cards.retain(|&i| self.rect(i).intersects(view));
-        wires.sort_unstable();
-        wires.dedup();
-        wires.retain(|&i| {
-            self.curve(i)
-                .is_some_and(|c| c.bounds().intersects(wire_view))
-        });
-        (cards, wires)
+        self.scene.visible(view, wire_view, self.gesture.as_ref())
     }
 
     pub(super) fn frame(
@@ -102,7 +60,7 @@ impl Board {
         if self.camera.size != size {
             self.camera.size = size;
             if self.initial_fit && size.x > 0. && size.y > 0. && self.ready() {
-                self.camera.fit(self.scene.cards.bounds(), true);
+                self.camera.fit(self.scene.cards().bounds(), true);
                 self.initial_fit = false;
             }
             cx.on_next_frame(w, |_, _, cx| cx.notify());
@@ -123,7 +81,7 @@ impl Board {
             let keys = cards
                 .iter()
                 .rev()
-                .filter_map(|&i| Key::of(&self.scene.nodes[i]))
+                .filter_map(|&i| Key::of(&self.scene.nodes()[i]))
                 .collect();
             self.assets.request(keys, &self.scope, w, cx);
         }
@@ -148,7 +106,7 @@ impl Board {
             let mut first = 0;
             // Group backgrounds at the bottom of the stack sit below wires.
             for &i in &frame.cards {
-                if !self.scene.nodes[i].group() {
+                if !self.scene.nodes()[i].group() {
                     break;
                 }
                 painter.card(self, i, &frame, w, cx);
@@ -164,7 +122,7 @@ impl Board {
                 if !frame.detailed && (curve.0[3] - curve.0[0]).length() * self.camera.zoom < 3. {
                     continue;
                 }
-                let edge = &self.scene.edges[i];
+                let edge = &self.scene.edges()[i];
                 let selected = self.edge == Some(i) || self.hover == Hit::Wire(i);
                 let color = if selected {
                     self.palette.accent
@@ -233,7 +191,7 @@ impl Board {
                     |(j, s)| (self.rect(j).anchor(s), s),
                 );
                 let arrows=original.map_or([false,true],|(i,moving,_)|{
-                    let mut arrows=self.scene.edges[i].arrows();
+                    let mut arrows=self.scene.edges()[i].arrows();
                     if moving==Endpoint::From {arrows.reverse();}
                     arrows
                 });

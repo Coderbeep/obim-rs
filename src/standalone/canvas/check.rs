@@ -8,6 +8,9 @@ const BOARD: &str = include_str!("../../../tests/data/canvas-merge.json");
 fn inspect<R>(t: &mut Check, f: impl FnOnce(&Board) -> R) -> R {
     t.update(|app, _, cx| {
         let board = app.canvases.panes[&app.editor.entity_id()].read(cx);
+        if board.ready() {
+            assert!(board.scene.is_current(&board.snapshot(cx)));
+        }
         f(board)
     })
 }
@@ -80,7 +83,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     t.key("t");
     inspect(&mut t, |b| {
         assert!(b.editing.is_some());
-        assert_eq!(b.scene.nodes.len(), 1);
+        assert_eq!(b.scene.nodes().len(), 1);
     });
     paste(&mut t, "## Clear night\n\nTry a **longer** exposure.");
     paste(&mut t, " 🌙");
@@ -89,7 +92,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     inspect(&mut t, |b| {
         assert!(b.editing.is_none());
         assert!(
-            b.scene.nodes[0]
+            b.scene.nodes()[0]
                 .editable()
                 .unwrap()
                 .1
@@ -98,7 +101,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     });
     t.key("cmd-z");
     assert_eq!(
-        Scene::parse(&text(&mut t)).unwrap().nodes[0]
+        Scene::parse(&text(&mut t)).unwrap().nodes()[0]
             .editable()
             .unwrap()
             .1,
@@ -107,13 +110,13 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     t.key("cmd-z");
     assert_eq!(text(&mut t), EMPTY);
     t.key("cmd-shift-z");
-    assert_eq!(inspect(&mut t, |b| b.scene.nodes.len()), 1);
+    assert_eq!(inspect(&mut t, |b| b.scene.nodes().len()), 1);
     t.key("cmd-z");
     let position = inspect(&mut t, |b| viewport(b, pt(-100., -60.)));
     double_click(&mut t, position);
     inspect(&mut t, |b| {
         assert!(b.editing.is_some());
-        assert_eq!(b.scene.nodes[0].rect.center(), pt(-100., -60.));
+        assert_eq!(b.scene.nodes()[0].rect.center(), pt(-100., -60.));
     });
     t.key("escape");
     t.key("cmd-z");
@@ -123,8 +126,8 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     assert_eq!(text(&mut t), EMPTY);
     t.release_at(position);
     inspect(&mut t, |b| {
-        assert_eq!(b.scene.nodes[0].file(), Some("field-notes.md"));
-        assert_eq!(b.scene.nodes[0].rect.center(), pt(-100., -60.));
+        assert_eq!(b.scene.nodes()[0].file(), Some("field-notes.md"));
+        assert_eq!(b.scene.nodes()[0].rect.center(), pt(-100., -60.));
     });
     t.key("cmd-z");
     let incoming = tempfile::tempdir().unwrap();
@@ -145,7 +148,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     t.draw();
     inspect(&mut t, |b| {
         assert_eq!(
-            b.scene.nodes.first().and_then(Node::file),
+            b.scene.nodes().first().and_then(Node::file),
             Some("External.svg"),
             "Finder import failed, notice {:?}",
             b.notice
@@ -160,7 +163,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     assert_eq!(fs::read_to_string(&source).unwrap(), image);
     paste(&mut t, "https://example.org/sky");
     inspect(&mut t, |b| {
-        assert!(matches!(b.scene.nodes[0].content, Content::Link(_)))
+        assert!(matches!(b.scene.nodes()[0].content, Content::Link(_)))
     });
     t.key("cmd-z");
     t.row("Orion.canvas");
@@ -182,10 +185,10 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     t.key("f");
     inspect(&mut t, |b| {
         assert!(b.ready());
-        assert_eq!(b.scene.nodes.len(), 6);
-        assert_eq!(b.scene.edges.len(), 3);
+        assert_eq!(b.scene.nodes().len(), 6);
+        assert_eq!(b.scene.edges().len(), 3);
         for i in [1, 2, 3] {
-            let key = Key::of(&b.scene.nodes[i]).unwrap();
+            let key = Key::of(&b.scene.nodes()[i]).unwrap();
             match b.assets.get(&key) {
                 Some(assets::Asset::Image(_, Some(0xffffff))) if i == 2 => {}
                 Some(assets::Asset::Image(_, None)) if i == 3 => {}
@@ -237,7 +240,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
         let Some(Gesture::Move { crossing, .. }) = &b.gesture else {
             panic!("expected a card drag")
         };
-        assert_eq!(crossing, &b.scene.incident[1]);
+        assert_eq!(crossing, b.scene.incident(1));
         assert_eq!(b.visible().1, vec![0, 1, 2]);
     });
     assert_eq!(text(&mut t), BOARD);
@@ -283,14 +286,14 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     assert_eq!(text(&mut t), BOARD);
     t.drag(a, b);
     inspect(&mut t, |b| {
-        assert_eq!(b.scene.nodes[1].rect.min, pt(-416., -214.))
+        assert_eq!(b.scene.nodes()[1].rect.min, pt(-416., -214.))
     });
     t.capture("canvas-selection.png");
     let handle = screen(&mut t, -64., 12.);
     let end = screen(&mut t, -44., 24.);
     t.drag(handle, end);
     inspect(&mut t, |b| {
-        assert_eq!(b.scene.nodes[1].rect.size(), pt(372., 238.))
+        assert_eq!(b.scene.nodes()[1].rect.size(), pt(372., 238.))
     });
     for _ in 0..2 {
         t.key("cmd-z");
@@ -300,15 +303,15 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     let end = screen(&mut t, 155., -202.);
     t.drag(group, end);
     inspect(&mut t, |b| {
-        assert_eq!(b.scene.nodes[0].rect.min, pt(59., -223.));
-        assert_eq!(b.scene.nodes[3].rect.min, pt(85., -169.));
-        assert_eq!(b.scene.nodes[2].rect.min, pt(-448., 62.));
+        assert_eq!(b.scene.nodes()[0].rect.min, pt(59., -223.));
+        assert_eq!(b.scene.nodes()[3].rect.min, pt(85., -169.));
+        assert_eq!(b.scene.nodes()[2].rect.min, pt(-448., 62.));
     });
     t.key("cmd-c");
     t.key("cmd-v");
-    inspect(&mut t, |b| assert_eq!(b.scene.nodes.len(), 10));
+    inspect(&mut t, |b| assert_eq!(b.scene.nodes().len(), 10));
     t.key("backspace");
-    inspect(&mut t, |b| assert_eq!(b.scene.nodes.len(), 6));
+    inspect(&mut t, |b| assert_eq!(b.scene.nodes().len(), 6));
     for _ in 0..3 {
         t.key("cmd-z");
     }
@@ -326,21 +329,21 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     paste(&mut t, "Track");
     t.key("enter");
     assert_eq!(
-        inspect(&mut t, |b| b.scene.edges[3].label.clone()).as_deref(),
+        inspect(&mut t, |b| b.scene.edges()[3].label.clone()).as_deref(),
         Some("Track")
     );
     t.key("cmd-s");
     let saved = fs::read_to_string(root.join("Orion.canvas")).unwrap();
     assert_eq!(saved, text(&mut t));
-    assert_eq!(Scene::parse(&saved).unwrap().edges.len(), 4);
+    assert_eq!(Scene::parse(&saved).unwrap().edges().len(), 4);
     let endpoint = inspect(&mut t, |b| viewport(b, b.curve(3).unwrap().0[3]));
     let new_target = screen(&mut t, 241., 113.);
     t.drag(endpoint, new_target);
     inspect(&mut t, |b| {
         assert_eq!(b.scene.endpoints(3), Some((3, 5)));
-        assert_eq!(b.scene.edges[3].label.as_deref(), Some("Track"));
-        assert!(!b.scene.incident[4].contains(&3));
-        assert!(b.scene.incident[5].contains(&3));
+        assert_eq!(b.scene.edges()[3].label.as_deref(), Some("Track"));
+        assert!(!b.scene.incident(4).contains(&3));
+        assert!(b.scene.incident(5).contains(&3));
     });
     t.key("cmd-z");
     assert_eq!(text(&mut t), saved);
@@ -392,7 +395,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     t.draw();
     t.draw();
     inspect(&mut t, |b| {
-        let k = Key::of(&b.scene.nodes[1]).unwrap();
+        let k = Key::of(&b.scene.nodes()[1]).unwrap();
         let Some(assets::Asset::Note(note)) = b.assets.get(&k) else {
             panic!("missing live note")
         };
@@ -416,7 +419,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
         fs::read_to_string(root.join("Ideas.canvas")).unwrap(),
         EMPTY
     );
-    assert!(inspect(&mut t, |b| b.ready() && b.scene.nodes.is_empty()));
+    assert!(inspect(&mut t, |b| b.ready() && b.scene.nodes().is_empty()));
     let mut compact = Check::new(output, 440., 600.);
     compact.choose(&root);
     compact.row("Orion.canvas");
@@ -464,8 +467,8 @@ fn scale() {
     let opened = open.elapsed();
     inspect(&mut host, |b| {
         assert!(b.ready());
-        assert_eq!(b.scene.nodes.len(), 10_000);
-        assert_eq!(b.scene.edges.len(), 9_900);
+        assert_eq!(b.scene.nodes().len(), 10_000);
+        assert_eq!(b.scene.edges().len(), 9_900);
     });
     host.key("0");
     let position = inspect(&mut host, |b| b.bounds.center());
@@ -480,12 +483,12 @@ fn scale() {
     let elapsed = start.elapsed();
     inspect(&mut host, |b| {
         let query = b.camera.visible().expand(20.);
-        let n = b.scene.cards.query(query).len();
-        let e = b.scene.wires.query(query).len();
+        let n = b.scene.cards().query(query).len();
+        let e = b.scene.wires().query(query).len();
         assert!((1..30).contains(&n) && e < 30);
         assert_eq!(b.camera.zoom, 1.);
         assert!(
-            (b.camera.center.x - b.scene.cards.bounds().unwrap().center().x - 98. * 24.).abs()
+            (b.camera.center.x - b.scene.cards().bounds().unwrap().center().x - 98. * 24.).abs()
                 < 1e-5
         );
         println!(
@@ -496,9 +499,9 @@ fn scale() {
     let down = inspect(&mut host, |b| {
         let i = b
             .scene
-            .cards
+            .cards()
             .query(Rect::centered(b.camera.center, pt(130., 120.)))[0];
-        viewport(b, b.scene.nodes[i].rect.center())
+        viewport(b, b.scene.nodes()[i].rect.center())
     });
     host.event(PlatformInput::MouseDown(MouseDownEvent {
         position: down,
@@ -530,7 +533,7 @@ fn scale() {
         assert!(crossing.is_empty());
         let (cards, wires) = b.visible();
         let view = b.camera.visible().expand(20.);
-        let expected = (0..b.scene.nodes.len())
+        let expected = (0..b.scene.nodes().len())
             .filter(|&i| b.rect(i).intersects(view))
             .collect::<Vec<_>>();
         assert_eq!(cards, expected);
@@ -554,7 +557,7 @@ fn scale() {
         let Some(Item::Node(i)) = b.primary() else {
             panic!("expected a single selected card")
         };
-        assert_eq!(b.scene.incident[i].len(), 2);
+        assert_eq!(b.scene.incident(i).len(), 2);
         i
     });
     let start = Instant::now();
@@ -562,7 +565,7 @@ fn scale() {
     let moved = start.elapsed();
     inspect(&mut host, |b| {
         assert_eq!(
-            b.scene.nodes[node].rect.min.x,
+            b.scene.nodes()[node].rect.min.x,
             (node % 100) as f64 * 360. + 10.
         )
     });
@@ -571,9 +574,9 @@ fn scale() {
     let deleted = start.elapsed();
     inspect(&mut host, |b| {
         assert!(b.ready());
-        assert_eq!(b.scene.nodes.len(), 9_999);
-        assert_eq!(b.scene.edges.len(), 9_898);
-        assert!(!b.scene.ids.contains_key(&node.to_string()));
+        assert_eq!(b.scene.nodes().len(), 9_999);
+        assert_eq!(b.scene.edges().len(), 9_898);
+        assert!(b.scene.node_index(&node.to_string()).is_none());
     });
     println!(
         "10,000-card board, nudge one card {moved:?}, delete it and two connections {deleted:?}"

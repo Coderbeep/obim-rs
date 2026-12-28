@@ -3,35 +3,30 @@
 //! state, undo history, watcher, recovery and autosave stay with the host.
 mod assets;
 pub(in crate::standalone) mod drawing;
-mod edits;
 mod find;
-pub(in crate::standalone) use edits::repair;
+pub(in crate::standalone) use obim_canvas::{EMPTY, repair, valid};
 #[cfg(feature = "markdown-check")]
 pub(in crate::standalone) mod check;
-mod geometry;
 mod host;
 mod input;
-mod model;
 mod paint;
 #[cfg(test)]
 mod tests;
-mod text;
 mod view;
 
 use super::*;
 use assets::{Cache, Key, Scope};
-use geometry::*;
-use input::{Endpoint, Gesture, Hit};
-use model::{Content, Item, Node, Scene};
-use obim_native_editor::{Edit, GroupId, HistoryGroup, Revision, Snapshot};
-use serde_json::{Value, json};
+use input::Hit;
+use obim_canvas::{
+    Content, Endpoint, Field, Gesture, Item, NewCard, Node, Plan, Scene, geometry::*, same_source,
+    text,
+};
+use obim_native_editor::{GroupId, HistoryGroup, Snapshot};
 use std::collections::{HashMap, HashSet};
 use ui::Palette;
 
-pub(super) const EMPTY: &str = "{\n  \"nodes\": [],\n  \"edges\": []\n}\n";
-
-pub(super) fn valid(text: &str) -> bool {
-    Scene::parse(text).is_ok()
+fn new_id() -> String {
+    uuid::Uuid::new_v4().simple().to_string()[..16].to_owned()
 }
 
 #[derive(Default)]
@@ -80,7 +75,7 @@ impl Views {
 
 struct Editing {
     item: Item,
-    property: &'static str,
+    property: Field,
     field: Entity<PlainTextEditor>,
     _subscription: Subscription,
 }
@@ -91,7 +86,7 @@ struct Board {
     scope: Scope,
     assets: Cache,
     scene: Scene,
-    revision: Option<Revision>,
+    observed: Option<Snapshot>,
     parse: Option<Task<()>>,
     load_error: Option<String>,
     source: bool,
@@ -147,7 +142,7 @@ impl Board {
             palette,
             assets: Cache::default(),
             scene: Scene::default(),
-            revision: None,
+            observed: None,
             parse: None,
             load_error: None,
             source: false,
@@ -178,14 +173,14 @@ impl Board {
     }
 
     fn ready(&self) -> bool {
-        !self.source && self.revision.is_some() && self.parse.is_none() && self.load_error.is_none()
+        !self.source && self.observed.is_some() && self.parse.is_none() && self.load_error.is_none()
     }
 
     fn writable(&self, cx: &App) -> bool {
         self.ready()
             && !self.blocked
             && !self.owner.read(cx).input.session.is_read_only()
-            && self.revision == Some(self.snapshot(cx).revision)
+            && self.scene.is_current(&self.snapshot(cx))
     }
 
     fn focus(&self, w: &mut Window, cx: &mut App) {
@@ -210,17 +205,14 @@ impl Board {
             self.selection_bounds()
                 .or_else(|| self.edge.and_then(|i| self.curve(i)).map(|c| c.bounds()))
         } else {
-            self.scene.cards.bounds()
+            self.scene.cards().bounds()
         };
         self.camera.fit(bounds, false);
         self.hover = Hit::Blank;
     }
 
     fn selection_bounds(&self) -> Option<Rect> {
-        self.selected
-            .iter()
-            .map(|&i| self.scene.nodes[i].rect)
-            .reduce(Rect::union)
+        self.scene.selection_bounds(&self.selected)
     }
 
     fn sync(&mut self, w: &mut Window, cx: &mut Context<Self>) {
@@ -228,13 +220,17 @@ impl Board {
             return;
         }
         let snapshot = self.snapshot(cx);
-        if Some(snapshot.revision) == self.revision {
+        if self
+            .observed
+            .as_ref()
+            .is_some_and(|s| same_source(s, &snapshot))
+        {
             return;
         }
         self.finish_edit(w, cx);
         self.deselect();
         self.parse = None;
-        self.revision = Some(snapshot.revision);
+        self.observed = Some(snapshot.clone());
         if snapshot.len_bytes() as u64 > media::TEXT_LIMIT {
             self.receive(Err(
                 "This board is larger than the editor’s 10 MiB limit.".into()
@@ -242,14 +238,19 @@ impl Board {
         } else if snapshot.len_bytes() > 128 * 1024 {
             self.scene = Scene::default();
             self.load_error = None;
-            let revision = snapshot.revision;
+            let requested = snapshot.clone();
             let load = cx
                 .background_executor()
-                .spawn(async move { Scene::parse(&snapshot.text().to_string()) });
+                .spawn(async move { Scene::from_snapshot(snapshot) });
             self.parse = Some(cx.spawn(async move |entity, cx| {
                 let result = load.await;
                 let _ = entity.update(cx, |board, cx| {
-                    if board.revision == Some(revision) && board.snapshot(cx).revision == revision {
+                    if board
+                        .observed
+                        .as_ref()
+                        .is_some_and(|s| same_source(s, &requested))
+                        && same_source(&board.snapshot(cx), &requested)
+                    {
                         board.parse = None;
                         board.receive(result);
                         cx.notify();
@@ -257,7 +258,7 @@ impl Board {
                 });
             }));
         } else {
-            self.receive(Scene::parse(&snapshot.text().to_string()));
+            self.receive(Scene::from_snapshot(snapshot));
         }
     }
 
@@ -267,7 +268,7 @@ impl Board {
                 self.scene = scene;
                 self.load_error = None;
                 if self.initial_fit && self.camera.size.x > 0. {
-                    self.camera.fit(self.scene.cards.bounds(), true);
+                    self.camera.fit(self.scene.cards().bounds(), true);
                     self.initial_fit = false;
                 }
             }
@@ -278,28 +279,36 @@ impl Board {
         }
     }
 
-    fn commit(&mut self, edits: Vec<Edit>, group: HistoryGroup, cx: &mut Context<Self>) -> bool {
-        if edits.is_empty() || !self.writable(cx) {
+    fn commit(
+        &mut self,
+        plan: Result<Plan, String>,
+        group: HistoryGroup,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        if !self.writable(cx) {
             return false;
         }
-        let snapshot = self.snapshot(cx);
-        let mut size = snapshot.len_bytes() as i64;
-        for edit in &edits {
-            size += edit.insert.len() as i64 - (edit.range.end.0 - edit.range.start.0) as i64;
-        }
-        if size > media::TEXT_LIMIT as i64 {
+        let plan = match plan {
+            Ok(plan) if plan.is_empty() => return false,
+            Ok(plan) => plan,
+            Err(error) => {
+                self.notice = Some(error);
+                cx.notify();
+                return false;
+            }
+        };
+        if plan.len_after() as u64 > media::TEXT_LIMIT {
             self.notice = Some("The change would exceed the 10 MiB board limit.".into());
             cx.notify();
             return false;
         }
         let result = self.owner.update(cx, |e, cx| {
-            e.apply_host_batch(snapshot.revision, edits, group, cx)?;
-            Ok::<_, obim_native_editor::EditorError>(e.input.session.snapshot().revision)
+            e.apply_host_command(|session| plan.apply(&mut self.scene, session, group), cx)
         });
         cx.notify();
         match result {
-            Ok(revision) => {
-                self.revision = Some(revision);
+            Ok(()) => {
+                self.observed = Some(self.snapshot(cx));
                 self.notice = None;
                 true
             }
@@ -310,31 +319,6 @@ impl Board {
         }
     }
 
-    fn change(
-        &mut self,
-        updates: impl IntoIterator<Item = (Item, Value)>,
-        group: HistoryGroup,
-        cx: &mut Context<Self>,
-    ) -> bool {
-        if !self.writable(cx) {
-            return false;
-        }
-        let mut patch = match self.scene.patch(&self.snapshot(cx), updates) {
-            Ok(patch) => patch,
-            Err(error) => {
-                self.notice = Some(error);
-                cx.notify();
-                return false;
-            }
-        };
-        let edits = std::mem::take(&mut patch.edits);
-        if !self.commit(edits, group, cx) {
-            return false;
-        }
-        patch.update(&mut self.scene);
-        true
-    }
-
     fn add(
         &mut self,
         nodes: Vec<String>,
@@ -342,32 +326,14 @@ impl Board {
         behind: bool,
         cx: &mut Context<Self>,
     ) -> bool {
-        let start = if behind { 0 } else { self.scene.nodes.len() };
-        let extra = match self.scene.additions(&nodes, &edges) {
-            Ok(extra) => extra,
-            Err(error) => {
-                self.notice = Some(error);
-                cx.notify();
-                return false;
-            }
-        };
-        let edits = self
-            .scene
-            .insert(self.snapshot(cx).len_bytes(), &nodes, &edges, behind);
-        if !self.commit(edits, HistoryGroup::Isolated, cx) {
+        let start = if behind { 0 } else { self.scene.nodes().len() };
+        let count = nodes.len();
+        let plan = self.scene.plan_insert(nodes, edges, behind);
+        if !self.commit(plan, HistoryGroup::Isolated, cx) {
             return false;
         }
         self.deselect();
-        if !self.scene.integrate(extra, behind) {
-            self.receive(Scene::parse(&self.snapshot(cx).text().to_string()));
-            if !self.ready() {
-                return false;
-            }
-        }
-        self.selected.extend(start..start + nodes.len());
-        if nodes.is_empty() && !edges.is_empty() {
-            self.edge = self.scene.edges.len().checked_sub(1);
-        }
+        self.selected.extend(start..start + count);
         true
     }
 
@@ -375,14 +341,9 @@ impl Board {
         if !self.writable(cx) || self.selected.is_empty() && self.edge.is_none() {
             return;
         }
-        let edits = self.scene.remove(&self.selected, self.edge);
-        let cuts = edits
-            .iter()
-            .map(|e| e.range.start.0..e.range.end.0)
-            .collect::<Vec<_>>();
-        if self.commit(edits, HistoryGroup::Isolated, cx) {
+        let plan = self.scene.plan_delete(&self.selected, self.edge);
+        if self.commit(plan, HistoryGroup::Isolated, cx) {
             self.deselect();
-            self.scene.prune(&cuts);
         }
     }
 
@@ -390,42 +351,34 @@ impl Board {
         if !self.writable(cx) {
             return;
         }
-        let Some((edit, order)) = self
-            .scene
-            .reorder(&self.snapshot(cx), &self.selected, front)
-        else {
-            return;
-        };
+        let plan = self.scene.plan_reorder(&self.selected, front);
         let selected = self
             .selected
             .iter()
-            .map(|&i| self.scene.nodes[i].id.clone())
+            .filter_map(|&i| self.scene.nodes().get(i).map(|n| n.id.clone()))
             .collect::<Vec<_>>();
-        if self.commit(vec![edit], HistoryGroup::Isolated, cx) {
+        if self.commit(plan, HistoryGroup::Isolated, cx) {
             self.deselect();
-            self.scene.restack(order);
-            self.selected.extend(
-                selected
-                    .iter()
-                    .filter_map(|id| self.scene.ids.get(id).copied()),
-            );
+            self.selected
+                .extend(selected.iter().filter_map(|id| self.scene.node_index(id)));
         }
     }
 
     fn new_card(&mut self, kind: &str, at: Pt, w: &mut Window, cx: &mut Context<Self>) {
         self.finish_edit(w, cx);
-        let (rect, data) = match kind {
+        let (rect, card, color) = match kind {
             "group" => (
                 self.selection_bounds()
                     .map(|r| Rect::new(r.min - pt(28., 62.), r.max + pt(28., 28.)))
                     .unwrap_or_else(|| Rect::centered(at, pt(480., 320.))),
-                json!({"label":"Group","color":"5"}),
+                NewCard::Group("Group"),
+                Some("5"),
             ),
-            "link" => (Rect::centered(at, pt(320., 120.)), json!({"url":""})),
-            _ => (Rect::centered(at, pt(300., 180.)), json!({"text":""})),
+            "link" => (Rect::centered(at, pt(320., 120.)), NewCard::Link(""), None),
+            _ => (Rect::centered(at, pt(300., 180.)), NewCard::Text(""), None),
         };
         if self.add(
-            vec![edits::card(rect, kind, data).to_string()],
+            vec![card.row(new_id(), rect, color)],
             Vec::new(),
             kind == "group",
             cx,
@@ -443,7 +396,9 @@ impl Board {
             }
             let center = at + pt((i % columns) as f64 * 360., (i / columns) as f64 * 280.);
             let rect = Rect::centered(center, pt(328., 244.));
-            cards.push(edits::card(rect, "file", json!({"file":path})).to_string());
+            if let Some(path) = path.to_str() {
+                cards.push(NewCard::File(path).row(new_id(), rect, None));
+            }
         }
         if !cards.is_empty() {
             self.add(cards, Vec::new(), false, cx);
@@ -460,7 +415,7 @@ impl Board {
 
     fn activate(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if let Some(Item::Node(i)) = self.primary() {
-            let node = &self.scene.nodes[i];
+            let node = &self.scene.nodes()[i];
             match &node.content {
                 Content::File { .. } => {
                     let key = Key::of(node).unwrap();
@@ -490,21 +445,12 @@ impl Board {
         let Some(item) = self.primary() else {
             return;
         };
-        let (property, value) = match item {
-            Item::Node(i) => {
-                let Some(editable) = self.scene.nodes[i].editable() else {
-                    return;
-                };
-                editable
-            }
-            Item::Edge(i) => (
-                "label",
-                self.scene.edges[i].label.as_deref().unwrap_or_default(),
-            ),
+        let Some((property, value)) = self.scene.editable(item) else {
+            return;
         };
         let dark = Some(self.palette.dark());
         let field = cx.new(|cx| {
-            if property == "text" {
+            if property == Field::Text {
                 let mut editor = PlainTextEditor::markdown(
                     Session::new("canvas-text".into(), value),
                     None,
@@ -517,7 +463,7 @@ impl Board {
                 let _ = editor.input.select(value.len(), false);
                 editor
             } else {
-                let (name, hint) = if property == "url" {
+                let (name, hint) = if property == Field::Url {
                     ("Link address", "https://")
                 } else {
                     ("Label", "Label")
@@ -539,7 +485,7 @@ impl Board {
                 last = revision;
                 let next = field.read(cx).input.text();
                 let group = HistoryGroup::Continue(GroupId(field.entity_id().as_u64()));
-                board.change([(item, json!({(property):next}))], group, cx);
+                board.commit(board.scene.plan_text(item, &next), group, cx);
             }
             if !field.read(cx).has_focus(w) && !field.read(cx).context_menu_open(cx) {
                 board.finish_edit(w, cx);

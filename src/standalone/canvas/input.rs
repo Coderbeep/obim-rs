@@ -6,12 +6,6 @@ use host::Import;
 const CLIP: &str = "com.obim.canvas.selection.v1";
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub(super) enum Endpoint {
-    From,
-    To,
-}
-
-#[derive(Clone, Copy, PartialEq, Debug)]
 pub(super) enum Hit {
     Blank,
     Card(usize),
@@ -19,40 +13,6 @@ pub(super) enum Hit {
     Endpoint(usize, Endpoint),
     Corner(usize, Pt),
     Port(usize, Side),
-}
-
-pub(super) enum Gesture {
-    Pan {
-        start: Pt,
-        center: Pt,
-    },
-    Box {
-        start: Pt,
-        end: Pt,
-        original: HashSet<usize>,
-    },
-    Move {
-        start: Pt,
-        nodes: HashSet<usize>,
-        crossing: Vec<usize>,
-        delta: Pt,
-        duplicate: bool,
-    },
-    Resize {
-        start: Pt,
-        node: usize,
-        handle: Pt,
-        rect: Rect,
-    },
-    Connect {
-        node: usize,
-        side: Side,
-        // A selected wire can move either end without losing its label,
-        // arrowheads, ID, custom color or plugin metadata.
-        original: Option<(usize, Endpoint, Pt)>,
-        end: Pt,
-        target: Option<(usize, Side)>,
-    },
 }
 
 impl Board {
@@ -73,17 +33,13 @@ impl Board {
     }
 
     pub(super) fn rect(&self, i: usize) -> Rect {
-        let r = self.scene.nodes[i].rect;
-        match &self.gesture {
-            Some(Gesture::Move { nodes, delta, .. }) if nodes.contains(&i) => r.translated(*delta),
-            Some(Gesture::Resize { node, rect, .. }) if *node == i => *rect,
-            _ => r,
-        }
+        self.scene
+            .preview_rect(i, self.gesture.as_ref())
+            .expect("visible canvas card")
     }
 
     pub(super) fn curve(&self, i: usize) -> Option<Curve> {
-        let (a, b) = self.scene.endpoints(i)?;
-        Some(self.scene.edges[i].curve(self.rect(a), self.rect(b)))
+        self.scene.preview_curve(i, self.gesture.as_ref())
     }
 
     pub(super) fn handles(&self) -> Option<usize> {
@@ -93,17 +49,6 @@ impl Board {
         let i = *self.selected.iter().next()?;
         let size = self.rect(i).size() * self.camera.zoom;
         (size.x >= 32. && size.y >= 32.).then_some(i)
-    }
-
-    fn target(&self, p: Pt, except: usize) -> Option<(usize, Side)> {
-        let radius = 12. / self.camera.zoom;
-        self.scene
-            .cards
-            .query(Rect::new(p, p).expand(radius))
-            .into_iter()
-            .rev()
-            .find(|&i| i != except)
-            .map(|i| (i, self.scene.nodes[i].rect.side_toward(p)))
     }
 
     pub(super) fn hit(&self, p: Pt) -> Hit {
@@ -133,12 +78,12 @@ impl Board {
         let query = Rect::new(p, p);
         for i in self
             .scene
-            .cards
+            .cards()
             .query(query.expand(radius))
             .into_iter()
             .rev()
         {
-            let node = &self.scene.nodes[i];
+            let node = &self.scene.nodes()[i];
             let r = node.rect;
             if r.size().x > 6. * radius && r.size().y > 6. * radius {
                 for side in Side::ALL {
@@ -158,7 +103,7 @@ impl Board {
         let z = self.camera.zoom;
         for i in self
             .scene
-            .wires
+            .wires()
             .query(query.expand(100. / z))
             .into_iter()
             .rev()
@@ -211,7 +156,7 @@ impl Board {
                         start: at,
                         node: i,
                         handle,
-                        rect: self.scene.nodes[i].rect,
+                        rect: self.scene.nodes()[i].rect,
                     });
                 }
                 Hit::Port(i, side) if writable => {
@@ -226,7 +171,7 @@ impl Board {
                 }
                 Hit::Endpoint(i, end) if writable => {
                     if let Some((a, b)) = self.scene.endpoints(i) {
-                        let (from, to) = self.scene.edges[i].sides(self.rect(a), self.rect(b));
+                        let (from, to) = self.scene.edges()[i].sides(self.rect(a), self.rect(b));
                         let (node, side) = match end {
                             Endpoint::From => (b, to),
                             Endpoint::To => (a, from),
@@ -253,14 +198,8 @@ impl Board {
                     if e.click_count >= 2 || e.modifiers.platform {
                         self.activate(w, cx);
                     } else if writable {
-                        let nodes = self.scene.with_contents(&self.selected);
-                        self.gesture = Some(Gesture::Move {
-                            start: at,
-                            crossing: self.scene.crossing(&nodes),
-                            nodes,
-                            delta: Pt::default(),
-                            duplicate: e.modifiers.alt,
-                        });
+                        self.gesture =
+                            Some(self.scene.begin_move(at, &self.selected, e.modifiers.alt));
                     }
                 }
                 Hit::Wire(i) | Hit::Endpoint(i, _) => {
@@ -297,59 +236,15 @@ impl Board {
 
     fn drag(&mut self, position: Point<Pixels>, shift: bool) {
         let local = self.local(position);
-        let p = self.camera.world(local);
-        let Some(mut action) = self.gesture.take() else {
-            return;
-        };
-        match &mut action {
-            Gesture::Pan { start, center } => {
-                self.camera.center = *center - (local - *start) / self.camera.zoom
-            }
-            Gesture::Box {
-                start,
-                end,
-                original,
-            } => {
-                *end = p;
-                self.selected.clone_from(original);
-                self.selected
-                    .extend(self.scene.cards.query(Rect::new(*start, p)));
-            }
-            Gesture::Move { start, delta, .. } => {
-                let mut d = p - *start;
-                if d.length() * self.camera.zoom < 2. {
-                    d = Pt::default();
-                }
-                if shift {
-                    if d.x.abs() >= d.y.abs() {
-                        d.y = 0.;
-                    } else {
-                        d.x = 0.;
-                    }
-                }
-                *delta = d.round();
-            }
-            Gesture::Resize {
-                node,
-                start,
-                handle,
-                rect,
-            } => {
-                let old = self.scene.nodes[*node].rect;
-                *rect = if (p - *start).length() * self.camera.zoom < 2. {
-                    old
-                } else {
-                    old.resized(*handle, p - *start, shift)
-                };
-            }
-            Gesture::Connect {
-                node, end, target, ..
-            } => {
-                *end = p;
-                *target = self.target(p, *node);
-            }
+        if let Some(action) = &mut self.gesture {
+            action.drag(
+                &self.scene,
+                &mut self.camera,
+                &mut self.selected,
+                local,
+                shift,
+            );
         }
-        self.gesture = Some(action);
     }
 
     // Start the timer only after a drag reaches an edge. Holding the pointer
@@ -421,19 +316,18 @@ impl Board {
                 ..
             }) if delta != Pt::default() => {
                 if duplicate {
-                    let center = nodes
-                        .iter()
-                        .map(|&i| self.scene.nodes[i].rect)
-                        .reduce(Rect::union)
+                    let center = self
+                        .scene
+                        .selection_bounds(&nodes)
                         .map(|r| r.center() + delta);
                     self.duplicate(&nodes, center, cx);
                 } else {
                     self.move_nodes(nodes, delta, cx);
                 }
             }
-            Some(Gesture::Resize { node, rect, .. }) if self.scene.nodes[node].rect != rect => {
-                self.change(
-                    [(Item::Node(node), edits::geometry(rect))],
+            Some(Gesture::Resize { node, rect, .. }) if self.scene.nodes()[node].rect != rect => {
+                self.commit(
+                    self.scene.plan_resize(node, rect),
                     HistoryGroup::Isolated,
                     cx,
                 );
@@ -444,12 +338,8 @@ impl Board {
                 target: Some((card, side)),
                 ..
             }) if (end - start).length() * self.camera.zoom >= 2. => {
-                let id = &self.scene.nodes[card].id;
-                let fields = match endpoint {
-                    Endpoint::From => json!({"fromNode":id,"fromSide":side}),
-                    Endpoint::To => json!({"toNode":id,"toSide":side}),
-                };
-                self.change([(Item::Edge(edge), fields)], HistoryGroup::Isolated, cx);
+                let plan = self.scene.plan_reconnect(edge, endpoint, (card, side));
+                self.commit(plan, HistoryGroup::Isolated, cx);
             }
             Some(Gesture::Connect {
                 original: None,
@@ -458,9 +348,11 @@ impl Board {
                 target: Some((other, to)),
                 ..
             }) => {
-                let edge = json!({"id":edits::id(),"fromNode":self.scene.nodes[node].id,"toNode":self.scene.nodes[other].id,
-                    "fromSide":side,"toSide":to});
-                self.add(Vec::new(), vec![edge.to_string()], false, cx);
+                let plan = self.scene.plan_connect(new_id(), (node, side), (other, to));
+                if self.commit(plan, HistoryGroup::Isolated, cx) {
+                    self.deselect();
+                    self.edge = self.scene.edges().len().checked_sub(1);
+                }
             }
             _ => {}
         }
@@ -469,17 +361,11 @@ impl Board {
     }
 
     fn move_nodes(&mut self, nodes: HashSet<usize>, delta: Pt, cx: &mut Context<Self>) {
-        let changes = nodes
-            .into_iter()
-            .map(|i| {
-                let p = self.scene.nodes[i].rect.min + delta;
-                (
-                    Item::Node(i),
-                    json!({"x":p.x.round() as i64,"y":p.y.round() as i64}),
-                )
-            })
-            .collect::<Vec<_>>();
-        self.change(changes, HistoryGroup::Isolated, cx);
+        self.commit(
+            self.scene.plan_move(&nodes, delta),
+            HistoryGroup::Isolated,
+            cx,
+        );
     }
 
     pub(super) fn scroll(&mut self, e: &ScrollEvent, _: &mut Window, cx: &mut Context<Self>) {
@@ -524,44 +410,30 @@ impl Board {
     }
 
     pub(super) fn color(&mut self, value: Option<&str>, cx: &mut Context<Self>) {
-        let fields = json!({"color":value});
-        let changes = self
+        let items = self
             .selected
             .iter()
             .copied()
             .map(Item::Node)
-            .chain(self.edge.map(Item::Edge))
-            .map(|item| (item, fields.clone()))
-            .collect::<Vec<_>>();
-        self.change(changes, HistoryGroup::Isolated, cx);
+            .chain(self.edge.map(Item::Edge));
+        let plan = self.scene.plan_color(items, value);
+        self.commit(plan, HistoryGroup::Isolated, cx);
     }
 
     pub(super) fn direction(&mut self, cx: &mut Context<Self>) {
         let Some(i) = self.edge else {
             return;
         };
-        let e = &self.scene.edges[i];
-        let from = e.from_end.as_deref() == Some("arrow");
-        let to = e.to_end.as_deref() != Some("none");
-        let (a, b) = match (from, to) {
-            (false, true) => ("arrow", "arrow"),
-            (true, true) => ("arrow", "none"),
-            (true, false) => ("none", "none"),
-            (false, false) => ("none", "arrow"),
-        };
-        self.change(
-            [(Item::Edge(i), json!({"fromEnd":a,"toEnd":b}))],
-            HistoryGroup::Isolated,
-            cx,
-        );
+        self.commit(self.scene.plan_cycle_arrows(i), HistoryGroup::Isolated, cx);
     }
 
     fn duplicate(&mut self, nodes: &HashSet<usize>, at: Option<Pt>, cx: &mut Context<Self>) {
         if nodes.is_empty() || !self.writable(cx) {
             return;
         }
-        let json = self.scene.subset(&self.snapshot(cx), nodes);
-        if let Ok((cards, wires)) = edits::paste(&json, at) {
+        if let Ok(json) = self.scene.copy(nodes)
+            && let Ok((cards, wires)) = obim_canvas::paste(&json, at, new_id)
+        {
             self.add(cards, wires, false, cx);
         }
     }
@@ -579,7 +451,7 @@ impl Board {
             if data.metadata().is_some_and(|m| m == CLIP) {
                 if let Some(text) = text
                     && (text.len() as u64) <= media::TEXT_LIMIT
-                    && let Ok((cards, edges)) = edits::paste(&text, Some(at))
+                    && let Ok((cards, edges)) = obim_canvas::paste(&text, Some(at), new_id)
                 {
                     self.add(cards, edges, false, cx);
                 }
@@ -612,11 +484,11 @@ impl Board {
             let link = !plain && obim_native_editor::surface::web_link(text.trim()).is_some();
             let rect = Rect::centered(at, pt(320., if link { 120. } else { 200. }));
             let node = if link {
-                edits::card(rect, "link", json!({"url":text.trim()}))
+                NewCard::Link(text.trim())
             } else {
-                edits::card(rect, "text", json!({"text":text}))
+                NewCard::Text(&text)
             };
-            self.add(vec![node.to_string()], Vec::new(), false, cx);
+            self.add(vec![node.row(new_id(), rect, None)], Vec::new(), false, cx);
         }
     }
 
@@ -633,7 +505,7 @@ impl Board {
             if key == "cmd-enter" {
                 self.finish_edit(w, cx);
             } else if key == "cmd-v"
-                && edit.property == "text"
+                && edit.property == Field::Text
                 && let Some(data) = cx.read_from_clipboard()
                 && data.entries().iter().any(|entry| {
                     matches!(
@@ -660,7 +532,7 @@ impl Board {
             self.show_source(true, w, cx);
             return;
         }
-        if !self.ready() || self.revision != Some(self.snapshot(cx).revision) {
+        if !self.ready() || !self.scene.is_current(&self.snapshot(cx)) {
             return;
         }
         if key == "cmd-f" {
@@ -683,14 +555,16 @@ impl Board {
             }
             "cmd-a" => {
                 self.edge = None;
-                self.selected = (0..self.scene.nodes.len()).collect();
+                self.selected = (0..self.scene.nodes().len()).collect();
             }
             "cmd-d" => self.duplicate_selection(cx),
             "cmd-]" => self.reorder(true, cx),
             "cmd-[" => self.reorder(false, cx),
             "cmd-c" | "cmd-x" if !self.selected.is_empty() => {
                 let nodes = self.scene.with_contents(&self.selected);
-                let text = self.scene.subset(&self.snapshot(cx), &nodes);
+                let Ok(text) = self.scene.copy(&nodes) else {
+                    return;
+                };
                 cx.write_to_clipboard(ClipboardItem::new_string_with_metadata(text, CLIP.into()));
                 if key == "cmd-x" && self.writable(cx) {
                     self.selected = nodes;
@@ -731,7 +605,7 @@ impl Board {
             return;
         }
         if let Some(edit) = &self.editing {
-            if key == "escape" || key == "enter" && edit.property != "text" {
+            if key == "escape" || key == "enter" && edit.property != Field::Text {
                 self.finish_edit(w, cx);
                 cx.stop_propagation();
             }
@@ -768,8 +642,8 @@ impl Board {
                     );
                 }
             }
-            "tab" if !self.scene.nodes.is_empty() => {
-                let n = self.scene.nodes.len();
+            "tab" if !self.scene.nodes().is_empty() => {
+                let n = self.scene.nodes().len();
                 let next = match self.selected.iter().max() {
                     Some(i) if m.shift => (*i + n - 1) % n,
                     Some(i) => (*i + 1) % n,
@@ -781,7 +655,7 @@ impl Board {
                 if !self
                     .camera
                     .visible()
-                    .contains(self.scene.nodes[next].rect.center())
+                    .contains(self.scene.nodes()[next].rect.center())
                 {
                     self.fit(true);
                 }

@@ -1,5 +1,4 @@
-//! Search the projection, so matches point at cards and edges rather than
-//! JSON syntax. Never open off-screen files to run a query.
+//! Find field, focus and navigation for this pane.
 use super::*;
 
 pub(super) struct Find {
@@ -7,50 +6,6 @@ pub(super) struct Find {
     pub matches: Vec<Item>,
     pub index: usize,
     _watch: Subscription,
-}
-
-impl Scene {
-    pub fn matches(&self, query: &str) -> Vec<Item> {
-        let query = query.trim();
-        if query.is_empty() || query.len() > 4096 {
-            return Vec::new();
-        }
-        let Ok(pattern) = regex::RegexBuilder::new(&regex::escape(query))
-            .case_insensitive(true)
-            .build()
-        else {
-            return Vec::new();
-        };
-        let mut found = Vec::new();
-        for (i, n) in self.nodes.iter().enumerate() {
-            let yes = match &n.content {
-                Content::Text(value) | Content::Link(value) | Content::Unknown(value) => {
-                    pattern.is_match(value)
-                }
-                Content::Group {
-                    label, background, ..
-                } => {
-                    pattern.is_match(label)
-                        || background.as_deref().is_some_and(|s| pattern.is_match(s))
-                }
-                Content::File { path, subpath } => {
-                    pattern.is_match(path)
-                        || subpath.as_deref().is_some_and(|s| pattern.is_match(s))
-                }
-            };
-            if yes {
-                found.push(Item::Node(i));
-            }
-        }
-        for (i, e) in self.edges.iter().enumerate() {
-            if e.label.as_deref().is_some_and(|s| pattern.is_match(s))
-                && self.endpoints(i).is_some()
-            {
-                found.push(Item::Edge(i));
-            }
-        }
-        found
-    }
 }
 
 impl Board {
@@ -111,7 +66,7 @@ impl Board {
         match search.matches[search.index] {
             Item::Node(i) => {
                 self.selected.insert(i);
-                let r = self.scene.nodes[i].rect;
+                let r = self.scene.nodes()[i].rect;
                 self.camera.center = r.center();
                 if self.camera.zoom < 0.5 || !self.camera.visible().contains(r.min) {
                     self.camera.fit(Some(r), true);

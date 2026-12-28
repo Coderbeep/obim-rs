@@ -137,7 +137,7 @@ impl AppView {
         let board = self.canvases.panes.get(&self.editor.entity_id())?.read(cx);
         board
             .ready()
-            .then_some((board.scene.nodes.len(), board.scene.edges.len()))
+            .then_some((board.scene.nodes().len(), board.scene.edges().len()))
     }
 
     pub(in crate::standalone) fn refresh_canvas_assets(

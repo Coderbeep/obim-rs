@@ -74,7 +74,7 @@ impl Board {
         self.help = false;
         self.source = source;
         self.focus(w, cx);
-        if !source && self.revision != Some(self.snapshot(cx).revision) {
+        if !source && !self.scene.is_current(&self.snapshot(cx)) {
             self.initial_fit = true;
             self.sync(w, cx);
         }
@@ -117,7 +117,7 @@ impl Board {
         let mut items = Vec::new();
         if let Some(Item::Node(i)) = self.primary() {
             if matches!(
-                self.scene.nodes[i].content,
+                self.scene.nodes()[i].content,
                 Content::File { .. } | Content::Link(_)
             ) {
                 items.push(
@@ -126,7 +126,7 @@ impl Board {
                         .shortcut("↵"),
                 );
             }
-            if self.scene.nodes[i].editable().is_some() {
+            if self.scene.nodes()[i].editable().is_some() {
                 items.push(
                     Menu::action("Edit", Action::Edit)
                         .icon(icons::PENCIL)
@@ -449,7 +449,7 @@ impl Board {
             .top(px(if width < 530. { 57. } else { 12. }))
             .left(px(12.));
         if let Some(item) = self.primary() {
-            let open = matches!(item,Item::Node(i) if matches!(self.scene.nodes[i].content,Content::File{..} | Content::Link(_)));
+            let open = matches!(item,Item::Node(i) if matches!(self.scene.nodes()[i].content,Content::File{..} | Content::Link(_)));
             if open {
                 controls = controls.child(self.action(
                     "Open",
@@ -459,7 +459,7 @@ impl Board {
                     cx,
                 ));
             }
-            if !matches!(item,Item::Node(i) if self.scene.nodes[i].editable().is_none()) {
+            if !matches!(item,Item::Node(i) if self.scene.nodes()[i].editable().is_none()) {
                 controls = controls.child(edit("Edit  E", icons::PENCIL, Action::Edit));
             }
         } else {
@@ -512,11 +512,11 @@ impl Board {
     fn edit_view(&self, edit: &Editing, cx: &Context<Self>) -> Stateful<Div> {
         let p = self.palette;
         let pos = match edit.item {
-            Item::Node(i) => self.scene.nodes[i].rect.center(),
+            Item::Node(i) => self.scene.nodes()[i].rect.center(),
             Item::Edge(i) => self.curve(i).map_or(self.camera.center, |c| c.at(0.5)),
         };
         let pos = self.camera.screen(pos);
-        let multiline = edit.property == "text";
+        let multiline = edit.property == Field::Text;
         let size = self.camera.size;
         let width = (size.x - 24.).clamp(48., if multiline { 420. } else { 340. });
         let height = (size.y - 24.).clamp(48., if multiline { 248. } else { 90. });
@@ -524,9 +524,9 @@ impl Board {
             px((at - extent / 2.).min(limit - extent - 12.).max(4.) as f32)
         };
         let title = match edit.property {
-            "url" => "Web link",
-            "text" => "Text card",
-            _ => "Label",
+            Field::Url => "Web link",
+            Field::Text => "Text card",
+            Field::Label => "Label",
         };
         column()
             .id("canvas-edit")
@@ -660,7 +660,7 @@ impl Render for Board {
                 )
                 .child(div().min_h_0().flex_1().w_full().child(self.owner.clone()));
         }
-        page=page.track_focus(&focus).role(Role::Canvas).aria_label(format!("Canvas, {} cards, {} connections", self.scene.nodes.len(),self.scene.edges.len()))
+        page=page.track_focus(&focus).role(Role::Canvas).aria_label(format!("Canvas, {} cards, {} connections", self.scene.nodes().len(),self.scene.edges().len()))
             .aria_description("Tab selects a card. Return opens it. Drag the background to pan. Press ? for controls.")
             .on_key_down(cx.listener(Self::key))
             .on_key_up(cx.listener(|b,e:&KeyUpEvent,_,cx|{
@@ -747,7 +747,7 @@ impl Render for Board {
                 .on_mouse_up_out(button, cx.listener(Self::release));
         }
         let width = self.camera.size.x;
-        if self.scene.nodes.is_empty()
+        if self.scene.nodes().is_empty()
             && self.camera.size.y > 230.
             && self.editing.is_none()
             && self.drop_at.is_none()

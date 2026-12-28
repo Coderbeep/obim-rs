@@ -1074,14 +1074,25 @@ impl PlainTextEditor {
         if edits.is_empty() {
             return Ok(());
         }
+        self.apply_host_command(
+            |session| session.apply_host_group(revision, edits, group),
+            cx,
+        )
+    }
+
+    /// Run one structured editor transaction under the same composition
+    /// guard and view notifications as a direct batch. The command must
+    /// return the commit it applied, leaving the session untouched on error.
+    pub fn apply_host_command(
+        &mut self,
+        command: impl FnOnce(&mut Session) -> Result<Commit, EditorError>,
+        cx: &mut Context<Self>,
+    ) -> Result<(), EditorError> {
         if self.input.marked().is_some() {
             return Err(EditorError::StaleRevision);
         }
         let before = self.input.session.snapshot();
-        let commit = self
-            .input
-            .session
-            .apply_host_group(revision, edits, group)?;
+        let commit = command(&mut self.input.session)?;
         self.changed(before, Ok(Some(commit)), cx);
         Ok(())
     }
