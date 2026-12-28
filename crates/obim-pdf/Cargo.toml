@@ -1,0 +1,17 @@
+[package]
+name = "obim-pdf"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+obim-core = { path = "../obim-core" }
+chrono.workspace = true
+lopdf.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+unicode-normalization.workspace = true
+url.workspace = true

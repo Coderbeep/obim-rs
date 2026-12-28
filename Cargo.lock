@@ -3592,6 +3592,7 @@ dependencies = [
  "obim-calendar",
  "obim-canvas",
  "obim-core",
+ "obim-pdf",
  "obim-tasks",
  "obim-workspace",
  "objc2 0.6.5",
@@ -3621,6 +3622,21 @@ dependencies = [
  "url",
  "uuid",
  "zeroize",
+]
+
+[[package]]
+name = "obim-pdf"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "lopdf",
+ "obim-core",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "unicode-normalization",
+ "url",
 ]
 
 [[package]]
