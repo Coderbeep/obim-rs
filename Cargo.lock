@@ -3527,6 +3527,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "obim-calendar"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "obim-core"
 version = "0.1.0"
 dependencies = [
@@ -3569,6 +3578,7 @@ dependencies = [
  "mermaid-rs-renderer",
  "notify",
  "nucleo-matcher",
+ "obim-calendar",
  "obim-core",
  "obim-tasks",
  "obim-workspace",
