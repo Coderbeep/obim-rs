@@ -3570,6 +3570,7 @@ dependencies = [
  "notify",
  "nucleo-matcher",
  "obim-core",
+ "obim-tasks",
  "obim-workspace",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
@@ -3598,6 +3599,23 @@ dependencies = [
  "url",
  "uuid",
  "zeroize",
+]
+
+[[package]]
+name = "obim-tasks"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "icu_collator",
+ "icu_locale_core",
+ "obim-core",
+ "pulldown-cmark",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+ "url",
+ "uuid",
 ]
 
 [[package]]

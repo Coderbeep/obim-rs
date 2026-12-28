@@ -862,3 +862,47 @@ impl AppView {
         board.child(lanes)
     }
 }
+
+fn stage_color(stage: Stage, dark: bool) -> u32 {
+    match (stage, dark) {
+        (Stage::Backlog, _) => 0x929292,
+        (Stage::Doing, false) => 0x2b7fff,
+        (Stage::Doing, true) => 0x8ec5ff,
+        (Stage::Review, false) => 0xff6900,
+        (Stage::Review, true) => 0xffb86a,
+        (Stage::Done, false) => 0x00b95c,
+        (Stage::Done, true) => 0x7bf1a8,
+    }
+}
+
+fn missing_label(links: &board::Dependencies, id: uuid::Uuid) -> String {
+    let label = if links.ambiguous(id) {
+        "Duplicate task ID"
+    } else {
+        "Missing task"
+    };
+    format!("{label} ({:.8})", id.to_string())
+}
+
+fn blocker_summary(links: &board::Dependencies, task: &TaskNote) -> Option<String> {
+    let mut parts = Vec::new();
+    for &id in &task.fields.dependencies {
+        if links.satisfied(id) {
+            continue;
+        }
+        parts.push(match links.get(id) {
+            None => missing_label(links, id),
+            Some(t) if !t.issues.is_empty() => format!("{} (check metadata)", t.fields.title),
+            Some(t) if t.status == Status::Cancelled => {
+                format!("{} (cancelled)", t.fields.title)
+            }
+            Some(t) => t.fields.title.clone(),
+        });
+    }
+    match (parts.is_empty(), task.fields.blocked_by.as_deref()) {
+        (true, None) => None,
+        (true, Some(reason)) => Some(format!("Blocked. {reason}")),
+        (false, None) => Some(format!("Blocked by {}", parts.join(", "))),
+        (false, Some(reason)) => Some(format!("Blocked by {}. {reason}", parts.join(", "))),
+    }
+}

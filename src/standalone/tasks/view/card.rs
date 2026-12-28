@@ -298,7 +298,7 @@ impl AppView {
         let blocker = if done {
             None
         } else {
-            state.view.dependencies.blocker_summary(task)
+            blocker_summary(&state.view.dependencies, task)
         };
         let mut card = card_surface(
             task.path.clone(),

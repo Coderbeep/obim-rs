@@ -92,7 +92,7 @@ pub struct OrderEdit {
 }
 
 impl OrderEdit {
-    pub(in crate::standalone::tasks) fn valid_for(&self, task: &Key) -> bool {
+    pub fn valid_for(&self, task: &Key) -> bool {
         self.next.contains(task)
             && [&self.original, &self.next].into_iter().all(|keys| {
                 let mut seen = HashSet::new();

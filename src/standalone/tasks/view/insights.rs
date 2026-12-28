@@ -700,14 +700,9 @@ impl AppView {
                 let open = task.clone();
                 let f = &task.fields;
                 let project = self.tasks.view.project(&f.project);
-                let blocked = self
-                    .tasks
-                    .view
-                    .dependencies
-                    .blocker_summary(task)
-                    .or_else(|| {
-                        (!task.issues.is_empty()).then(|| "Review task metadata".to_owned())
-                    });
+                let blocked = blocker_summary(&self.tasks.view.dependencies, task).or_else(|| {
+                    (!task.issues.is_empty()).then(|| "Review task metadata".to_owned())
+                });
                 let mut label = format!("{}, {}, {}", f.title, f.project, task.path.display());
                 if let Some(reason) = &blocked {
                     label.push_str(", ");
@@ -747,7 +742,7 @@ impl AppView {
                             .gap(px(4.))
                             .h(px(20.))
                             .font_weight(FontWeight::MEDIUM)
-                            .child(dot(f.stage.color(p.dark())))
+                            .child(dot(stage_color(f.stage, p.dark())))
                             .child(f.stage.label()),
                     );
                 if let Some(priority) = f.priority {

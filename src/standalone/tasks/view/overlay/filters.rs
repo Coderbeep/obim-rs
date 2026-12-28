@@ -64,50 +64,48 @@ impl Control {
     }
 }
 
-impl Part {
-    const FIELDS: [Self; 4] = [Self::Priority, Self::Due, Self::Tags, Self::Property];
+const FIELDS: [Part; 4] = [Part::Priority, Part::Due, Part::Tags, Part::Property];
 
-    fn field_name(self) -> &'static str {
-        match self {
-            Self::Priority => "Priority",
-            Self::Due => "Due date",
-            Self::Tags => "Tags",
-            Self::Property => "YAML property",
-            Self::Search => "Search",
-        }
+fn field_name(part: Part) -> &'static str {
+    match part {
+        Part::Priority => "Priority",
+        Part::Due => "Due date",
+        Part::Tags => "Tags",
+        Part::Property => "YAML property",
+        Part::Search => "Search",
     }
+}
 
-    fn operator(self, filters: &Filters) -> &'static str {
-        match self {
-            Self::Tags if filters.tags.len() == 1 && filters.has_tag("") => "is empty",
-            Self::Due if filters.due == Due::None => "is empty",
-            Self::Property if filters.property.as_ref().is_some_and(|(_, has)| !has) => "without",
-            Self::Property | Self::Tags => "has",
-            _ => "is",
-        }
+fn field_operator(part: Part, filters: &Filters) -> &'static str {
+    match part {
+        Part::Tags if filters.tags.len() == 1 && filters.has_tag("") => "is empty",
+        Part::Due if filters.due == Due::None => "is empty",
+        Part::Property if filters.property.as_ref().is_some_and(|(_, has)| !has) => "without",
+        Part::Property | Part::Tags => "has",
+        _ => "is",
     }
+}
 
-    fn value(self, filters: &Filters, label: String) -> String {
-        match self {
-            Self::Priority => filters
-                .priority
-                .iter()
-                .map(|p| p.map_or("None", Priority::label))
-                .collect::<Vec<_>>()
-                .join(", "),
-            Self::Tags => filters
-                .tags
-                .iter()
-                .map(|t| if t.is_empty() { "No tags" } else { t })
-                .collect::<Vec<_>>()
-                .join(", "),
-            Self::Property => filters
-                .property
-                .as_ref()
-                .map(|(key, _)| key.clone())
-                .unwrap_or_default(),
-            _ => label,
-        }
+fn field_value(part: Part, filters: &Filters, label: String) -> String {
+    match part {
+        Part::Priority => filters
+            .priority
+            .iter()
+            .map(|p| p.map_or("None", Priority::label))
+            .collect::<Vec<_>>()
+            .join(", "),
+        Part::Tags => filters
+            .tags
+            .iter()
+            .map(|t| if t.is_empty() { "No tags" } else { t })
+            .collect::<Vec<_>>()
+            .join(", "),
+        Part::Property => filters
+            .property
+            .as_ref()
+            .map(|(key, _)| key.clone())
+            .unwrap_or_default(),
+        _ => label,
     }
 }
 
@@ -117,7 +115,7 @@ fn saved_summary(filters: &Filters) -> String {
     chips
         .into_iter()
         .map(|(part, label)| {
-            let value = part.value(filters, label);
+            let value = field_value(part, filters, label);
             match part {
                 Part::Priority => value.to_lowercase(),
                 Part::Property => {
@@ -260,8 +258,8 @@ impl Tasks {
             Page::Rules => {
                 for (part, label) in &chips {
                     let part = *part;
-                    let name = part.field_name();
-                    let value = part.value(filters, label.clone());
+                    let name = field_name(part);
+                    let value = field_value(part, filters, label.clone());
                     let mut row = vec![];
                     if part != Part::Search {
                         row.push(
@@ -269,7 +267,7 @@ impl Tasks {
                                 .title(format!("Change filter property, {name}")),
                         );
                         if part != Part::Priority {
-                            let operator = part.operator(filters);
+                            let operator = field_operator(part, filters);
                             row.push(
                                 Control::new(EditRule::Operator(part), operator)
                                     .title(format!("Change {name} operator, {operator}")),
@@ -283,7 +281,7 @@ impl Tasks {
                     row.push(Control::new(EditRule::Remove(part), part.remove_label()));
                     rows.push(row);
                 }
-                if Part::FIELDS.into_iter().any(|p| available(p, None)) {
+                if FIELDS.into_iter().any(|p| available(p, None)) {
                     rows.push(vec![Control::new(EditRule::Property(None), "Add filter")]);
                 }
                 if filters.active() {
@@ -313,9 +311,9 @@ impl Tasks {
                 }
             }
             Page::Properties(origin) => {
-                for part in Part::FIELDS.into_iter().filter(|p| available(*p, origin)) {
+                for part in FIELDS.into_iter().filter(|p| available(*p, origin)) {
                     rows.push(vec![
-                        Control::new(EditRule::Choose(part), part.field_name())
+                        Control::new(EditRule::Choose(part), field_name(part))
                             .checked(origin == Some(part)),
                     ]);
                 }
@@ -529,7 +527,7 @@ impl AppView {
                     }
                     return;
                 }
-                if part.operator(&prefs.filters) == "is empty" {
+                if field_operator(part, &prefs.filters) == "is empty" {
                     return self.filter_page(
                         Page::Values {
                             part,

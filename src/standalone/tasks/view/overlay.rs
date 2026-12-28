@@ -282,7 +282,7 @@ impl Tasks {
                 .map(|stage| {
                     command(stage.label(), Move(stage))
                         .radio(stage == task.column())
-                        .color(stage.color(dark))
+                        .color(stage_color(stage, dark))
                 })
                 .collect();
             rows.push(

@@ -1,6 +1,6 @@
 //! Workspace tasks live in the standalone host. Showing a board suspends
 //! presentation of the current document without replacing its editor or draft.
-pub(super) mod board;
+pub(super) use obim_tasks::board;
 mod edit;
 mod floating;
 pub(super) mod note;
@@ -370,23 +370,6 @@ impl Tasks {
     }
 }
 
-// Recheck the civil day after travel or a wall-clock change without
-// rescanning or notifying the view every minute. Wake at midnight itself
-// when possible. A missing midnight falls back to the bounded recheck.
-fn day_check<Tz: chrono::TimeZone>(now: chrono::DateTime<Tz>) -> (note::Date, std::time::Duration) {
-    let day = now.date_naive();
-    let limit = std::time::Duration::from_secs(60);
-    let delay = day
-        .succ_opt()
-        .and_then(|d| d.and_hms_opt(0, 0, 0))
-        .and_then(|t| t.and_local_timezone(now.timezone()).earliest())
-        .and_then(|t| (t - now).to_std().ok())
-        .filter(|delay| !delay.is_zero())
-        .unwrap_or(limit)
-        .min(limit);
-    (day, delay)
-}
-
 fn sync_list(list: &ListState, length: usize) {
     let old = list.item_count();
     let common = old.min(length);
@@ -576,7 +559,7 @@ impl AppView {
             let mut last_day = note::today();
             self.tasks.rollover = Some(cx.spawn_in(w, async move |app, cx| {
                 loop {
-                    let (day, delay) = day_check(chrono::Local::now());
+                    let (day, delay) = board::day_check(chrono::Local::now());
                     if day != last_day {
                         last_day = day;
                         if app

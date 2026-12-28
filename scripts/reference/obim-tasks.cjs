@@ -44,7 +44,7 @@ function parse(source, path = "Fallback.md") {
   return task;
 }
 
-const data = JSON.parse(fs.readFileSync("tests/data/task-interchange.json", "utf8"));
+const data = JSON.parse(fs.readFileSync("crates/obim-tasks/tests/data/task-interchange.json", "utf8"));
 const source = files.createTaskMarkdown(data.input, data.today);
 assert.equal(data.obim, source);
 assert.equal(data.done, files.setTaskLifecycle(source, "done", data.tomorrow));

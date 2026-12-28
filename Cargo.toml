@@ -1,9 +1,10 @@
 [workspace]
-members = ["crates/obim-core", "crates/obim-workspace"]
-default-members = [".", "crates/obim-core", "crates/obim-workspace"]
+members = ["crates/obim-core", "crates/obim-workspace", "crates/obim-tasks"]
+default-members = [".", "crates/obim-core", "crates/obim-workspace", "crates/obim-tasks"]
 resolver = "3"
 
 [workspace.dependencies]
+chrono = { version = "=0.4.45", default-features = false, features = ["std", "serde"] }
 icu_collator = "2"
 icu_locale_core = "2"
 percent-encoding = "2"
@@ -12,10 +13,12 @@ regex = "=1.13.1"
 ropey = "=1.6.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+serde_yaml = "=0.9.34"
 sha2 = "=0.10.9"
 unicode-normalization = "=0.1.26"
 unicode-segmentation = "=1.13.3"
 url = "2"
+uuid = "1"
 
 [package]
 name = "obim-native-editor"
@@ -37,7 +40,7 @@ ui-catalog = [
 ]
 markdown-check = ["ui-catalog", "markdown-editor"]
 markdown-editor = [
-    "dep:obim-workspace",
+    "dep:obim-workspace", "dep:obim-tasks",
     "obim-core/frontmatter", "obim-core/json", "obim-core/html-tables",
     "dep:icu_collator", "dep:icu_locale_core", "dep:percent-encoding", "dep:pulldown-cmark",
     "dep:regex", "dep:ropey", "dep:unicode-normalization", "dep:url",
@@ -56,6 +59,7 @@ markdown-editor = [
 [dependencies]
 obim-core = { path = "crates/obim-core" }
 obim-workspace = { path = "crates/obim-workspace", optional = true }
+obim-tasks = { path = "crates/obim-tasks", optional = true }
 icu_collator = { workspace = true, optional = true }
 icu_locale_core = { workspace = true, optional = true }
 percent-encoding = { workspace = true, optional = true }
@@ -72,7 +76,7 @@ latex-rust = { version = "=2.1.1", optional = true }
 resvg = { version = "=0.46.0", default-features = false, features = ["text", "system-fonts"], optional = true }
 mermaid-rs-renderer = { version = "=0.3.1", default-features = false, optional = true }
 image = { version = "=0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "tiff", "bmp", "ico"], optional = true }
-uuid = { version = "1", features = ["v4"], optional = true }
+uuid = { workspace = true, features = ["v4"], optional = true }
 tempfile = { version = "3", optional = true }
 toml_edit = { version = "=0.25.18", default-features = false, features = ["parse"], optional = true }
 rustix = { version = "=1.1.6", features = ["fs"], optional = true }
@@ -87,8 +91,8 @@ accesskit = { version = "=0.24.1", optional = true }
 sha2 = { workspace = true, optional = true }
 subtle = { version = "=2.6.1", optional = true }
 getrandom = { version = "=0.3.4", optional = true }
-chrono = { version = "=0.4.45", default-features = false, features = ["clock", "std", "serde"], optional = true }
-serde_yaml = { version = "=0.9.34", optional = true }
+chrono = { workspace = true, features = ["clock"], optional = true }
+serde_yaml = { workspace = true, optional = true }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 gpui_apple = { git = "https://github.com/zed-industries/zed", rev = "635026fabc38440fce5e1767d125026a17b12012", default-features = false, features = ["font-kit"], optional = true }

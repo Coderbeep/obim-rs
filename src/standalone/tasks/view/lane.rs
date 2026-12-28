@@ -77,7 +77,9 @@ impl AppView {
             .bg(rgb(p.hover))
             .border_1()
             .border_color(rgb(p.line))
-            .drag_over::<DragTask>(move |el, _, _, _| el.border_color(rgb(stage.color(p.dark()))))
+            .drag_over::<DragTask>(move |el, _, _, _| {
+                el.border_color(rgb(stage_color(stage, p.dark())))
+            })
             .on_drop(cx.listener(move |app, drag: &DragTask, w, cx| {
                 if !app.tasks.inline_form() {
                     app.move_task(drag.0.clone(), stage, Insertion::Last, w, cx);
@@ -258,7 +260,7 @@ impl AppView {
                 .when(first, |el| el.rounded_t(px(12.)).border_t_1())
                 .when(last, |el| el.rounded_b(px(12.)).border_b_1())
                 .drag_over::<DragTask>(move |el, _, _, _| {
-                    el.border_color(rgb(stage.color(p.dark())))
+                    el.border_color(rgb(stage_color(stage, p.dark())))
                 })
                 .on_drop(cx.listener(move |app, drag: &DragTask, w, cx| {
                     if !app.tasks.inline_form() {
@@ -319,7 +321,7 @@ impl AppView {
                 .tooltip(tip(toggle, p))
                 .rounded(px(6.))
                 .on_click(cx.listener(move |app, _, w, cx| app.toggle_task_column(stage, w, cx)))
-                .child(dot(stage.color(p.dark())))
+                .child(dot(stage_color(stage, p.dark())))
                 .when(!vertical, |el| {
                     el.child(div().truncate().child(stage.label()))
                 })

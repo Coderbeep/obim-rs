@@ -39,7 +39,7 @@ impl Due {
 /// Agenda uses disjoint calendar days. The saved Week filter is the union
 /// of Today and the seven following days, including the same weekday next week.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, Debug)]
-pub(super) enum DueBucket {
+pub enum DueBucket {
     Overdue,
     Today,
     Week,
@@ -47,7 +47,7 @@ pub(super) enum DueBucket {
 }
 
 impl DueBucket {
-    pub(super) fn for_day(due: Date, today: Date) -> Self {
+    pub fn for_day(due: Date, today: Date) -> Self {
         match (due - today).num_days() {
             ..0 => Self::Overdue,
             0 => Self::Today,
@@ -58,7 +58,7 @@ impl DueBucket {
 }
 
 mod sort;
-pub(super) use sort::agenda;
+pub use sort::agenda;
 pub use sort::{Direction, Sort, Sorting};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -165,7 +165,7 @@ impl Filters {
         self.has_rules() || !self.search.trim().is_empty()
     }
 
-    pub(super) fn has_rules(&self) -> bool {
+    pub fn has_rules(&self) -> bool {
         self.due != Due::All
             || !self.priority.is_empty()
             || !self.tags.is_empty()
@@ -207,6 +207,23 @@ pub enum TaskPanel {
     Day,
     Agenda,
     Pinned,
+}
+
+/// Recheck the civil day after travel or a wall-clock change without
+/// rescanning or notifying the view every minute. Wake at midnight itself
+/// when possible. A missing midnight falls back to the bounded recheck.
+pub fn day_check<Tz: chrono::TimeZone>(now: chrono::DateTime<Tz>) -> (Date, std::time::Duration) {
+    let day = now.date_naive();
+    let limit = std::time::Duration::from_secs(60);
+    let delay = day
+        .succ_opt()
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .and_then(|t| t.and_local_timezone(now.timezone()).earliest())
+        .and_then(|t| (t - now).to_std().ok())
+        .filter(|delay| !delay.is_zero())
+        .unwrap_or(limit)
+        .min(limit);
+    (day, delay)
 }
 
 pub fn calendar_date(day: Date) -> bool {
@@ -261,7 +278,7 @@ impl Preferences {
         !project.hidden || self.revealed_project.as_ref() == Some(&project.name)
     }
 
-    pub(super) fn status_visible(&self, task: &TaskNote, today: Date) -> bool {
+    pub fn status_visible(&self, task: &TaskNote, today: Date) -> bool {
         match task.status {
             Status::Cancelled => false,
             Status::Done if self.hide_days > 0 => !task
@@ -321,14 +338,14 @@ pub enum Insertion<'a> {
 impl Projection {
     /// Project membership in Markdown is case-insensitive. Use the spelling
     /// from the layout for tabs and temporary visibility.
-    pub(super) fn project(&self, name: &str) -> Option<&Project> {
+    pub fn project(&self, name: &str) -> Option<&Project> {
         let key = name.to_lowercase();
         self.projects.iter().find(|p| p.name.to_lowercase() == key)
     }
 
     /// The inspector needs the same live notes and order as the board, but
     /// browsing the calendar must not select a project or apply board filters.
-    pub(super) fn workspace(mut notes: Vec<Arc<TaskNote>>, layout: &Layout) -> Self {
+    pub fn workspace(mut notes: Vec<Arc<TaskNote>>, layout: &Layout) -> Self {
         let positions: HashMap<_, _> = layout
             .order
             .iter()

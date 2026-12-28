@@ -1,44 +1,6 @@
 //! Both directions lead to a temporary board visit, so a prerequisite in a
 //! different project doesn't replace the user's filters or selected card.
 use super::*;
-use uuid::Uuid;
-
-impl board::Dependencies {
-    pub(in crate::standalone::tasks::view) fn missing_label(&self, id: Uuid) -> String {
-        let label = if self.ambiguous(id) {
-            "Duplicate task ID"
-        } else {
-            "Missing task"
-        };
-        format!("{label} ({:.8})", id.to_string())
-    }
-
-    pub(in crate::standalone::tasks::view) fn blocker_summary(
-        &self,
-        task: &TaskNote,
-    ) -> Option<String> {
-        let mut parts = Vec::new();
-        for &id in &task.fields.dependencies {
-            if self.satisfied(id) {
-                continue;
-            }
-            parts.push(match self.get(id) {
-                None => self.missing_label(id),
-                Some(t) if !t.issues.is_empty() => format!("{} (check metadata)", t.fields.title),
-                Some(t) if t.status == Status::Cancelled => {
-                    format!("{} (cancelled)", t.fields.title)
-                }
-                Some(t) => t.fields.title.clone(),
-            });
-        }
-        match (parts.is_empty(), task.fields.blocked_by.as_deref()) {
-            (true, None) => None,
-            (true, Some(reason)) => Some(format!("Blocked. {reason}")),
-            (false, None) => Some(format!("Blocked by {}", parts.join(", "))),
-            (false, Some(reason)) => Some(format!("Blocked by {}. {reason}", parts.join(", "))),
-        }
-    }
-}
 
 fn visit_option(task: &Arc<TaskNote>, board: bool) -> Item {
     let status = match task.status {
@@ -78,7 +40,7 @@ impl Tasks {
                 .iter()
                 .map(|&id| match links.get(id) {
                     Some(target) => option(target),
-                    None => Item::action(links.missing_label(id), Choice::Task(CardAction::Edit))
+                    None => Item::action(missing_label(links, id), Choice::Task(CardAction::Edit))
                         .detail("Edit task to remove this link")
                         .icon(icons::BAN)
                         .disabled(!task.issues.is_empty()),

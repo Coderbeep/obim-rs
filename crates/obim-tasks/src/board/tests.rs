@@ -234,7 +234,6 @@ fn saved_week_covers_today_and_seven_following_civil_days_across_boundaries() {
 
 #[test]
 fn midnight_and_travel_reclassify_deadlines_without_changing_the_due_day() {
-    use super::super::day_check;
     use chrono::{DateTime, FixedOffset};
     use std::time::Duration;
 

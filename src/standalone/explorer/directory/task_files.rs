@@ -82,20 +82,6 @@ fn manifest(dir: &File) -> io::Result<Option<Vec<u8>>> {
     }
 }
 
-fn task_names(title: &str) -> impl Iterator<Item = String> {
-    let mut stem = note::filename(title);
-    if stem.to_ascii_lowercase().ends_with(".knap") {
-        stem.push_str(" task");
-    }
-    (0..100_000).map(move |n| {
-        if n == 0 {
-            format!("{stem}.md")
-        } else {
-            format!("{stem} {n}.md")
-        }
-    })
-}
-
 fn check_directory(directory: &Path) -> io::Result<()> {
     let normalized = directory
         .to_str()
@@ -341,7 +327,7 @@ impl Folder {
         source: &str,
         reserved: Option<&str>,
     ) -> io::Result<Key> {
-        let names = task_names(title)
+        let names = note::filenames(title)
             .filter(|name| reserved.is_none_or(|avoid| name.to_lowercase() != avoid));
         self.publish_task(directory, names, source)
             .map(|(path, _)| path)
@@ -355,7 +341,7 @@ impl Folder {
         title: &str,
         source: &str,
     ) -> io::Result<(Key, File)> {
-        self.publish_task(directory, task_names(title), source)
+        self.publish_task(directory, note::filenames(title), source)
     }
 
     /// Choose a name for a durable import receipt without creating anything.
@@ -375,7 +361,7 @@ impl Folder {
             }
             Err(error) => return Err(error),
         };
-        for name in task_names(title) {
+        for name in note::filenames(title) {
             if let Some(parent) = &parent {
                 match statat(parent, name.as_str(), AtFlags::SYMLINK_NOFOLLOW) {
                     Ok(_) => continue,

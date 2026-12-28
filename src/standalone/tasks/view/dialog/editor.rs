@@ -208,7 +208,9 @@ impl AppView {
                                 .border_color(rgb(p.ring))
                                 .aria_active_descendant()
                         })
-                        .when(width >= 304., |el| el.child(dot(stage.color(p.dark()))))
+                        .when(width >= 304., |el| {
+                            el.child(dot(stage_color(stage, p.dark())))
+                        })
                         .child(div().min_w_0().truncate().child(label))
                         .on_click(cx.listener(move |app, _, w, cx| {
                             if app.current_task_field(owner) {

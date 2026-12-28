@@ -168,7 +168,7 @@ impl AppView {
             header = header.child(field_content(field.clone()).h(px(25.)));
         } else {
             let label = match picker.page {
-                Page::Values { part, .. } => part.field_name(),
+                Page::Values { part, .. } => field_name(part),
                 _ => "Task filters",
             };
             header = header.child(div().flex_1().child(label));

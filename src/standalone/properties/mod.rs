@@ -627,7 +627,13 @@ impl AppView {
             .iter()
             .any(|key| matches!(key, Some("task-status" | "task-closed")))
         {
-            tasks::note::sync_lifecycle(&source, &mut updated, previous, next_key)?;
+            tasks::note::sync_lifecycle(
+                &source,
+                &mut updated,
+                previous,
+                next_key,
+                tasks::note::today(),
+            )?;
         }
         if source != updated
             && !self

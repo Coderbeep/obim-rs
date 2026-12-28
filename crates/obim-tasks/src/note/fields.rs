@@ -23,7 +23,7 @@ pub enum Change {
     Due(Option<Date>),
     // A private, one-shot reversal of a verified UI write. Never exported
     // through agent or provider operations.
-    Undo(obim_native_editor::Edit),
+    Undo(obim_core::Edit),
     NextDay,
     Move(Stage),
     Toggle(usize),
@@ -49,6 +49,22 @@ fn validate(fields: &Fields, id: Option<Uuid>) -> io::Result<()> {
         return Err(io::Error::other(DEPENDENCY_ERROR));
     }
     Ok(())
+}
+
+/// Candidate note names in collision order. Leave checking availability
+/// and exclusively creating the chosen file to the host.
+pub fn filenames(title: &str) -> impl Iterator<Item = String> {
+    let mut stem = filename(title);
+    if stem.to_ascii_lowercase().ends_with(".knap") {
+        stem.push_str(" task");
+    }
+    (0..100_000).map(move |n| {
+        if n == 0 {
+            format!("{stem}.md")
+        } else {
+            format!("{stem} {n}.md")
+        }
+    })
 }
 
 pub fn filename(title: &str) -> String {
@@ -312,11 +328,12 @@ fn set_closed(source: &mut String, status: Status, today: Date) -> io::Result<()
 
 /// Details already edited the requested field, including a possible rename
 /// or removal. Apply the companion date before dispatching a single edit.
-pub(in crate::standalone) fn sync_lifecycle(
+pub fn sync_lifecycle(
     source: &str,
     updated: &mut String,
     previous: Option<&str>,
     next: Option<&str>,
+    today: Date,
 ) -> Result<(), &'static str> {
     let Some(task) = candidate(updated) else {
         return Ok(());
@@ -341,7 +358,7 @@ pub(in crate::standalone) fn sync_lifecycle(
             || before == Some(Status::Open)
             || (before != Some(status) && !task.map.contains_key("task-closed"))
         {
-            set_closed(updated, status, today())
+            set_closed(updated, status, today)
                 .map_err(|_| "Use Edit YAML to preserve the closing date or its comments.")?;
         }
     }
@@ -350,7 +367,7 @@ pub(in crate::standalone) fn sync_lifecycle(
 
 impl TaskNote {
     /// Adding a link target must never replace a user-authored identity.
-    pub(in crate::standalone) fn assign_id(&self, source: &str, id: Uuid) -> io::Result<String> {
+    pub fn assign_id(&self, source: &str, id: Uuid) -> io::Result<String> {
         self.verify(source)?;
         if let Some(issue) = self.issues.first() {
             return Err(io::Error::other(issue.clone()));

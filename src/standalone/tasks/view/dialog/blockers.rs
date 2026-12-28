@@ -135,7 +135,7 @@ impl AppView {
                             format!("{prefix}{}, {}", task.fields.project, task.path.display()),
                         )
                     }
-                    None => (links.missing_label(id), id.to_string()),
+                    None => (missing_label(links, id), id.to_string()),
                 };
                 let label = format!("{title}, {detail}");
                 let icon = if links.satisfied(id) {

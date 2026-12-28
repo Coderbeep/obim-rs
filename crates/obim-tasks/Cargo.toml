@@ -1,0 +1,22 @@
+[package]
+name = "obim-tasks"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+obim-core = { path = "../obim-core" }
+chrono.workspace = true
+icu_collator.workspace = true
+icu_locale_core.workspace = true
+pulldown-cmark.workspace = true
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+serde_yaml.workspace = true
+sha2.workspace = true
+url.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+uuid = { workspace = true, features = ["v4"] }
