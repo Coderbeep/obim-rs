@@ -120,8 +120,10 @@ fn pasted_static_artwork_becomes_a_transparent_png() {
       <rect width="16" height="20" fill="#00ffff" opacity="0.5"/>
     </svg>"##;
     let batch = super::prepare(vec![super::Input::Bytes(svg.to_vec())]).unwrap();
-    assert!(batch[0].path.ends_with(".png"));
-    let pixels = image::load_from_memory(&batch[0].bytes).unwrap().to_rgba8();
+    assert!(batch[0].file.path().ends_with(".png"));
+    let pixels = image::load_from_memory(batch[0].file.bytes())
+        .unwrap()
+        .to_rgba8();
     assert_eq!(pixels.dimensions(), (32, 24));
     let [red, green, blue, alpha] = pixels.get_pixel(4, 4).0;
     assert_eq!([red, green, blue], [0, 255, 255]);

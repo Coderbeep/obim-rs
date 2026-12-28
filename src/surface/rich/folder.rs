@@ -4,12 +4,7 @@ use super::*;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-#[derive(Debug, PartialEq, Eq)]
-pub enum FolderMatch<'a> {
-    Found(&'a str),
-    Ambiguous(usize),
-    Missing,
-}
+pub use obim_workspace::links::FolderMatch;
 
 pub trait FolderResources: Send + Sync {
     fn root(&self) -> &Path;

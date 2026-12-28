@@ -16,11 +16,14 @@ service and changes to the workspace format are outside this step.
   Markdown commands and projection, file classification and text merges.
   An indexed command must match the source, document and revision. Each
   view keeps its own history. A grouped edit is undone in one step.
+- [`obim-workspace`](shared-workspace.md) uses the core for decisions about
+  paths, links, bookmarks, attachment recovery and external edits. A host
+  that only edits one buffer can depend on the core alone.
 - The [surface](../../src/surface/rich/mod.rs) owns layout, focus, event
   routing and native clipboard access. For example, the surface reads
   clipboard data and the core decides how to paste it at multiple carets.
-- The [app](../../src/standalone.rs) owns paths, file access, saves,
-  recovery, task and calendar integrations and OS services. It supplies
+- The [app](../../src/standalone.rs) owns file access, saves, recovery journals,
+  task and calendar integrations and OS services. It supplies
   [file-specific validation](../../src/standalone/external/merge.rs) for
   the core's three-way text merge.
 
@@ -43,7 +46,7 @@ tables. The desktop `markdown-editor` feature enables all three.
 - [x] Existing `obim_native_editor` callers use the same Rust types. The
   headless, UI-only and desktop release configurations compile.
 - [x] Shared editing tests and desktop regressions pass. Development checks
-  include both packages and packaging observes changes in the core.
+  include the app and core, and packaging observes changes in the core.
 
 ## Decision D-001 · 2026-12-28 · Active
 

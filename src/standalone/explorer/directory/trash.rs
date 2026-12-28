@@ -173,7 +173,7 @@ impl Folder {
             };
             if let Some(notes) = notes {
                 match remove(&notes, &mut send) {
-                    Ok(_) => changes.0.push((notes.path, None)),
+                    Ok(_) => changes.record_removal(notes.path),
                     Err(e) => {
                         // Restore the PDF if its companion could not be trashed.
                         // Never overwrite anything created in the meantime.
@@ -207,9 +207,9 @@ impl Folder {
                     }
                 }
             }
-            changes.0.push((main.path, None));
+            changes.record_removal(main.path);
         }
-        if changes.0.is_empty() {
+        if changes.is_empty() {
             return Err(io::Error::other(errors.join("\n")));
         }
         if let Err(e) = self.rewrite_bookmarks(&changes) {

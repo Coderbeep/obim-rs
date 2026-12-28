@@ -31,10 +31,8 @@ impl Refresh {
             .filter_map(|dir| changes.path(dir).map(|p| p.into_owned()))
             .collect::<HashSet<_>>();
         open.insert(PathBuf::new());
-        for (_, path) in &changes.0 {
-            if let Some(path) = path {
-                open.extend(path.ancestors().skip(1).map(Path::to_owned));
-            }
+        for path in changes.destinations() {
+            open.extend(path.ancestors().skip(1).map(Path::to_owned));
         }
         let dirs = open
             .iter()
@@ -452,7 +450,7 @@ impl AppView {
             if close_current {
                 self.present(Document::blank(), None, false, w, cx);
             }
-            if !update.result.changes.0.is_empty() {
+            if !update.result.changes.is_empty() {
                 self.flush_workspace(&self.workspace_focus(), cx);
             }
             w.set_window_title(&self.current_name());
@@ -460,7 +458,7 @@ impl AppView {
             w.set_window_edited(self.any_dirty(cx));
         }
         let created = std::mem::take(&mut update.created);
-        if !update.result.changes.0.is_empty() {
+        if !update.result.changes.is_empty() {
             self.remap_reminder_files(|path| update.result.changes.map(path));
             self.tasks
                 .remap_files(|path| update.result.changes.map(path));

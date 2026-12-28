@@ -48,23 +48,7 @@ impl CreationFolder {
     }
 }
 
-pub(super) fn normalize_directory(value: &str) -> Option<PathBuf> {
-    let portable = value.trim().replace('\\', "/");
-    if portable.starts_with('/') {
-        return None;
-    }
-    let mut relative = PathBuf::new();
-    if portable.is_empty() {
-        return Some(relative);
-    }
-    for component in portable.trim_end_matches('/').split('/') {
-        if NewKind::Folder.filename(component).ok()? != component {
-            return None;
-        }
-        relative.push(component);
-    }
-    Some(relative)
-}
+pub(super) use obim_workspace::paths::normalize_directory;
 
 /// Settings shows the physical workspace path, even below grouped PDFs.
 /// Keep the directory entry identity until the user actually chooses it.

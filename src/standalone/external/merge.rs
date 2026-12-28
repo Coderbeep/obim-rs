@@ -3,19 +3,22 @@ use super::super::tasks::note;
 use crate::standalone::explorer::Kind;
 use std::path::Path;
 
-pub(super) fn reconcile(path: &Path, base: &str, local: &str, remote: &str) -> Option<String> {
-    obim_core::reconcile::merge(base, local, remote, |merged| {
-        if Kind::file(path) == Kind::Canvas {
-            crate::standalone::canvas::valid(merged)
-        } else {
-            note::valid_merge(path, base, merged)
-        }
-    })
+pub(super) fn valid(path: &Path, base: &str, merged: &str) -> bool {
+    if Kind::file(path) == Kind::Canvas {
+        crate::standalone::canvas::valid(merged)
+    } else {
+        note::valid_merge(path, base, merged)
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn reconcile(path: &Path, base: &str, local: &str, remote: &str) -> Option<String> {
+        obim_core::reconcile::merge(base, local, remote, |merged| valid(path, base, merged))
+    }
+
     fn merge(base: &str, local: &str, remote: &str) -> Option<String> {
         reconcile(Path::new("log.md"), base, local, remote)
     }

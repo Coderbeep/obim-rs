@@ -2,7 +2,8 @@
 //! to find their insertion point. Only an OS drop reads attachment bytes.
 use super::*;
 use images::Input;
-use std::path::{Component, Path};
+use obim_workspace::links::{workspace_link, workspace_link_to_section};
+use std::path::Path;
 use std::sync::Arc;
 
 pub(super) struct Hover {
@@ -20,41 +21,6 @@ impl Location {
     pub fn range(self) -> Range<usize> {
         self.hit.offset.0..self.hit.offset.0
     }
-}
-
-fn workspace_link(path: &Path, nested: bool) -> Option<String> {
-    workspace_link_to_section(path, nested, None).map(|(link, _)| link)
-}
-
-fn workspace_link_to_section(
-    path: &Path,
-    nested: bool,
-    section: Option<&crate::markdown::Section>,
-) -> Option<(String, Option<String>)> {
-    let raw = path.to_str()?;
-    if raw.len() > 4096
-        || raw.contains(['\\', ':'])
-        || raw.contains(char::is_control)
-        || !path
-            .components()
-            .all(|part| matches!(part, Component::Normal(_)))
-    {
-        return None;
-    }
-    let label = path.file_stem()?.to_str()?;
-    let image = Input::file(path).is_some();
-    // The folder resolver prefers note-local images. Pin the workspace
-    // path when a sibling could shadow the dragged file. A leading www.
-    // must also stay local when clicked.
-    let web = raw.get(..4).is_some_and(|s| s.eq_ignore_ascii_case("www."));
-    let raw = if nested && (image || web) {
-        format!("/{raw}")
-    } else if web {
-        format!("./{raw}")
-    } else {
-        raw.to_owned()
-    };
-    Some(resources::file_link_to_section(label, &raw, image, section))
 }
 
 impl PlainTextEditor {
@@ -360,59 +326,6 @@ impl PlainTextEditor {
         {
             self.error = error.to_string();
             cx.notify();
-        }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::{Markdown, Path, Session, workspace_link};
-
-    #[test]
-    fn explorer_paths_are_links_or_embeds_with_literal_labels() {
-        for (file, expected) in [
-            ("notes/plan.md", "[plan](notes/plan.md)"),
-            ("assets/diagram.png", "![diagram](assets/diagram.png)"),
-            ("a.b.pdf", "[a.b](a.b.pdf)"),
-            ("archive.zip", "[archive](archive.zip)"),
-            ("Images/雪 (v2).JPEG", "![雪 (v2)](<Images/雪 (v2).JPEG>)"),
-            ("a [b]&c.md", r"[a \[b\]&c](<a \[b\]\&c.md>)"),
-            ("Case #1?.md", "[Case #1?](<Case %231%3F.md>)"),
-            ("100%25.md", "[100%25](100%25.md)"),
-            ("100%25.pdf", "[100%25](100%2525.pdf)"),
-            ("www.example.md", "[www.example](./www.example.md)"),
-            (
-                "not-previewable.psd",
-                "[not-previewable](not-previewable.psd)",
-            ),
-            ("readme", "[readme](readme)"),
-        ] {
-            let link = workspace_link(Path::new(file), false).unwrap();
-            assert_eq!(link, expected);
-            let doc = Markdown::parse(&Session::new("test".into(), &link).snapshot());
-            assert!(doc.spans.iter().any(|span| {
-                matches!(span.kind, crate::markdown::Kind::Link { image, .. } if image == expected.starts_with('!'))
-                    && span.range == (0..link.len())
-            }), "{file}: {link}");
-        }
-        assert_eq!(
-            workspace_link(Path::new("x.png"), true).as_deref(),
-            Some("![x](/x.png)")
-        );
-        assert_eq!(
-            workspace_link(Path::new("www.example.md"), true).as_deref(),
-            Some("[www.example](/www.example.md)")
-        );
-        for file in [
-            "",
-            "/tmp/file.md",
-            "../file",
-            "a/../b",
-            "a\nb.md",
-            "data:x",
-            r"a\b",
-        ] {
-            assert!(workspace_link(Path::new(file), false).is_none(), "{file}");
         }
     }
 }

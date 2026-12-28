@@ -116,10 +116,8 @@ impl Tree {
             .iter()
             .filter_map(|path| changes.path(path).map(|p| p.into_owned()))
             .collect();
-        for (_, to) in &changes.0 {
-            if let Some(path) = to {
-                self.expand_parents(path);
-            }
+        for path in changes.destinations() {
+            self.expand_parents(path);
         }
     }
 

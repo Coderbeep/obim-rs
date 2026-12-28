@@ -10,15 +10,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-#[derive(Clone, Debug, Eq, PartialEq)]
-pub(super) enum Recovery {
-    Draft,
-    Conflict,
-    Changed,
-    Unavailable,
-    Attachments,
-    Detached(String),
-}
+pub(super) use obim_workspace::external::Recovery;
 
 #[derive(Clone)]
 pub(super) struct Document {
@@ -302,7 +294,7 @@ impl Document {
     /// following links or retaining another full copy of the assets.
     pub fn pending_attachments(
         &self,
-        staged: &obim_native_editor::surface::StagedAttachments,
+        staged: &obim_workspace::attachments::StagedAttachments,
         note: &Snapshot,
     ) -> bool {
         use io::Read;
@@ -374,16 +366,7 @@ impl Document {
             })
     }
     pub fn dirty(&self, note: &Snapshot) -> bool {
-        matches!(
-            self.recovery,
-            Some(
-                Recovery::Conflict
-                    | Recovery::Changed
-                    | Recovery::Unavailable
-                    | Recovery::Attachments
-                    | Recovery::Detached(_)
-            )
-        ) || (!note.text().is_instance(&self.saved) && note.text() != &self.saved)
+        obim_workspace::external::dirty(note, &self.saved, self.recovery.as_ref())
     }
 
     pub fn saved(&self) -> Rope {

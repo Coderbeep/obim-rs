@@ -1,73 +1,16 @@
 //! Keep the selected directory open across a Save prompt or folder name edit.
 //! Creation uses the retained handle and never replaces an existing item.
 use super::{
-    Destination, Folder, Item, Kind, children, companion, invalid, operations::Identity, same_file,
+    Destination, Folder, Item, Kind, NewKind, children, companion, invalid, operations::Identity,
+    same_file,
 };
 use rustix::fs::{Mode, OFlags, RenameFlags, mkdirat, openat, renameat_with};
 use std::{
-    collections::HashSet,
     fs::File,
     io,
     os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
 };
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(in crate::standalone) enum NewKind {
-    Note,
-    Canvas,
-    Folder,
-}
-
-/// Keep names portable across Obim workspaces on macOS, Windows and Linux.
-pub(super) fn portable(name: &str) -> bool {
-    let stem = name
-        .split('.')
-        .next()
-        .unwrap_or_default()
-        .to_ascii_lowercase();
-    let device = matches!(stem.as_str(), "con" | "prn" | "aux" | "nul")
-        || stem
-            .strip_prefix("com")
-            .or_else(|| stem.strip_prefix("lpt"))
-            .is_some_and(|n| {
-                matches!(
-                    n,
-                    "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³"
-                )
-            });
-    !name.is_empty()
-        && !device
-        && name.trim() == name
-        && !name.ends_with('.')
-        && !name.contains(['<', '>', ':', '"', '/', '\\', '|', '?', '*'])
-        && !name.contains(char::is_control)
-}
-
-impl NewKind {
-    pub fn filename(self, value: &str) -> io::Result<String> {
-        let value = value.trim();
-        if value.is_empty() {
-            return Err(io::Error::other("Enter a name."));
-        }
-        if value.starts_with('.') || !portable(value) {
-            return Err(io::Error::other(
-                "Choose a portable name without reserved characters or a leading or trailing dot.",
-            ));
-        }
-        let name = if self == Self::Note && Kind::file(Path::new(value)) != Kind::Note {
-            format!("{value}.md")
-        } else if self == Self::Canvas && Kind::file(Path::new(value)) != Kind::Canvas {
-            format!("{value}.canvas")
-        } else {
-            value.to_owned()
-        };
-        if name.len() > 255 {
-            return Err(io::Error::other("Choose a shorter name."));
-        }
-        Ok(name)
-    }
-}
 
 pub(in crate::standalone::explorer) struct Target {
     pub parent: PathBuf,
@@ -105,27 +48,9 @@ impl Folder {
         kind: NewKind,
     ) -> io::Result<(Target, String)> {
         let dir = self.directory(parent)?;
-        let mut names = HashSet::new();
-        for entry in children(&dir, parent)? {
-            let (path, ty, _) = entry?;
-            if ty == Kind::Note || (ty == Kind::Canvas && kind == NewKind::Canvas) {
-                names.insert(path.file_stem().unwrap().to_string_lossy().to_lowercase());
-            }
-            names.insert(path.file_name().unwrap().to_string_lossy().to_lowercase());
-        }
-        let prefix = match kind {
-            NewKind::Note => "Untitled",
-            NewKind::Canvas => "Canvas",
-            NewKind::Folder => "New folder",
-        };
-        let mut i = 1;
-        let name = loop {
-            let name = format!("{prefix} {i}");
-            if !names.contains(&name.to_lowercase()) {
-                break name;
-            }
-            i += 1;
-        };
+        let entries =
+            children(&dir, parent)?.map(|entry| entry.map(|(path, kind, _)| (path, kind)));
+        let name = kind.suggest(entries)?;
         Ok((
             Target {
                 parent: parent.into(),
@@ -151,7 +76,7 @@ impl Folder {
         let suggestion = if previous.is_some() {
             self.prepare(&parent, NewKind::Note)?.1
         } else {
-            "Untitled 1".into()
+            NewKind::Note.suggest([])?
         };
         Ok((
             Target {
@@ -261,10 +186,7 @@ impl Folder {
             }
             NewKind::Folder => {
                 // A paired empty .notes directory is hidden by the PDF projection.
-                if let Some(pdf) = name.strip_suffix(".notes")
-                    && Kind::file(Path::new(pdf)) == Kind::Pdf
-                    && self.contains_file(&parent.join(pdf))
-                {
+                if self.paired(&parent.join(&name)) {
                     return Err(io::Error::other(
                         "Choose another name. This folder belongs to a PDF.",
                     ));

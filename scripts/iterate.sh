@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo 'Usage: scripts/iterate.sh [--coordinator] [core | check | check-app | ui-lib | drivers | preview | test FILTER | lib FILTER | suite NAME FILTER | integration | lint | verify]'
+    echo 'Usage: scripts/iterate.sh [--coordinator] [core | workspace | check | check-app | ui-lib | drivers | preview | test FILTER | lib FILTER | suite NAME FILTER | integration | lint | verify]'
     echo '       scripts/iterate.sh [--coordinator] ui {catalog|editor|details|explorer|explorer-watch|inspector|pdf|tasks|canvas|all} [OUTPUT_DIR]'
     echo '       scripts/iterate.sh [--coordinator] package --final'
 }
@@ -18,7 +18,7 @@ case "${1:-check}" in
     -h|--help) usage; exit 0 ;;
     package)
         if [ "$#" -ne 2 ] || [ "$2" != --final ]; then usage >&2; exit 2; fi ;;
-    core|check|check-app|ui-lib|drivers|preview|integration|lint|verify) if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi ;;
+    core|workspace|check|check-app|ui-lib|drivers|preview|integration|lint|verify) if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi ;;
     test|lib)
         if [ "$#" -ne 2 ]; then usage >&2; exit 2; fi
         case "$2" in ''|-*) usage >&2; exit 2 ;; esac ;;
@@ -52,21 +52,23 @@ background() {
     /usr/sbin/taskpolicy -b /usr/bin/nice -n 15 "$@"
 }
 # Keep the release dependency cache (especially GPUI), but skip expensive
-# optimization and retain incremental state for both workspace packages.
+# optimization and retain incremental state for the workspace packages.
 iterate() {
     background cargo \
         --config 'profile.release.package.obim-core.opt-level=0' \
         --config 'profile.release.package.obim-core.incremental=true' \
+        --config 'profile.release.package.obim-workspace.opt-level=0' \
+        --config 'profile.release.package.obim-workspace.incremental=true' \
         --config 'profile.release.package.obim-native-editor.opt-level=0' \
         --config 'profile.release.package.obim-native-editor.incremental=true' \
         "$@"
 }
 
-check_core_dependencies() {
+check_portable_dependencies() {
     # Check transitive dependencies too, including optional formats and tests.
-    tree="$(iterate tree --locked --package obim-core --all-features --prefix none)"
+    tree="$(iterate tree --locked --package "$1" --all-features --prefix none)"
     if printf '%s\n' "$tree" | grep -E '^(obim-native-editor|gpui(_[^ ]+)?|accesskit|objc2(-[^ ]+)?|core-text|core-graphics|core-foundation) '; then
-        echo 'Keep UI and Apple framework dependencies outside obim-core.' >&2
+        echo "Keep UI and Apple framework dependencies outside $1." >&2
         exit 1
     fi
 }
@@ -75,9 +77,12 @@ case "${1:-check}" in
     drivers) background /bin/sh tests/iteration.sh ;;
     core)
         # Select only the shared library, without features from the desktop host.
-        check_core_dependencies
+        check_portable_dependencies obim-core
         iterate test --locked --release --package obim-core --no-default-features
         iterate test --locked --release --package obim-core --all-features ;;
+    workspace)
+        check_portable_dependencies obim-workspace
+        iterate test --locked --release --package obim-workspace --all-features ;;
     check) iterate check --locked --release --all-features --bin obim-editor ;;
     # Match the packaged binary's feature set without building a bundle.
     check-app) iterate check --locked --release --features markdown-editor --bin obim-editor ;;
@@ -116,7 +121,8 @@ case "${1:-check}" in
             fi
         done ;;
     verify)
-        check_core_dependencies
+        check_portable_dependencies obim-core
+        check_portable_dependencies obim-workspace
         iterate test --locked --release --workspace --all-features --all-targets --no-fail-fast ;;
     # Never carry the per-package development overrides into the app.
     package)

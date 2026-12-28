@@ -5,67 +5,8 @@ use super::*;
 use crate::markdown::ResourceTarget;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use unicode_normalization::UnicodeNormalization;
 
-pub(super) fn key(value: &str) -> String {
-    value.nfc().collect::<String>().to_lowercase()
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum FileKind {
-    Note,
-    Text,
-    Image,
-    Pdf,
-}
-
-impl FileKind {
-    pub(super) fn of(path: &str) -> Option<Self> {
-        use crate::file_type::FileType;
-        match FileType::of(Path::new(path)) {
-            FileType::Markdown => Some(Self::Note),
-            FileType::Text | FileType::Json | FileType::Canvas => Some(Self::Text),
-            FileType::Pdf => Some(Self::Pdf),
-            FileType::Image => Some(Self::Image),
-            FileType::External => {
-                crate::file_type::is_image_attachment(Path::new(path)).then_some(Self::Image)
-            }
-        }
-    }
-}
-
-// Decode Markdown URIs once per segment. Wiki paths are already literal.
-// Treat an encoded slash, parent component or device prefix as invalid.
-pub(super) fn relative(raw: &str, wiki: bool) -> Option<String> {
-    if raw.len() > 4096 || raw.starts_with('/') {
-        return None;
-    }
-    let mut parts = Vec::new();
-    for piece in raw.split('/') {
-        if piece.is_empty() || piece == "." {
-            continue;
-        }
-        let decoded = if wiki {
-            std::borrow::Cow::Borrowed(piece)
-        } else {
-            // A literal percent in a filename can look like an invalid
-            // UTF-8 byte (e.g. "100%Bad.md" or "Photo%FF.png"). Never
-            // substitute a replacement character and select another file.
-            percent_encoding::percent_decode_str(piece)
-                .decode_utf8()
-                .unwrap_or(std::borrow::Cow::Borrowed(piece))
-        };
-        if decoded.is_empty()
-            || matches!(decoded.as_ref(), "." | "..")
-            || decoded.contains(['/', '\\', ':'])
-            || decoded.contains(char::is_control)
-        {
-            return None;
-        }
-        parts.push(decoded);
-    }
-    (!parts.is_empty()).then(|| parts.join("/"))
-}
+pub(super) use obim_workspace::links::{FileKind, for_markdown, key, note_stem, relative};
 
 pub(super) fn checked_file(base: &Path, path: &str) -> Option<PathBuf> {
     let relative = relative(path, true)?;
@@ -475,14 +416,6 @@ impl Directory {
     }
 }
 
-fn note_stem(path: &str) -> &str {
-    if FileKind::of(path) == Some(FileKind::Note) {
-        path.rsplit_once('.').unwrap().0
-    } else {
-        path
-    }
-}
-
 /// For explicit activation, resolve relative paths which have not been
 /// indexed too. Never guess when the two note extensions both match.
 pub(super) fn locate(
@@ -531,56 +464,6 @@ pub(super) enum SuggestionKind {
         level: u8,
         line: usize,
     },
-}
-
-fn for_markdown(path: &str) -> String {
-    // serialize_destination will escape punctuation and surround spaces.
-    // These characters would otherwise change how the URI is resolved.
-    // The workspace PDF resolver always decodes URI escapes, including
-    // literal percent sequences that happen to name an existing file.
-    if relative(path, false).is_some()
-        && !path.contains(['#', '?'])
-        && !(path.contains('%') && FileKind::of(path) == Some(FileKind::Pdf))
-    {
-        return path.to_owned();
-    }
-    path.replace('%', "%25")
-        .replace('#', "%23")
-        .replace('?', "%3F")
-}
-
-/// A file from the explorer keeps its actual destination, including the
-/// extension. The link text is the filename without its last extension.
-pub(super) fn file_link(label: &str, path: &str, image: bool) -> String {
-    file_link_to_section(label, path, image, None).0
-}
-
-pub(super) fn file_link_to_section(
-    label: &str,
-    path: &str,
-    image: bool,
-    section: Option<&crate::markdown::Section>,
-) -> (String, Option<String>) {
-    let mut link = String::new();
-    if image {
-        link.push('!');
-    }
-    link.push('[');
-    for ch in label.chars() {
-        if matches!(ch, '\\' | '[' | ']') || image && ch == '|' {
-            link.push('\\');
-        }
-        link.push(ch);
-    }
-    link.push_str("](");
-    let mut target = for_markdown(path);
-    let shadow = (target != path).then(|| target.clone());
-    if let Some(section) = section {
-        target.push_str(&section.fragment());
-    }
-    link.push_str(&crate::markdown::serialize_destination(&target, false));
-    link.push(')');
-    (link, shadow)
 }
 
 pub(super) fn suggestions(

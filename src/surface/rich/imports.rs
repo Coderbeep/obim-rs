@@ -215,12 +215,11 @@ impl PlainTextEditor {
             ));
         }
         if let Some(state) = &self.markdown {
-            state
-                .cache
-                .borrow()
-                .assets
-                .staged
-                .save(note, &self.input.session.snapshot())?;
+            images::save(
+                &state.cache.borrow().assets.staged,
+                note,
+                &self.input.session.snapshot(),
+            )?;
         }
         Ok(())
     }

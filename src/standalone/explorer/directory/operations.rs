@@ -1,20 +1,21 @@
 //! One set of collision and link rules for rename, Move to folder and drops.
 //! Coordinates in a Changes value are always relative to the admitted root.
-use super::{Folder, Item, Kind, NoteKey, children, invalid, links, replace};
-use obim_native_editor::{Edit, Snapshot};
+use super::{
+    ActiveUpdate, Changes, Folder, Item, Kind, NoteKey, children, companion, invalid, links,
+    replace,
+};
+use obim_native_editor::Snapshot;
+use obim_workspace::paths::{companion_pdf, folded, numbered, selection_roots};
 use ropey::Rope;
 use rustix::fs::{AtFlags, FileType, RenameFlags, renameat_with, statat};
 use std::{
-    borrow::Cow,
     collections::{HashMap, HashSet},
-    ffi::{OsStr, OsString},
+    ffi::OsStr,
     fs::File,
     io,
     os::unix::fs::MetadataExt,
     path::{Path, PathBuf},
-    sync::Arc,
 };
-use unicode_normalization::UnicodeNormalization;
 
 #[derive(Clone, Debug)]
 pub(in crate::standalone::explorer) enum Destination {
@@ -23,52 +24,12 @@ pub(in crate::standalone::explorer) enum Destination {
     Into { parent: PathBuf, inode: Option<u64> },
 }
 
-/// A missing destination means the item went to Trash.
-#[derive(Debug, Default)]
-pub(in crate::standalone::explorer) struct Changes(pub Vec<(PathBuf, Option<PathBuf>)>);
-
-impl Changes {
-    pub fn path<'a>(&self, path: &'a Path) -> Option<Cow<'a, Path>> {
-        for (from, to) in &self.0 {
-            if let Ok(tail) = path.strip_prefix(from) {
-                let to = to.as_ref()?;
-                return Some(Cow::Owned(if tail.as_os_str().is_empty() {
-                    to.clone()
-                } else {
-                    to.join(tail)
-                }));
-            }
-        }
-        Some(Cow::Borrowed(path))
-    }
-
-    pub fn map(&self, path: &Arc<Path>) -> Option<Arc<Path>> {
-        self.path(path).map(|p| match p {
-            Cow::Borrowed(_) => path.clone(),
-            Cow::Owned(p) => p.into(),
-        })
-    }
-
-    pub(super) fn moved(&self, path: &Path) -> PathBuf {
-        self.path(path)
-            .expect("relocations keep each path")
-            .into_owned()
-    }
-}
-
 /// Keep disk and buffer versions separate. A linked draft must stay a draft.
 pub(in crate::standalone::explorer) struct Active {
     pub key: NoteKey,
     pub saved: Rope,
     pub snapshot: Snapshot,
     pub read_only: bool,
-}
-
-#[derive(Debug)]
-pub(in crate::standalone::explorer) struct ActiveUpdate {
-    pub revision: obim_native_editor::Revision,
-    pub saved: Rope,
-    pub edits: Vec<Edit>,
 }
 
 #[derive(Debug)]
@@ -81,29 +42,7 @@ pub(in crate::standalone::explorer) struct Mutation {
 /// Preserve visual order but never move a descendant twice. A PDF owns both
 /// the file and its physical companion even if the latter has no visible rows.
 pub(in crate::standalone::explorer) fn roots(items: &[Item]) -> Vec<Item> {
-    let mut covered = HashSet::new();
-    for item in items {
-        if item.kind == Kind::Folder {
-            covered.insert(item.path.to_path_buf());
-        } else if matches!(item.kind, Kind::Pdf | Kind::PdfNotes) {
-            covered.insert(companion(&item.physical()));
-        }
-    }
-    let mut seen = HashSet::new();
-    items
-        .iter()
-        .filter(|item| {
-            let path = item.physical();
-            seen.insert(path.clone()) && !path.ancestors().skip(1).any(|p| covered.contains(p))
-        })
-        .cloned()
-        .collect()
-}
-
-pub(in crate::standalone::explorer) fn companion(path: &Path) -> PathBuf {
-    let mut notes = path.as_os_str().to_owned();
-    notes.push(".notes");
-    notes.into()
+    selection_roots(items, |item| (item.kind, item.physical()))
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -206,31 +145,8 @@ impl Folder {
     }
 
     pub fn paired(&self, path: &Path) -> bool {
-        path.extension().is_some_and(|ext| ext == "notes")
-            && Kind::file(&path.with_extension("")) == Kind::Pdf
-            && self.contains_file(&path.with_extension(""))
+        companion_pdf(path).is_some_and(|pdf| self.contains_file(&pdf))
     }
-}
-
-pub(super) fn numbered(name: &OsStr, index: usize) -> OsString {
-    if index == 0 {
-        return name.to_owned();
-    }
-    let path = Path::new(name);
-    let mut result = path.file_stem().unwrap_or(name).to_owned();
-    result.push(format!(" {index}"));
-    if let Some(ext) = path.extension() {
-        result.push(".");
-        result.push(ext);
-    }
-    result
-}
-
-fn folded(name: &OsStr) -> String {
-    name.to_string_lossy()
-        .nfd()
-        .collect::<String>()
-        .to_lowercase()
 }
 
 /// A step can run in either direction. On a case-insensitive volume a spelling
@@ -311,7 +227,7 @@ impl Plan {
             target_id,
         });
         self.reserved.insert(folded(name));
-        self.changes.0.push((part.path, Some(to)));
+        self.changes.record_move(part.path, to);
         Ok(())
     }
 

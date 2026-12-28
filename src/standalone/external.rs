@@ -8,8 +8,8 @@ pub(super) use review::Choice;
 
 use super::*;
 use disk::{Recovery, Stamp, Version};
-use obim_native_editor::{Snapshot, ViewChange};
-use ropey::Rope;
+use obim_native_editor::Snapshot;
+use obim_workspace::external::Update;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::time::Duration;
 use uuid::Uuid;
@@ -28,21 +28,10 @@ pub(super) struct Observer {
 struct Probe {
     file: Document,
     before: Snapshot,
-    staged: obim_native_editor::surface::StagedAttachments,
+    staged: obim_workspace::attachments::StagedAttachments,
     /// Only periodic checks of files outside the watched root may skip
     /// reading when the full metadata stamp matches.
     unchanged: Option<Stamp>,
-}
-
-enum Update {
-    Ignore,
-    Unavailable,
-    Conflict,
-    Accept {
-        base: Rope,
-        change: Option<ViewChange>,
-        recovery: Option<Recovery>,
-    },
 }
 
 impl Probe {
@@ -52,89 +41,25 @@ impl Probe {
         {
             return (Some(stamp), Update::Ignore);
         }
-        let Ok(disk) = self
+        let disk = self
             .file
             .disk_version()
             .or_else(|_| self.file.disk_version())
-        else {
-            return (None, Update::Unavailable);
-        };
-        (Some(disk.stamp), self.plan(&disk))
-    }
-
-    fn accept(&self, changed_base: Option<Rope>, change: Option<ViewChange>) -> Update {
-        let current = change.as_ref().map_or(&self.before, ViewChange::snapshot);
-        let recovery = if changed_base.is_some() {
-            matches!(
-                self.file.recovery,
-                Some(Recovery::Draft | Recovery::Conflict)
-            )
-            .then_some(Recovery::Draft)
-        } else {
-            self.file
-                .pending_attachments(&self.staged, current)
-                .then_some(Recovery::Attachments)
-        };
-        // Clean editors and their saved baseline should share the same rope.
-        let base = changed_base.unwrap_or_else(|| current.text().clone());
-        Update::Accept {
-            base,
-            change,
-            recovery,
-        }
-    }
-
-    fn plan(&self, disk: &Version) -> Update {
-        let local = self.before.text();
-        let base = &self.file.saved;
-        let remote = disk.text.as_str();
-        let issue = matches!(
-            self.file.recovery,
-            Some(Recovery::Conflict | Recovery::Changed | Recovery::Unavailable)
+            .ok();
+        let update = obim_workspace::external::plan(
+            &self.before,
+            &self.file.saved,
+            self.file.recovery.as_ref(),
+            disk.as_ref().map(|v| v.text.as_str()),
+            |base, combined| {
+                self.file
+                    .path
+                    .as_deref()
+                    .is_some_and(|path| merge::valid(path, base, combined))
+            },
+            |snapshot| self.file.pending_attachments(&self.staged, snapshot),
         );
-        if remote == base {
-            return if issue {
-                self.accept((local != base).then(|| base.clone()), None)
-            } else {
-                Update::Ignore
-            };
-        }
-        if remote == local {
-            return self.accept(None, None);
-        }
-        // Never reinterpret a previously unresolved draft as a clean reload.
-        if self.file.recovery == Some(Recovery::Conflict) {
-            return Update::Conflict;
-        }
-        let text = local.to_string();
-        let merged;
-        let next = if local == base && !issue {
-            remote
-        } else {
-            if local == base && self.file.recovery == Some(Recovery::Changed) {
-                return Update::Conflict;
-            }
-            let Some(result) = merge::reconcile(
-                self.file.path.as_deref().unwrap(),
-                &base.to_string(),
-                &text,
-                remote,
-            ) else {
-                return Update::Conflict;
-            };
-            merged = result;
-            &merged
-        };
-        let change = if next == text {
-            None
-        } else {
-            let edits = obim_core::reconcile::edits(&text, next);
-            let Ok(change) = ViewChange::from_external(self.before.clone(), &edits) else {
-                return Update::Conflict;
-            };
-            Some(change)
-        };
-        self.accept((next != remote).then(|| Rope::from_str(remote)), change)
+        (disk.map(|v| v.stamp), update)
     }
 }
 

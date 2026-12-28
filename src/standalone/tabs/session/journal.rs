@@ -3,7 +3,8 @@
 //! Keep raw UTF-8 and imported bytes out of serde buffers and preferences.
 use super::*;
 use crate::standalone::{disk::Recovery, explorer::Store};
-use obim_native_editor::{Snapshot, surface::StagedAttachments};
+use obim_native_editor::Snapshot;
+use obim_workspace::attachments::StagedAttachments;
 use ropey::Rope;
 use sha2::{Digest, Sha256};
 use std::io::{self, Read, Write};

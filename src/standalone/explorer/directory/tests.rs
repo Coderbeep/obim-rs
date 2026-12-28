@@ -139,7 +139,7 @@ fn move_only_roots_number_collisions_and_rewrite_in_both_directions() {
             "Dest",
         )
         .unwrap();
-    assert_eq!(result.changes.0.len(), 3);
+    assert_eq!(result.changes.destinations().count(), 3);
     assert_eq!(v.read("Dest/Name.md"), "keep");
     assert_eq!(v.read("Dest/Name 1.md"), "a");
     assert_eq!(v.read("Dest/Name 2.md"), "b");
@@ -259,7 +259,8 @@ fn stale_link_snapshot_and_read_only_notes_abort_without_overwriting() {
     let v = Vault::new();
     v.put("Old.md", "hello");
     let inbound = v.put("a.md", "[[Old]]");
-    let changes = Changes(vec![("Old.md".into(), Some("Next.md".into()))]);
+    let mut changes = Changes::default();
+    changes.record_move("Old.md".into(), "Next.md".into());
     let batch = links::prepare(&v.folder, &changes, None).unwrap();
     fs::write(&inbound, "external").unwrap();
     assert!(batch.notes[0].publish(&v.folder).is_err());
@@ -462,7 +463,9 @@ fn trash_capture_rejects_replaced_item_and_tracks_only_completed_removals() {
         })
         .unwrap();
     assert!(result.warning.unwrap().contains("denied"));
-    assert_eq!(result.changes.0, vec![(PathBuf::from("C"), None)]);
+    let mut expected = Changes::default();
+    expected.record_removal("C".into());
+    assert_eq!(result.changes, expected);
     assert_eq!(v.read("A.md"), "replacement");
     assert_eq!(v.read("B.md"), "keep");
     assert_eq!(

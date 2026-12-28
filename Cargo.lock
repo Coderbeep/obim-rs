@@ -3570,6 +3570,7 @@ dependencies = [
  "notify",
  "nucleo-matcher",
  "obim-core",
+ "obim-workspace",
  "objc2 0.6.5",
  "objc2-app-kit 0.3.2",
  "objc2-core-graphics",
@@ -3597,6 +3598,19 @@ dependencies = [
  "url",
  "uuid",
  "zeroize",
+]
+
+[[package]]
+name = "obim-workspace"
+version = "0.1.0"
+dependencies = [
+ "obim-core",
+ "percent-encoding",
+ "pulldown-cmark",
+ "ropey",
+ "serde_json",
+ "sha2 0.10.9",
+ "unicode-normalization",
 ]
 
 [[package]]

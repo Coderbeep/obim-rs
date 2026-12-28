@@ -9,20 +9,21 @@ mod create;
 mod extract;
 pub(in crate::standalone) use extract::{Extraction, Published};
 mod links;
-pub(super) use links::{Mention, may_have_pdf_mentions, pdf_mentions, rendered_links};
+pub(super) use obim_workspace::links::{
+    ActiveUpdate, Mention, may_have_pdf_mentions, pdf_mentions, rendered_links,
+};
 mod operations;
 mod replace;
 mod trash;
 use super::super::Document;
-pub(in crate::standalone) use create::NewKind;
 pub(super) use create::Target;
 use obim_native_editor::Session;
-pub(super) use operations::{
-    Active, ActiveUpdate, Changes, Destination, Mutation, companion, roots,
-};
+use obim_workspace::paths::natural;
+pub(super) use obim_workspace::{Changes, paths::companion};
+pub(in crate::standalone) use obim_workspace::{Kind, NewKind};
+pub(super) use operations::{Active, Destination, Mutation, roots};
 use rustix::fs::{AtFlags, Dir, FileType, Mode, OFlags, openat, statat};
 use std::{
-    cmp::Ordering,
     collections::HashMap,
     ffi::OsStr,
     fs::{self, File, Metadata},
@@ -39,48 +40,6 @@ pub(super) use trash::Trash;
 pub(super) enum NoteKey {
     File(Arc<Path>),
     Draft(uuid::Uuid),
-}
-
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(in crate::standalone) enum Kind {
-    Folder,
-    Note,
-    Canvas,
-    Image,
-    Archive,
-    Pdf,
-    PdfNotes,
-    Other,
-}
-
-impl Kind {
-    pub fn file(path: &Path) -> Self {
-        use obim_native_editor::file_type::FileType;
-        let extension = path
-            .extension()
-            .and_then(OsStr::to_str)
-            .unwrap_or_default()
-            .to_ascii_lowercase();
-        match FileType::extension(&extension) {
-            FileType::Markdown => Self::Note,
-            FileType::Canvas => Self::Canvas,
-            FileType::Pdf => Self::Pdf,
-            FileType::Image => Self::Image,
-            _ => match extension.as_str() {
-                "7z" | "bz" | "bz2" | "gz" | "gzip" | "jar" | "rar" | "tar" | "tbz" | "tbz2"
-                | "tgz" | "war" | "xz" | "zip" | "zst" => Self::Archive,
-                _ => Self::Other,
-            },
-        }
-    }
-
-    pub fn opens(self) -> bool {
-        self != Self::Folder
-    }
-
-    pub fn branch(self) -> bool {
-        matches!(self, Self::Folder | Self::PdfNotes)
-    }
 }
 
 #[derive(Clone, Debug)]
@@ -130,27 +89,11 @@ impl Item {
     }
 
     pub fn edit_name(&self) -> io::Result<&str> {
-        let name = self.name();
-        if self.kind == Kind::Folder {
-            name.to_str()
-        } else {
-            Path::new(name).file_stem().and_then(OsStr::to_str)
-        }
-        .ok_or_else(|| io::Error::other("This name is not UTF-8."))
+        self.kind.edit_name(self.name())
     }
 
     pub fn renamed(&self, value: &str) -> io::Result<String> {
-        let mut name = NewKind::Folder.filename(value)?;
-        if self.kind != Kind::Folder
-            && let Some(ext) = Path::new(self.name()).extension().and_then(OsStr::to_str)
-            && !name
-                .to_lowercase()
-                .ends_with(&format!(".{}", ext.to_lowercase()))
-        {
-            name.push('.');
-            name.push_str(ext);
-        }
-        NewKind::Folder.filename(&name)
+        self.kind.renamed(self.name(), value)
     }
 
     pub fn physical(&self) -> Arc<Path> {
@@ -178,34 +121,6 @@ impl Item {
         .to_string_lossy()
         .into_owned()
     }
-}
-
-// Compare digit runs without rounding long numbers or losing leading-zero ties.
-// The outer sort uses the original spelling (and then raw bytes) for final ties.
-fn natural(a: &str, b: &str) -> Ordering {
-    let (mut x, mut y) = (a, b);
-    while !x.is_empty() && !y.is_empty() {
-        let run = |s: &str| {
-            s.bytes()
-                .take_while(|c| c.is_ascii_digit() == s.as_bytes()[0].is_ascii_digit())
-                .count()
-        };
-        let (left, right) = (&x[..run(x)], &y[..run(y)]);
-        let order = if left.as_bytes()[0].is_ascii_digit() && right.as_bytes()[0].is_ascii_digit() {
-            let (l, r) = (left.trim_start_matches('0'), right.trim_start_matches('0'));
-            l.len().cmp(&r.len()).then_with(|| l.cmp(r))
-        } else {
-            left.encode_utf16().cmp(right.encode_utf16())
-        };
-        if !order.is_eq() {
-            return order;
-        }
-        x = &x[left.len()..];
-        y = &y[right.len()..];
-    }
-    x.len()
-        .cmp(&y.len())
-        .then_with(|| a.encode_utf16().cmp(b.encode_utf16()))
 }
 
 fn same_file(a: &Metadata, b: &Metadata) -> bool {

@@ -121,15 +121,15 @@ pub(super) struct Assets {
 
 impl Assets {
     pub(super) fn stage(&mut self, images: Vec<images::Imported>) -> std::io::Result<String> {
-        let links = self.staged.insert(&images)?;
+        let links = self.staged.insert(images.iter().map(|image| &image.file))?;
         // Misses can resolve now. Keep the rest of the cache, including
         // unrelated equations, diagrams and textures already on screen.
         for image in images {
-            if self.image(&image.path).is_some_and(Option::is_none) {
-                self.forget_image(&image.path);
+            if self.image(image.file.path()).is_some_and(Option::is_none) {
+                self.forget_image(image.file.path());
             }
             if let Some(preview) = image.preview {
-                let key = format!("image:{}", image.path);
+                let key = format!("image:{}", image.file.path());
                 if !self.entries.iter().any(|(k, _)| *k == key) {
                     self.insert(key, Some(preview));
                 }

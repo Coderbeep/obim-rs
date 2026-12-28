@@ -31,7 +31,7 @@ mod rich;
 mod scrollbar;
 use crate::ui::plain;
 pub use crate::ui::{ImageViewport, VerticalScrollbar};
-pub use rich::images::Staged as StagedAttachments;
+pub use obim_workspace::attachments::StagedAttachments;
 pub use rich::{
     FolderMatch, FolderResources, JsonAction, LocalTarget, OpenResource, PdfHover, PreviewImage,
     PrintImage, PrintMath, PrintResources, allowed_sections, clipboard_image, read_preview_image,

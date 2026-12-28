@@ -96,10 +96,16 @@ Drag notes, images and PDFs onto a board. Label the connections between cards. O
 
 ## Development
 
-The [shared Rust core](crates/obim-core/src/lib.rs) owns document snapshots, selections, [per-view undo history](crates/obim-core/src/session/views.rs), [Markdown commands](crates/obim-core/src/markdown/mod.rs) and text reconciliation. It builds independently of GPUI and macOS. The [native editor](src/lib.rs) re-exports these types. Its [GPUI surface](src/surface/rich/mod.rs) handles layout and native events, and the [macOS app](src/standalone.rs) manages files, workspaces and system services. See [core responsibilities and tests](docs/features/shared-core.md).
+Two Rust libraries build independently of GPUI and macOS.
+
+- [`obim-core`](crates/obim-core/src/lib.rs) owns document snapshots, selections, [per-view undo history](crates/obim-core/src/session/views.rs), [Markdown commands](crates/obim-core/src/markdown/mod.rs) and text reconciliation. See [editing core responsibilities and tests](docs/features/shared-core.md).
+- [`obim-workspace`](crates/obim-workspace/src/lib.rs) uses the core to resolve and repair links, plan passage extraction, track bookmarks, stage attachments and reconcile external file changes. Its [workspace guide](docs/features/shared-workspace.md) explains what a host must supply.
+
+The [native editor](src/lib.rs) re-exports the editing types. Its [GPUI surface](src/surface/rich/mod.rs) handles layout and native events. The [macOS app](src/standalone.rs) opens and watches files, checks their identity, applies writes and integrates with system services.
 
 ```sh
 scripts/iterate.sh core
+scripts/iterate.sh workspace
 scripts/iterate.sh check-app
 scripts/iterate.sh lint
 scripts/iterate.sh verify
@@ -115,6 +121,7 @@ Run [the iteration helper](scripts/iterate.sh) from one checkout. It reuses the 
 | Command after `scripts/iterate.sh` | What it checks |
 | --- | --- |
 | `core` | Only `obim-core`, first with no optional features and then with all of them |
+| `workspace` | Only `obim-workspace`, including a check for desktop dependencies |
 | `check-app` / `check` | The packaged app's feature set or all development features |
 | `test FILTER` / `lib FILTER` / `suite NAME FILTER` | Matching tests in the app, workspace libraries or named integration suite |
 | `ui-lib` / `ui catalog` | The standalone UI feature and the [component catalog](docs/ui.md) |
@@ -130,7 +137,7 @@ scripts/iterate.sh ui canvas artifacts/canvas
 
 For a manual check, run `scripts/iterate.sh preview` once and launch `target/preview/obim-editor --empty`. The preview uses the normal editor settings and omits the packaged Apple helpers.
 
-Run `cargo test --locked` in an ordinary terminal for headless tests across both packages. The [reference scripts](scripts/reference) capture expected results for [core editing](crates/obim-core/tests/data) and [host behavior](tests/data).
+Run `cargo test --locked` in an ordinary terminal for headless tests across all three packages. The [reference scripts](scripts/reference) capture expected results for [core editing](crates/obim-core/tests/data) and [host behavior](tests/data).
 
 </details>
 
