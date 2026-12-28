@@ -22,6 +22,7 @@ pub mod drawing;
 mod edits;
 mod find;
 pub mod geometry;
+pub mod ink;
 mod interaction;
 mod model;
 mod plan;
