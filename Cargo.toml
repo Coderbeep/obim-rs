@@ -1,6 +1,6 @@
 [workspace]
-members = ["crates/obim-core", "crates/obim-workspace", "crates/obim-tasks", "crates/obim-calendar"]
-default-members = [".", "crates/obim-core", "crates/obim-workspace", "crates/obim-tasks", "crates/obim-calendar"]
+members = ["crates/obim-core", "crates/obim-workspace", "crates/obim-tasks", "crates/obim-calendar", "crates/obim-canvas"]
+default-members = [".", "crates/obim-core", "crates/obim-workspace", "crates/obim-tasks", "crates/obim-calendar", "crates/obim-canvas"]
 resolver = "3"
 
 [workspace.dependencies]
@@ -40,7 +40,7 @@ ui-catalog = [
 ]
 markdown-check = ["ui-catalog", "markdown-editor"]
 markdown-editor = [
-    "dep:obim-workspace", "dep:obim-tasks", "dep:obim-calendar",
+    "dep:obim-workspace", "dep:obim-tasks", "dep:obim-calendar", "dep:obim-canvas",
     "obim-core/frontmatter", "obim-core/json", "obim-core/html-tables",
     "dep:icu_collator", "dep:icu_locale_core", "dep:percent-encoding", "dep:pulldown-cmark",
     "dep:regex", "dep:ropey", "dep:unicode-normalization", "dep:url",
@@ -61,6 +61,7 @@ obim-core = { path = "crates/obim-core" }
 obim-workspace = { path = "crates/obim-workspace", optional = true }
 obim-tasks = { path = "crates/obim-tasks", optional = true }
 obim-calendar = { path = "crates/obim-calendar", optional = true }
+obim-canvas = { path = "crates/obim-canvas", optional = true }
 icu_collator = { workspace = true, optional = true }
 icu_locale_core = { workspace = true, optional = true }
 percent-encoding = { workspace = true, optional = true }

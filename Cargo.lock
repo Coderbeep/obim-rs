@@ -3536,6 +3536,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "obim-canvas"
+version = "0.1.0"
+dependencies = [
+ "obim-core",
+ "pulldown-cmark",
+ "regex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "obim-core"
 version = "0.1.0"
 dependencies = [
@@ -3579,6 +3590,7 @@ dependencies = [
  "notify",
  "nucleo-matcher",
  "obim-calendar",
+ "obim-canvas",
  "obim-core",
  "obim-tasks",
  "obim-workspace",
