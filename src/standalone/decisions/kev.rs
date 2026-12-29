@@ -114,6 +114,10 @@ pub(super) fn scores(
     } else {
         post(ENDPOINT, &data)
     };
+    #[cfg(test)]
+    if let Err(e) = &raw {
+        eprintln!("Kev transport {:?} after {:?}", e.kind(), started.elapsed());
+    }
     let result = raw
         .ok()
         .and_then(|raw| serde_json::from_slice(&raw).ok())
@@ -214,6 +218,36 @@ fn post(endpoint: &str, request: &[u8]) -> io::Result<Vec<u8>> {
     }
     response.truncate(response.len() - 3);
     Ok(response)
+}
+
+// The opt-in live benchmark deliberately disconnects its own worker after
+// timing. Simulate elapsed backoff rather than sleeping through the cooldown.
+#[cfg(test)]
+pub(super) fn check_recovery() {
+    CLIENT.lock().unwrap().worker.as_ref().unwrap().disconnect();
+    let options = ["tea".to_owned(), "pottery".to_owned()];
+    let rank = || {
+        super::rank_tags(
+            "I had tea while throwing bowls on the wheel.",
+            &options,
+            true,
+        )
+    };
+    assert_eq!(rank(), ["tea"]);
+    assert_eq!(status(), Status::Unavailable);
+    assert_eq!(rank(), ["tea"]);
+    let mut client = CLIENT.lock().unwrap();
+    assert!(client.worker.is_none() && client.retry.is_some());
+    client.retry = Some(Instant::now());
+    drop(client);
+    assert_eq!(rank(), ["tea"]);
+    let started = Instant::now();
+    while status() == Status::Starting && started.elapsed() < Duration::from_secs(50) {
+        std::thread::sleep(Duration::from_millis(50));
+    }
+    assert_eq!(status(), Status::Ready);
+    assert_eq!(rank().first(), Some(&options[0]));
+    assert!(matches!(status(), Status::Answered(_)));
 }
 
 #[cfg(test)]

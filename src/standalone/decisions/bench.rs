@@ -156,6 +156,8 @@ fn compare_local_kev() {
     crate::standalone::properties::check::live_kev(output);
     assert!(matches!(kev::status(), Status::Answered(_)));
     println!("Passed live selection, task, tag picker, acceptance and Undo.");
+    kev::check_recovery();
+    println!("Passed fallback, cooldown, offline restart and resumed inference.");
     kev::set_enabled(false);
     kev::configure();
     assert_eq!(kev::status(), Status::Idle);

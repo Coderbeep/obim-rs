@@ -259,7 +259,10 @@ fn equation(text: &str) -> bool {
         && (lhs.chars().count() <= 2
             || lhs.contains(['(', '+', '-', '*', '^', '/'])
             || lhs.starts_with('\\'))
-        && !text.contains([';', '{', '}', '"'])
+        && !text.contains([';', '"'])
+        && (!text.contains(['{', '}'])
+            || ((text.contains("_{") || text.contains("^{"))
+                && text.matches('{').count() == text.matches('}').count()))
         && text
             .split_whitespace()
             .all(|s| s.chars().filter(|c| c.is_alphabetic()).count() <= 5)
@@ -353,11 +356,18 @@ pub(super) fn rank_tags(body: &str, candidates: &[String], kev: bool) -> Vec<Str
     let questions = remaining
         .iter()
         .map(|(tag, _)| format!("Is this note about {tag}?"));
+    // A few words rarely distinguish a broad topic from an incidental one.
+    // Keep literal hits, but require much stronger evidence to infer a topic.
+    let threshold = if words.len() < 8 && body.trim().chars().take(49).count() <= 48 {
+        0.90
+    } else {
+        0.75
+    };
     if let Some(scores) = kev::scores(&topic_excerpt(body), questions) {
         let mut related: Vec<_> = remaining
             .iter()
             .zip(scores)
-            .filter(|(_, p)| *p >= 0.75)
+            .filter(|(_, p)| *p >= threshold)
             .collect();
         related.sort_by(|a, b| b.1.total_cmp(&a.1));
         result.extend(

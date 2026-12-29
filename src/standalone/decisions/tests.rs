@@ -26,6 +26,11 @@ fn local_actions_use_only_the_choices_available_at_the_selection() {
     );
     assert_eq!(rank_actions("E = mc²", choices, false)[0], Equation);
     assert_eq!(
+        rank_actions("x_{k+1} = x_k + Δ", choices, false),
+        [Equation]
+    );
+    assert!(rank_actions("x = { y: 1 }", choices, false).is_empty());
+    assert_eq!(
         rank_actions("“A passage from the study.”", choices, false),
         [Quote]
     );

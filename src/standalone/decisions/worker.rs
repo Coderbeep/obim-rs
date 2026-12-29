@@ -87,6 +87,14 @@ impl Worker {
         Ok(buf)
     }
 
+    #[cfg(test)]
+    pub(super) fn disconnect(&self) {
+        self.stream
+            .get_ref()
+            .shutdown(std::net::Shutdown::Both)
+            .unwrap();
+    }
+
     pub(super) fn answer(&mut self, data: &[u8]) -> io::Result<Vec<u8>> {
         self.stream.get_mut().write_all(data)?;
         self.stream.get_mut().write_all(b"\n")?;
