@@ -3,13 +3,56 @@
 use super::*;
 use std::time::Duration;
 
+// A BOM or leading whitespace can hide a YAML fence from the normal parser.
+// In that case leave the picker unranked, even for an unterminated header.
+fn unparsed_header(body: &str) -> bool {
+    body.trim_start_matches(|c: char| c == '\u{feff}' || c.is_whitespace())
+        .split(['\r', '\n'])
+        .next()
+        .is_some_and(|line| line.trim_end() == "---")
+}
+
 #[derive(Default)]
 pub(super) struct Suggestions {
     // Only indices into Draft::options can reach the picker. Replacing those
     // options drops this state, which also cancels the outstanding request.
     pub(super) ranked: Vec<usize>,
+    pub(super) keep_order: bool,
     provider: Option<(bool, PathBuf)>,
     job: Option<Task<()>>,
+}
+
+impl Suggestions {
+    pub(super) fn watch_pointer(&self) -> bool {
+        !self.keep_order && self.job.as_ref().is_some_and(|job| !job.is_ready())
+    }
+}
+
+impl Draft {
+    fn idle_tag_picker(&self, cx: &App) -> bool {
+        let input = &self.field.read(cx).input;
+        !self.dismissed
+            && self.selected.is_none()
+            && !input.held()
+            && input.session.snapshot().len_bytes() == 0
+            && self.scroll.0.borrow().base_handle.offset().y == px(0.)
+    }
+
+    pub(super) fn finish_tag_suggestions(&mut self, result: Vec<String>, cx: &App) {
+        self.tags.job = None;
+        for tag in result {
+            if let Some(i) = self.options.iter().position(|o| o.key == tag)
+                && !self.tags.ranked.contains(&i)
+            {
+                self.tags.ranked.push(i);
+            }
+        }
+        // A slow response may still mark relevant rows. Keep the order,
+        // selection and scroll in place once the user starts choosing.
+        if !self.tags.ranked.is_empty() && !self.tags.keep_order && self.idle_tag_picker(cx) {
+            self.filter(cx);
+        }
+    }
 }
 
 impl AppView {
@@ -28,7 +71,9 @@ impl AppView {
             .root()
             .filter(|_| self.decisions.tags && !d.options.is_empty())
             .map(|root| (self.decisions.kev, root.to_owned()));
-        if d.tags.provider == provider && d.tags.job.as_ref().is_none_or(|job| !job.is_ready()) {
+        if d.tags.provider == provider
+            && (d.tags.job.as_ref().is_none_or(|job| !job.is_ready()) || !d.idle_tag_picker(cx))
+        {
             return;
         }
         // A job that completed while this tab was parked is retried when
@@ -53,13 +98,11 @@ impl AppView {
                 && app.decisions.kev == kev
                 && app.explorer.root() == Some(workspace.as_path())
                 && app.check_field(target, cx).is_ok()
-                && app.details.draft.as_ref().is_some_and(|d| {
-                    d.field.entity_id() == id
-                        && !d.dismissed
-                        && d.selected.is_none()
-                        && d.scroll.0.borrow().base_handle.offset().y == px(0.)
-                        && d.field.read(cx).input.session.snapshot().len_bytes() == 0
-                })
+                && app
+                    .details
+                    .draft
+                    .as_ref()
+                    .is_some_and(|d| d.field.entity_id() == id)
         };
         d.tags.job = Some(cx.spawn(async move |app, cx| {
             cx.background_executor()
@@ -69,7 +112,11 @@ impl AppView {
                 if !current(app, cx) {
                     return None;
                 }
-                let d = app.details.draft.as_ref()?;
+                let d = app
+                    .details
+                    .draft
+                    .as_ref()
+                    .filter(|d| d.idle_tag_picker(cx))?;
                 let editor = app.editor.read(cx);
                 let start = editor
                     .properties()?
@@ -90,6 +137,9 @@ impl AppView {
                         .chars()
                         .take(12_000)
                         .collect();
+                    if unparsed_header(&body) {
+                        return Vec::new();
+                    }
                     decisions::rank_tags(&body, &options, kev)
                 })
                 .await;
@@ -98,19 +148,29 @@ impl AppView {
                     return;
                 }
                 let d = app.details.draft.as_mut().unwrap();
-                d.tags.job = None;
-                for tag in result {
-                    if let Some(i) = d.options.iter().position(|o| o.key == tag)
-                        && !d.tags.ranked.contains(&i)
-                    {
-                        d.tags.ranked.push(i);
-                    }
-                }
-                if !d.tags.ranked.is_empty() {
-                    d.filter(cx);
+                d.finish_tag_suggestions(result, cx);
+                if !d.tags.ranked.is_empty() && !d.dismissed {
                     cx.notify();
                 }
             });
         }));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::unparsed_header;
+
+    #[test]
+    fn unrecognized_yaml_stays_out_of_tag_suggestions() {
+        for sample in [
+            "\u{feff}---\nprivate: value\n---\nBody",
+            " \n\u{feff}---\t\r\nprivate: value\r\n---",
+            "\u{feff}---\rprivate: unfinished",
+        ] {
+            assert!(unparsed_header(sample));
+        }
+        assert!(!unparsed_header("\u{feff}# Marine biology\n\n---\nNotes"));
+        assert!(!unparsed_header("---ordinary prose"));
     }
 }

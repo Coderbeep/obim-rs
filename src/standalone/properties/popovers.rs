@@ -93,6 +93,12 @@ fn type_items(
 }
 
 impl AppView {
+    fn keep_tag_order<E>(&mut self, _: &E, _: &mut Window, _: &mut Context<Self>) {
+        if let Some(d) = &mut self.details.draft {
+            d.tags.keep_order = true;
+        }
+    }
+
     pub(super) fn creation_types(&self, d: &Draft, p: Palette, cx: &Context<Self>) -> Div {
         let text;
         let (key, current) = match &d.control {
@@ -327,6 +333,10 @@ impl AppView {
                     .aria_label("Suggestions")
                     .min_h_0()
                     .flex_1()
+                    .when(d.tags.watch_pointer(), |list| {
+                        list.on_mouse_move(d.listener(cx, Self::keep_tag_order))
+                            .capture_any_mouse_down(d.listener(cx, Self::keep_tag_order))
+                    })
                     .child(list)
                     .child(ui::VerticalScrollbar::uniform(
                         "property-options-scrollbar",

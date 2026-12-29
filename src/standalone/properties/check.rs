@@ -226,6 +226,48 @@ fn tag_suggestions(output: Option<PathBuf>) {
     host.key("cmd-z");
     host.update(|app, _, cx| assert_eq!(app.editor.read(cx).input.text(), note));
 
+    // Hovering a row before the recommendation arrives keeps its click
+    // target still. Only the matching row gets the Suggested label.
+    open(&mut host);
+    let list = host.update(|app, _, _| {
+        let d = app.details.draft(Site::Header).unwrap();
+        d.scroll.0.borrow().base_handle.bounds()
+    });
+    host.hover(
+        list.center().x.into(),
+        (list.top() + super::px(super::metrics::CONTROL / 2.)).into(),
+    );
+    host.advance(160);
+    host.update(|app, _, _| {
+        let d = app.details.draft(Site::Header).unwrap();
+        assert_eq!(d.options[d.matches[0]].key, "Atlas");
+        assert_eq!(d.tags.ranked, [d.matches[1]]);
+    });
+    host.click_first_match();
+    host.update(|app, _, cx| assert!(app.editor.read(cx).input.text().contains("\"Atlas\"")));
+    host.key("cmd-z");
+
+    // Deliver a delayed answer while a typed prefix is active. The
+    // recommendation only moves up after the user clears the input.
+    open(&mut host);
+    host.key("w");
+    host.key("down");
+    host.update(|app, _, cx| {
+        let d = app.details.draft.as_mut().unwrap();
+        d.finish_tag_suggestions(vec!["Telescope".into(), "unseen".into()], cx);
+        assert_eq!(d.tags.ranked.len(), 1);
+        assert_eq!(d.matches.len(), 3);
+        assert_eq!(d.suggestion(), Some("winter"));
+    });
+    host.key("backspace");
+    host.update(|app, _, _| {
+        let d = app.details.draft(Site::Header).unwrap();
+        assert_eq!(d.options[d.matches[0]].key, "Telescope");
+        assert!(d.suggestion().is_none());
+    });
+    host.key("escape");
+    host.key("escape");
+
     // Delayed ranking leaves a scrolled menu in place, even when no
     // individual row has been selected with the keyboard yet.
     open(&mut host);
