@@ -56,6 +56,20 @@ In Settings results, Commands and Help, select a command to use the individual s
 
 Each of the 15 editable commands accepts up to eight shortcuts. They cover New Note, Search Files, Commands, Shortcut Help, Close Tab, Focus Mode, Reopen Tab, Zoom In, Zoom Out, Reset Zoom, Find, Bold, Italic, Inline Code and Insert Link. The primary shortcut appears first. Changing one key leaves the other active shortcuts in place. If you have already assigned **⌃P** or **⌃⇧P** to another command, that assignment takes precedence. Use a function key or include Command, Control or Option. Standard editing, reserved system combinations and other native bindings are protected. The other menu commands have fixed keys.
 
+### Selection actions and suggested tags
+
+Select a passage in an editable Markdown note and pause. Up to two buttons appear in the right margin when there’s room. Hover for the action name. Nothing changes until you click.
+
+- Select “Send the observation log by Friday” in a workspace note and click **New task from selection**. A short, single-line selection becomes the editable title. Review it before saving. Including the source passage and note link in the task body remains a separate choice.
+- Select several complete lines to turn them into a checklist or a numbered list. Other suggestions include formatting a quote or equation, inserting a link, and [extracting a linked note](#extract-a-linked-note). Use **⌘Z** to undo formatting.
+- To try [suggested tags](#note-properties), open **Add tag** in the Properties inspector or **+** in the note’s tags field. Obim can mark up to three existing workspace tags as **Suggested** and move them to the top. Tags already on the note are excluded. Click a suggestion or use the arrow keys and Return. You can still type a new tag yourself.
+
+Choose **Settings → Suggestions** to turn either feature off. These preferences apply across workspaces on this Mac. Built-in rules recognize common phrases and formatting patterns, and match words in the note body to existing tag names.
+
+**Use local Kev** is optional and starts off. To enable model ranking, [start a local Kev server](https://github.com/jaredpalmer/kev#run-it-locally) on port 8009, then turn on the switch. Obim sends the selected text for actions, or a note body excerpt and up to 32 candidate tags when adding a tag, to `http://127.0.0.1:8009/v1/systemone`. Only enable this for a server you trust. Input can include unsaved edits. Each request uses up to 12,000 characters of text and skips the note’s YAML header.
+
+Kev scores the available choices. It can return no suggestions. When the server is busy or unavailable, Obim uses the built-in rules. Open **Settings → Suggestions** to see whether Kev answered the last request. The full tag list and regular editing commands stay available.
+
 ### Autosave
 
 **Autosave** starts on unless you previously saved an Off preference. Choose **Settings → Workspace → Autosave** to change it. An unreadable preference leaves saving manual. Each existing Markdown, plain-text or JSON file inside the current workspace saves two seconds after your last edit, or after ten seconds of continuous typing. The timer starts with an edit. Turning the setting off cancels pending saves.
