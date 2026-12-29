@@ -3,6 +3,17 @@
 use super::*;
 use std::time::Duration;
 
+// Do not use the enclosing folders, the file extension or an unsaved
+// document's placeholder name as evidence for a topic.
+fn saved_title(file: &Document) -> &str {
+    file.path
+        .as_deref()
+        .filter(|_| file.existed)
+        .and_then(Path::file_stem)
+        .and_then(|stem| stem.to_str())
+        .unwrap_or_default()
+}
+
 // A BOM or leading whitespace can hide a YAML fence from the normal parser.
 // In that case leave the picker unranked, even for an unterminated header.
 fn unparsed_header(body: &str) -> bool {
@@ -18,7 +29,7 @@ pub(super) struct Suggestions {
     // options drops this state, which also cancels the outstanding request.
     pub(super) ranked: Vec<usize>,
     pub(super) keep_order: bool,
-    provider: Option<(bool, PathBuf)>,
+    provider: Option<(bool, PathBuf, String)>,
     job: Option<Task<()>>,
 }
 
@@ -70,7 +81,14 @@ impl AppView {
             .explorer
             .root()
             .filter(|_| self.decisions.tags && !d.options.is_empty())
-            .map(|root| (self.decisions.kev, root.to_owned()));
+            // A rename can keep both the document identity and revision.
+            .map(|root| {
+                (
+                    self.decisions.kev,
+                    root.to_owned(),
+                    saved_title(&self.file).to_owned(),
+                )
+            });
         if d.tags.provider == provider
             && (d.tags.job.as_ref().is_none_or(|job| !job.is_ready()) || !d.idle_tag_picker(cx))
         {
@@ -88,15 +106,17 @@ impl AppView {
             d.refilter(chosen, cx);
             cx.notify();
         }
-        let Some((kev, workspace)) = provider else {
+        let Some((kev, workspace, title)) = provider else {
             return;
         };
         let id = d.field.entity_id();
         let target = d.target;
+        let model_title = title.clone();
         let current = move |app: &AppView, cx: &App| {
             app.decisions.tags
                 && app.decisions.kev == kev
                 && app.explorer.root() == Some(workspace.as_path())
+                && saved_title(&app.file) == title
                 && app.check_field(target, cx).is_ok()
                 && app
                     .details
@@ -140,7 +160,7 @@ impl AppView {
                     if unparsed_header(&body) {
                         return Vec::new();
                     }
-                    decisions::rank_tags(&body, &options, kev)
+                    decisions::rank_note_tags(&model_title, &body, &options, kev)
                 })
                 .await;
             let _ = app.update(cx, |app, cx| {
@@ -159,7 +179,17 @@ impl AppView {
 
 #[cfg(test)]
 mod tests {
-    use super::unparsed_header;
+    use super::{Document, saved_title, unparsed_header};
+
+    #[test]
+    fn only_a_saved_stem_contributes_to_tag_suggestions() {
+        let (mut file, _) = Document::blank();
+        assert_eq!(saved_title(&file), "");
+        file.path = Some("Private folder/Chapter 2.1.markdown".into());
+        assert_eq!(saved_title(&file), "");
+        file.existed = true;
+        assert_eq!(saved_title(&file), "Chapter 2.1");
+    }
 
     #[test]
     fn unrecognized_yaml_stays_out_of_tag_suggestions() {

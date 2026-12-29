@@ -6,7 +6,6 @@ mod worker;
 use super::{AppView, Context};
 pub(super) use kev::{Status, status};
 use serde::{Deserialize, Serialize};
-use std::{borrow::Cow, collections::HashMap};
 
 impl AppView {
     // The native launch path opts into discovering the private worker. UI
@@ -368,117 +367,12 @@ pub(super) fn rank_selection(
     vec![]
 }
 
-// Keep the topic and closing context without making a large paste monopolize
-// inference. Literal matches still cover the entire 12,000-character excerpt.
-fn topic_excerpt(body: &str) -> Cow<'_, str> {
-    if body.len() <= 5_120 {
-        return Cow::Borrowed(body);
-    }
-    let head = &body[..body.floor_char_boundary(4096)];
-    let tail = &body[body.ceil_char_boundary(body.len() - 1024)..];
-    Cow::Owned(format!("{head}\n…\n{tail}"))
-}
-
-fn tokens(value: &str) -> Vec<String> {
-    super::explorer::property::normalize_workspace_property_text(value)
-        .split(|c: char| !c.is_alphanumeric() && !matches!(c, '+' | '#'))
-        .map(|s| s.trim_start_matches('#'))
-        .filter(|s| !s.is_empty() && s.contains(char::is_alphanumeric))
-        .map(str::to_owned)
-        .collect()
-}
-
-// Bound inference after looking at the whole vocabulary. A compound tag
-// needs a contiguous phrase for literal matching, not two unrelated words.
-pub(super) fn rank_tags(body: &str, candidates: &[String], kev: bool) -> Vec<String> {
-    if candidates.is_empty() || body.trim().is_empty() {
-        return vec![];
-    }
-    let words = tokens(body);
-    if words.is_empty() {
-        return vec![];
-    }
-    let mut positions = HashMap::new();
-    for (i, word) in words.iter().enumerate() {
-        positions
-            .entry(word.as_str())
-            .or_insert_with(Vec::new)
-            .push(i);
-    }
-    let mut ranked = Vec::new();
-    for tag in candidates {
-        if tag.len() > 160 || tag.contains(char::is_control) {
-            continue;
-        }
-        let parts = tokens(tag);
-        let Some(first) = parts.first() else { continue };
-        let matches = parts
-            .iter()
-            .filter(|s| positions.contains_key(s.as_str()))
-            .count();
-        let hits = positions.get(first.as_str()).map_or(0, |indices| {
-            indices
-                .iter()
-                .filter(|&&i| words[i..].starts_with(&parts))
-                .count()
-        });
-        ranked.push((tag, (hits > 0, matches, hits)));
-    }
-    ranked.sort_by_key(|(_, score)| std::cmp::Reverse(*score));
-    let mut result: Vec<_> = ranked
-        .iter()
-        .take_while(|(_, score)| score.0)
-        .take(3)
-        .map(|(tag, _)| (*tag).clone())
-        .collect();
-    if !kev || result.len() >= 3 || (words.len() < 3 && body.trim().chars().count() < 12) {
-        return result;
-    }
-    // Protect strong literal matches, then look for topics whose exact
-    // names aren't in the note. Don't translate or create new tags.
-    let mut budget = 1536usize;
-    let remaining: Vec<_> = ranked
-        .iter()
-        .skip(result.len())
-        .take(32)
-        .take_while(|(tag, _)| {
-            if let Some(left) = budget.checked_sub(tag.len()) {
-                budget = left;
-                true
-            } else {
-                false
-            }
-        })
-        .collect();
-    if remaining.is_empty() {
-        return result;
-    }
-    let questions = remaining
-        .iter()
-        .map(|(tag, _)| format!("Is this note about {tag}?"));
-    // A few words rarely distinguish a broad topic from an incidental one.
-    // Keep literal hits, but require much stronger evidence to infer a topic.
-    let threshold = if words.len() < 8 && body.trim().chars().take(49).count() <= 48 {
-        0.90
-    } else {
-        0.75
-    };
-    if let Some(scores) = kev::scores(&topic_excerpt(body), questions) {
-        let mut related: Vec<_> = remaining
-            .iter()
-            .zip(scores)
-            .filter(|(_, p)| *p >= threshold)
-            .collect();
-        related.sort_by(|a, b| b.1.total_cmp(&a.1));
-        result.extend(
-            related
-                .into_iter()
-                .take(3 - result.len())
-                .map(|(entry, _)| entry.0.clone()),
-        );
-    }
-    result
-}
+mod tags;
+pub(super) use tags::rank_note_tags;
+#[cfg(test)]
+pub(super) use tags::rank_tags;
+#[cfg(test)]
+use tags::topic_excerpt;
 
 #[cfg(test)]
 mod tests;

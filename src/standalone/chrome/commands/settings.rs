@@ -312,7 +312,7 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
         (
             Setting::TagSuggestions,
             "Suggested tags",
-            "Use the note body to highlight existing workspace tags when adding a tag",
+            "Use the title and note body to suggest existing workspace tags",
             "note properties|tagging|metadata",
         ),
         (
@@ -321,7 +321,7 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
             if decisions::installed() {
                 "Run Kev on this Mac for ambiguous selections and related tags. Built-in rules work while it starts."
             } else {
-                "Send ambiguous selections or note excerpts and tag choices to Kev at 127.0.0.1:8009. Built-in rules work when offline."
+                "Send ambiguous selections or note titles, excerpts and tag choices to Kev at 127.0.0.1:8009. Rules work offline."
             },
             "decision model|system one|inference",
         ),

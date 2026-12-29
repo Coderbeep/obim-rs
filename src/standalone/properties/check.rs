@@ -1141,8 +1141,8 @@ fn details_editor_and_properties_interact_in_a_real_layout() {
 pub(in crate::standalone) fn live_kev(output: Option<PathBuf>) {
     let dir = tempfile::tempdir().unwrap();
     let folder = dir.path().canonicalize().unwrap();
-    let note = "---\ntags: [Diary]\n---\nPhotos from my recent trip to Florence and Rome.";
-    std::fs::write(folder.join("Italy.md"), note).unwrap();
+    let note = "---\ntags: [Diary]\n---\nI used my camera and a 50mm lens to shoot portraits in Florence. I edited the photos in Lightroom.";
+    std::fs::write(folder.join("Travel in Italy.md"), note).unwrap();
     std::fs::write(
         folder.join("Index.md"),
         "---\ntags: [Baking, Diary, Gardening, Photography, Travel]\n---\n",
@@ -1150,7 +1150,7 @@ pub(in crate::standalone) fn live_kev(output: Option<PathBuf>) {
     .unwrap();
     let mut host = Check::new(output, 1160., 700.);
     host.choose(&folder);
-    host.row("Italy.md");
+    host.row("Travel in Italy.md");
     host.update(|app, w, cx| {
         app.decisions.kev = true;
         app.edit_property(Some("tags"), w, cx);
@@ -1165,18 +1165,18 @@ pub(in crate::standalone) fn live_kev(output: Option<PathBuf>) {
             .iter()
             .map(|&i| d.options[i].key.as_str())
             .collect();
-        assert!(
-            tags.contains(&"Travel") && tags.contains(&"Photography"),
-            "{tags:?}"
-        );
+        // The title provides Travel. Kev may add only one related topic.
+        assert_eq!(tags, ["Travel", "Photography"]);
         assert!(!tags.contains(&"Diary") && d.suggestion().is_none());
         assert_eq!(app.editor.read(cx).input.text(), note);
     });
     host.capture("kev-tags.png");
-    host.click_first_match();
+    for key in ["down", "down", "enter"] {
+        host.key(key);
+    }
     host.update(|app, _, cx| {
         let text = app.editor.read(cx).input.text();
-        assert!(text.contains("Travel") || text.contains("Photography"));
+        assert!(text.contains("Photography") && !text.contains("Travel"));
     });
     host.key("cmd-z");
     host.update(|app, _, cx| assert_eq!(app.editor.read(cx).input.text(), note));
