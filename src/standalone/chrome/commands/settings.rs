@@ -29,6 +29,7 @@ pub(super) enum Setting {
     WindowControls,
     Autosave,
     SelectionActions,
+    TagSuggestions,
     LocalKev,
     AgentAccess,
     AgentMode,
@@ -71,6 +72,7 @@ impl Setting {
             ),
             Self::Autosave => (&["Off", "On"], usize::from(app.autosave.enabled)),
             Self::SelectionActions => (&["Off", "On"], usize::from(app.decisions.selection)),
+            Self::TagSuggestions => (&["Off", "On"], usize::from(app.decisions.tags)),
             Self::LocalKev => (&["Off", "On"], usize::from(app.decisions.kev)),
             Self::TaskOpen => (
                 &["New tab", "Hover window"],
@@ -123,6 +125,7 @@ impl Entry {
                 Setting::WindowControls
                     | Setting::Autosave
                     | Setting::SelectionActions
+                    | Setting::TagSuggestions
                     | Setting::LocalKev
                     | Setting::AgentAccess
                     | Setting::Reminder(ReminderAction::Toggle | ReminderAction::Notes)
@@ -307,9 +310,15 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
             "selected text|contextual actions|checklist|extract",
         ),
         (
+            Setting::TagSuggestions,
+            "Suggested tags",
+            "Use the note body to highlight existing workspace tags when adding a tag",
+            "note properties|tagging|metadata",
+        ),
+        (
             Setting::LocalKev,
             "Use local Kev",
-            "Send selected text to Kev at 127.0.0.1:8009. Built-in rules work when Kev is off or unavailable.",
+            "Send selected text or note excerpts and tag choices to Kev at 127.0.0.1:8009. Built-in rules work when Kev is off or unavailable.",
             "decision model|system one|inference",
         ),
     ] {
@@ -749,11 +758,12 @@ impl AppView {
                 }
                 cx.notify();
             }
-            Setting::SelectionActions | Setting::LocalKev => {
+            Setting::SelectionActions | Setting::TagSuggestions | Setting::LocalKev => {
                 let mut next = self.decisions;
                 let enabled = choice == Some(1);
                 match setting {
                     Setting::SelectionActions => next.selection = enabled,
+                    Setting::TagSuggestions => next.tags = enabled,
                     _ => next.kev = enabled,
                 }
                 if let Err(error) = self.explorer.store.save("suggestions.json", &next) {
@@ -761,6 +771,9 @@ impl AppView {
                     return;
                 }
                 self.decisions = next;
+                if setting != Setting::SelectionActions {
+                    self.refresh_tag_suggestions(cx);
+                }
                 cx.notify();
             }
             Setting::AgentAccess => {

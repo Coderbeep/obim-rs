@@ -1040,3 +1040,33 @@ fn settings_shortcuts_abandon_recording_on_window_deactivation() {
     h.keys("escape n o t e");
     assert_eq!(h.text(), "note");
 }
+
+#[test]
+fn suggestions_are_independent_device_preferences_and_kev_requires_opt_in() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().join("notes");
+    put(&root, "A.md", "Field notes");
+    let store = Store::at(&dir.path().join("device"));
+    let mut h = Host::restart(&root, &store);
+    h.open("A.md");
+    h.update(|app, _, _| {
+        assert!(app.decisions.tags && app.decisions.selection && !app.decisions.kev);
+    });
+    h.keys("cmd-, s u g g e s t e d space t a g s enter escape");
+    h.update(|app, _, _| {
+        assert!(!app.decisions.tags && app.decisions.selection && !app.decisions.kev);
+    });
+    h.keys("cmd-, s e l e c t i o n space a c t i o n s enter escape");
+    h.keys("cmd-, k e v enter escape");
+    drop(h);
+    let mut h = Host::restart(&root, &store);
+    h.update(|app, _, _| {
+        assert!(!app.decisions.selection && !app.decisions.tags && app.decisions.kev);
+    });
+    h.keys("cmd-, k e v enter escape");
+    h.update(|app, _, _| assert!(!app.decisions.kev));
+    assert_eq!(
+        fs::read_to_string(root.join("A.md")).unwrap(),
+        "Field notes"
+    );
+}

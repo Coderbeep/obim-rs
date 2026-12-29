@@ -68,7 +68,7 @@ fn quick_properties(output: Option<PathBuf>) {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path().canonicalize().unwrap().join("Field notes");
     std::fs::create_dir(&root).unwrap();
-    let note = "Meet at the north ridge before sunset. The moon rises at 20:15.\n\n## Equipment\n\n- [x] Tripod\n- [ ] Red torch\n- [ ] Spare batteries\n";
+    let note = "Meet at the north ridge before sunset. The moon rises at 20:15.\n\n## Equipment\n\n- [x] Tripod\n- [ ] Telescope\n- [ ] Red torch\n- [ ] Spare batteries\n";
     for (name, body) in [
         ("Observing plan", note),
         ("Orion", "---\ntags: [sky, dusk]\nstatus: Ready\n---\n"),
@@ -100,6 +100,14 @@ fn quick_properties(output: Option<PathBuf>) {
         assert_eq!(app.editor.read(cx).input.text(), note);
     });
     host.key("shift-tab");
+    host.advance(160);
+    host.update(|app, _, cx| {
+        let d = app.details.draft(Site::Inspector).unwrap();
+        assert_eq!(d.tags.ranked, [d.matches[0]]);
+        assert_eq!(d.options[d.matches[0]].key, "telescope");
+        assert!(d.suggestion().is_none());
+        assert_eq!(app.editor.read(cx).input.text(), note);
+    });
     host.capture("properties-tag-menu.png");
     for key in ["s", "k"] {
         host.key(key);
@@ -161,6 +169,100 @@ fn quick_properties(output: Option<PathBuf>) {
         host.key("cmd-z");
         host.update(|app, _, cx| assert_eq!(app.editor.read(cx).input.text(), previous));
     }
+}
+
+fn tag_suggestions(output: Option<PathBuf>) {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path().canonicalize().unwrap();
+    let note = "---\ntags: [fieldwork]\nstatus: Atlas\n---\n# Telescope setup\n\nUse the telescope for fieldwork.\n";
+    std::fs::write(root.join("Observing plan.md"), note).unwrap();
+    std::fs::write(
+        root.join("Index.md"),
+        "---\ntags: [Atlas, Fieldwork, Telescope, winter, world, writing, xray, youth, zone]\n---\n",
+    )
+    .unwrap();
+    let mut host = Check::new(output, 1160., 700.);
+    host.choose(&root);
+    host.row("Observing plan.md");
+    let open = |host: &mut Check| {
+        host.update(|app, w, cx| app.edit_property(Some("tags"), w, cx));
+        host.draw();
+    };
+    open(&mut host);
+    host.advance(160);
+    host.update(|app, _, cx| {
+        let d = app.details.draft(Site::Header).unwrap();
+        // Exclude the assigned tag even under another spelling. The word
+        // "Atlas" only occurs in YAML, so it remains a plain option.
+        assert_eq!(d.tags.ranked, [d.matches[0]]);
+        assert_eq!(
+            d.matches
+                .iter()
+                .map(|&i| d.options[i].key.as_str())
+                .collect::<Vec<_>>(),
+            [
+                "Telescope",
+                "Atlas",
+                "winter",
+                "world",
+                "writing",
+                "xray",
+                "youth",
+                "zone"
+            ]
+        );
+        assert!(d.suggestion().is_none());
+        assert_eq!(app.editor.read(cx).input.text(), note);
+    });
+    host.capture("details-suggested-tags.png");
+    host.click_first_match();
+    host.advance(160);
+    host.update(|app, _, cx| {
+        assert!(app.editor.read(cx).input.text().contains("\"Telescope\""));
+        let d = app.details.draft(Site::Header).unwrap();
+        assert!(d.tags.ranked.is_empty());
+        assert!(d.options.iter().all(|o| o.key != "Telescope"));
+    });
+    host.key("cmd-z");
+    host.update(|app, _, cx| assert_eq!(app.editor.read(cx).input.text(), note));
+
+    // Delayed ranking leaves a scrolled menu in place, even when no
+    // individual row has been selected with the keyboard yet.
+    open(&mut host);
+    let list = host.update(|app, _, _| {
+        let d = app.details.draft(Site::Header).unwrap();
+        d.scroll.0.borrow().base_handle.clone()
+    });
+    let bottom = -list.max_offset().y;
+    assert!(bottom < super::px(0.));
+    list.set_offset(gpui::point(super::px(0.), bottom));
+    host.advance(160);
+    assert_eq!(list.offset().y, bottom);
+    host.key("escape");
+    host.key("escape");
+
+    // A user who starts navigating immediately keeps their chosen row.
+    open(&mut host);
+    host.key("down");
+    host.advance(160);
+    host.update(|app, _, _| {
+        let d = app.details.draft(Site::Header).unwrap();
+        assert_eq!(d.suggestion(), Some("Atlas"));
+        assert!(d.tags.ranked.is_empty());
+    });
+    host.key("escape");
+    host.key("escape");
+    open(&mut host);
+    host.advance(160);
+    host.key("down");
+    host.update(|app, _, cx| {
+        app.decisions.tags = false;
+        app.refresh_tag_suggestions(cx);
+        let d = app.details.draft(Site::Header).unwrap();
+        assert!(d.tags.ranked.is_empty());
+        assert_eq!(d.suggestion(), Some("Telescope"));
+        assert_eq!(app.editor.read(cx).input.text(), note);
+    });
 }
 
 // Measure actual input frames. Switching between name, value and a
@@ -228,6 +330,7 @@ fn property_alignment(output: Option<PathBuf>) {
 
 pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     Check::check_property_search(output.clone());
+    tag_suggestions(output.clone());
     property_alignment(output.clone());
     quick_properties(output.clone());
     let dir = tempfile::tempdir().unwrap();

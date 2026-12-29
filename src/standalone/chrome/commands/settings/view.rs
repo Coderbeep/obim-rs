@@ -95,6 +95,7 @@ impl Setting {
             Self::WindowControls => Some(("window-controls", "macOS window controls")),
             Self::Autosave => Some(("autosave", "Autosave")),
             Self::SelectionActions => Some(("selection-actions", "Selection actions")),
+            Self::TagSuggestions => Some(("tag-suggestions", "Suggested tags")),
             Self::LocalKev => Some(("local-kev", "Use local Kev")),
             Self::Calendar(action) => Some((
                 match action {
@@ -258,6 +259,7 @@ impl Setting {
             | Self::WindowControls
             | Self::Autosave
             | Self::SelectionActions
+            | Self::TagSuggestions
             | Self::LocalKev
             | Self::ConnectReminders
             | Self::Section(_)

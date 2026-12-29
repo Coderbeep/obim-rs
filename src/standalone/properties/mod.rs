@@ -8,6 +8,7 @@ mod input;
 mod inspector_fields;
 mod model;
 mod popovers;
+mod tags;
 mod view;
 use view::{button, field_icon, row};
 
@@ -77,6 +78,7 @@ struct Draft {
     field: Entity<PlainTextEditor>,
     original: String,
     options: Vec<FieldOption>,
+    tags: tags::Suggestions,
     matches: Vec<usize>,
     selected: Option<usize>,
     // The creation menu keeps keyboard focus and the typed name in the
@@ -244,10 +246,15 @@ impl Draft {
         // Lead with prefix matches, preserving the workspace order in each
         // group. Typing alone never selects or replaces the literal input.
         self.matches.clear();
+        if text.is_empty() {
+            self.matches.extend_from_slice(&self.tags.ranked);
+        }
         let mut partial = Vec::new();
         for (i, opt) in self.options.iter().enumerate() {
             if needle.is_empty() {
-                self.matches.push(i);
+                if !text.is_empty() || !self.tags.ranked.contains(&i) {
+                    self.matches.push(i);
+                }
                 continue;
             }
             let key = normalized(&opt.key);
@@ -267,6 +274,23 @@ impl Draft {
         };
         self.scroll
             .scroll_to_item(self.selected.unwrap_or(0), ScrollStrategy::Top);
+    }
+
+    // Both workspace updates and a preference change can reorder the list.
+    // A row the user chose belongs to its value, never its position.
+    fn refilter(&mut self, chosen: Option<String>, cx: &App) {
+        self.filter(cx);
+        if let Some(chosen) = chosen
+            && !self.control.priority()
+        {
+            self.selected = self
+                .matches
+                .iter()
+                .position(|&i| self.options[i].key == chosen);
+            if let Some(i) = self.selected {
+                self.scroll.scroll_to_item(i, ScrollStrategy::Nearest);
+            }
+        }
     }
 
     fn replace_input(field: &Entity<PlainTextEditor>, value: &str, cx: &mut App) -> bool {
@@ -434,21 +458,13 @@ impl AppView {
         let options = self.options(d.target.site, &d.control, cx);
         if options != d.options {
             let d = self.details.draft.as_mut().unwrap();
-            // Refreshes can arrive while a picker is open. Retain the
-            // chosen value by identity, never by its previous list index.
             let chosen = d.suggestion().map(str::to_owned);
+            d.tags = Default::default();
             d.options = options;
-            d.filter(cx);
-            if let Some(chosen) = chosen
-                && !d.control.priority()
-            {
-                d.selected = d.matches.iter().position(|&i| d.options[i].key == chosen);
-                if let Some(i) = d.selected {
-                    d.scroll.scroll_to_item(i, ScrollStrategy::Nearest);
-                }
-            }
+            d.refilter(chosen, cx);
             cx.notify();
         }
+        self.refresh_tag_suggestions(cx);
     }
 
     // One cached header per document, including unsaved edits in parked tabs.
@@ -693,8 +709,8 @@ impl AppView {
                 }
                 let quick_tags = site == Site::Inspector && key == "tags";
                 let identity = |s: &str| {
-                    if quick_tags {
-                        tasks::note::normalize(s).to_lowercase()
+                    if key == "tags" {
+                        property::normalize_workspace_property_text(s)
                     } else {
                         normalized(s)
                     }
@@ -826,6 +842,9 @@ impl AppView {
                 d.token_selected = false;
                 d.filter(cx);
                 app.details.problem = None;
+                if input.read(cx).input.session.snapshot().len_bytes() == 0 {
+                    app.refresh_tag_suggestions(cx);
+                }
                 cx.notify();
             }
         });
@@ -848,6 +867,7 @@ impl AppView {
         let mut d = Draft {
             target,
             options: self.options(target.site, &control, cx),
+            tags: Default::default(),
             control,
             original,
             field,
@@ -877,6 +897,7 @@ impl AppView {
         }
         d.field.update(cx, |e, cx| e.focus(w, cx));
         self.details.draft = Some(d);
+        self.refresh_tag_suggestions(cx);
         cx.notify();
     }
 

@@ -249,13 +249,15 @@ impl AppView {
                     };
                     range
                         .filter_map(|i| {
-                            let option = d.options.get(*d.matches.get(i)?)?;
+                            let index = *d.matches.get(i)?;
+                            let option = d.options.get(index)?;
                             let chosen = d.selected == Some(i);
+                            let suggested = d.tags.ranked.contains(&index);
                             let text = option.key.clone();
                             let name = matches!(d.control, Control::Name { .. });
                             Some(
                                 row()
-                                    .id(("property-option", i))
+                                    .id(("property-option", index))
                                     .role(accesskit::Role::ListBoxOption)
                                     .aria_label(text.clone())
                                     .aria_selected(chosen)
@@ -272,6 +274,19 @@ impl AppView {
                                         r.child(field_icon(&text, option.field_type, p))
                                     })
                                     .child(div().min_w_0().flex_1().truncate().child(text.clone()))
+                                    .when(suggested, |r| {
+                                        r.aria_description("Suggested for this note").child(
+                                            ui::row()
+                                                .flex_shrink_0()
+                                                .gap(px(4.))
+                                                .text_size(px(metrics::CAPTION))
+                                                .text_color(rgb(p.accent))
+                                                .child(mask(icons::TAG, p.accent).size(px(12.)))
+                                                .when(d.anchor.get().size.width >= px(180.), |r| {
+                                                    r.child("Suggested")
+                                                }),
+                                        )
+                                    })
                                     .when(name, |r| {
                                         r.child(
                                             div()
@@ -283,11 +298,12 @@ impl AppView {
                                     .when(!name, |r| r.tooltip(tip(text.clone(), p)))
                                     .on_click(cx.listener(move |app, _, w, cx| {
                                         cx.stop_propagation();
-                                        if app
-                                            .details
-                                            .draft(site)
-                                            .is_some_and(|d| d.field.entity_id() == id)
-                                        {
+                                        if app.details.draft(site).is_some_and(|d| {
+                                            d.field.entity_id() == id
+                                                && !d.dismissed
+                                                && d.matches.get(i) == Some(&index)
+                                                && d.options[index].key == text
+                                        }) {
                                             app.accept_field(
                                                 Accept::Enter,
                                                 Some(text.clone()),
