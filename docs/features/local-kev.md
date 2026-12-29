@@ -12,9 +12,9 @@ Without the managed installation, Obim can use the [local HTTP server](https://g
 
 ## How a suggestion is chosen
 
-- First the editor checks whether the selection can be changed safely. It only offers whole-line formatting on whole lines. It checks the note, workspace, selection, and revision again before applying a command.
+- First the editor checks whether the selection can be changed safely. It only offers whole-line formatting on whole lines. Each formatting suggestion is prepared on a private copy of the editor session. Obim parses the result in context, checks list markers and nesting or renders the proposed formula, then previews the exact transaction. Before applying it, Obim checks the note, workspace, selection and revision again.
 - Clear signals such as a formula, an attributed quotation, or a checklist take the fast path. For an ambiguous short selection, both of Kev’s task questions must agree before it can become a task suggestion. The first asks about future action, the other about a to-do or reminder. Neither can create a task.
-- The tag picker takes its vocabulary from indexed workspace values. It excludes tags already present, keeps exact words and phrases first, then lets Kev fill remaining slots with related topics. Model replies map to candidate indices. No generated name can enter the picker. A late answer can add a badge without displacing a row you are using.
+- The tag picker takes its vocabulary from indexed workspace values. It excludes tags already present, matches words and phrases in the saved title and body, then lets Kev add at most one related topic. Only the filename stem can contribute a title. Empty bodies stay quiet. Model replies map to candidate indices. No generated name can enter the picker. A late answer can add a badge without displacing a row you are using.
 - Warming up, overlapping requests and unavailable inference leave the normal controls usable. The worker has a 900 ms response timeout. A broken connection is discarded before another request can use it. Changing a selection or switching documents discards obsolete results.
 
 ## Reproduce the comparison
@@ -31,7 +31,21 @@ Timing covers a ranking call, including any worker communication. It excludes Ma
 
 The [first set](../../src/standalone/decisions/examples.json) helped refine quote, title and procedure detection. The separate [held-out set](../../src/standalone/decisions/holdout.json) was kept unseen until those changes were complete.
 
-## Measurements on an M5 Pro with 24 GB of memory
+## Current regression check
+
+The same 16 selections and 12 tag cases now exercise the revised ranking. This is a repeat test on known examples. The synthetic tagging cases have no filenames. A separate picker check uses a literal title match and an inferred topic, then accepts and undoes the inferred tag.
+
+| Ranking | First action correct | Action median / p95 | Exact tag sets | Tag median / p95 | Correct tags / offered | Expected tags found |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Rules | 14/16 | 0.023 / 0.175 ms | 3/12 | 0.090 / 0.158 ms | 5/5 | 5/21 |
+| Direct | 8/16 | 39.6 / 45.2 ms | 6/12 | 53.5 / 69.1 ms | 17/20 | 17/21 |
+| Assisted | 16/16 | 0.053 / 30.1 ms | 7/12 | 42.7 / 61.5 ms | 13/14 | 13/21 |
+
+The assisted version stayed quiet on all seven negative cases. Limiting Kev to one inferred tag reduced unrelated suggestions. It also missed some valid second and third topics when the note used none of the tag names. The picker still shows the other available tags.
+
+## Earlier measurements on an M5 Pro with 24 GB of memory
+
+The tables below record the original release, before the list preview, inline math and single inferred tag limit. The earlier policy allowed multiple inferred tags.
 
 The first evaluation on the held-out examples used the 0.8B model in bfloat16 on MLX, with prefix caching disabled. Startup including the warm-up question took 11.18 seconds in the background test runner. The rules work during startup.
 
