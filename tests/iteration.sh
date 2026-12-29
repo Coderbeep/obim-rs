@@ -12,7 +12,7 @@ cp scripts/*.sh "$root/editor/scripts/"
 cp .cargo/config.toml "$root/editor/.cargo/"
 cd "$root/editor"
 mkdir src packaging licenses
-for package in obim-core obim-workspace obim-tasks obim-calendar obim-canvas obim-pdf; do
+for package in obim-core obim-workspace obim-tasks obim-calendar obim-canvas obim-pdf obim-search; do
     mkdir -p "crates/$package/src"
     touch "crates/$package/Cargo.toml" "crates/$package/src/lib.rs"
 done
@@ -44,6 +44,8 @@ case "$*" in
         printf '%s\n' "${CANVAS_DEPENDENCY:-obim-core v0.1.0}" ;;
     *"tree --locked --package obim-pdf --all-features --prefix none"*)
         printf '%s\n' "${PDF_DEPENDENCY:-obim-core v0.1.0}" ;;
+    *"tree --locked --package obim-search --all-features --prefix none"*)
+        printf '%s\n' "${SEARCH_DEPENDENCY:-obim-core v0.1.0}" ;;
     *build*)
         mkdir -p "$CARGO_TARGET_DIR/release"
         cp "$TMPDIR/bin/probe" "$CARGO_TARGET_DIR/release/obim-editor" ;;
@@ -173,6 +175,12 @@ iteration() {
     unset PDF_DEPENDENCY
     "$driver" --coordinator pdf
     grep -Fq -- 'test --locked --release --package obim-pdf --all-features' "$root/cargo.log"
+    export SEARCH_DEPENDENCY='gpui v0.2.2'
+    reject 'outside obim-search' "$driver" --coordinator search
+    reject 'outside obim-search' "$driver" --coordinator verify
+    unset SEARCH_DEPENDENCY
+    "$driver" --coordinator search
+    grep -Fq -- 'test --locked --release --package obim-search --all-features' "$root/cargo.log"
     "$driver" --coordinator workspace
     grep -Fq -- 'test --locked --release --package obim-workspace --all-features' "$root/cargo.log"
     "$driver" --coordinator core
@@ -195,7 +203,7 @@ iteration() {
     grep -Fq -- '--all-features --test * --no-fail-fast' "$root/cargo.log"
     "$driver" --coordinator preview > "$root/preview.log"
     test -x "$CARGO_TARGET_DIR/preview/obim-editor"
-    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-core.opt-level=0 --config profile.release.package.obim-core.incremental=true --config profile.release.package.obim-workspace.opt-level=0 --config profile.release.package.obim-workspace.incremental=true --config profile.release.package.obim-tasks.opt-level=0 --config profile.release.package.obim-tasks.incremental=true --config profile.release.package.obim-calendar.opt-level=0 --config profile.release.package.obim-calendar.incremental=true --config profile.release.package.obim-canvas.opt-level=0 --config profile.release.package.obim-canvas.incremental=true --config profile.release.package.obim-pdf.opt-level=0 --config profile.release.package.obim-pdf.incremental=true --config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
+    grep -Fq '1|1|1|UNSET|--config profile.release.package.obim-core.opt-level=0 --config profile.release.package.obim-core.incremental=true --config profile.release.package.obim-workspace.opt-level=0 --config profile.release.package.obim-workspace.incremental=true --config profile.release.package.obim-tasks.opt-level=0 --config profile.release.package.obim-tasks.incremental=true --config profile.release.package.obim-calendar.opt-level=0 --config profile.release.package.obim-calendar.incremental=true --config profile.release.package.obim-canvas.opt-level=0 --config profile.release.package.obim-canvas.incremental=true --config profile.release.package.obim-pdf.opt-level=0 --config profile.release.package.obim-pdf.incremental=true --config profile.release.package.obim-search.opt-level=0 --config profile.release.package.obim-search.incremental=true --config profile.release.package.obim-native-editor.opt-level=0 --config profile.release.package.obim-native-editor.incremental=true test' "$root/cargo.log"
     grep -Fq -- '--bin obim-editor -- filter' "$root/cargo.log"
     (unset CODEX_THREAD_ID CODEX_SESSION_ID; "$driver" check)
     test ! -d dist
@@ -225,7 +233,8 @@ final() {
         crates/obim-tasks/src/lib.rs crates/obim-tasks/Cargo.toml \
         crates/obim-calendar/src/lib.rs crates/obim-calendar/Cargo.toml \
         crates/obim-canvas/src/lib.rs crates/obim-canvas/Cargo.toml \
-        crates/obim-pdf/src/lib.rs crates/obim-pdf/Cargo.toml; do
+        crates/obim-pdf/src/lib.rs crates/obim-pdf/Cargo.toml \
+        crates/obim-search/src/lib.rs crates/obim-search/Cargo.toml; do
         echo changed > "$input"
         "$driver" --coordinator package --final > "$root/package.log"
         if cmp -s "$root/original" "$app/Contents/Resources/ObimBuildInputs.sha256"; then exit 1; fi
