@@ -1,42 +1,134 @@
-//! Local Kev System One endpoint. Use one independent yes/no question per
-//! candidate so several (or none) can be appropriate at the same time.
+//! Both the private worker and a manually started local server answer the same
+//! bounded set of System One questions. No completion text enters the editor.
+use super::worker::{self, Worker};
 use serde_json::{Value, json};
 use std::{
     io::{self, Read, Write},
     process::{Command, Stdio},
-    sync::Mutex,
+    sync::{
+        Mutex,
+        atomic::{AtomicBool, Ordering},
+    },
+    time::{Duration, Instant},
 };
 
 const ENDPOINT: &str = "http://127.0.0.1:8009/v1/systemone";
-const MAX_RESPONSE: usize = 32 * 1024;
-const MIN_PROBABILITY: f64 = 0.7;
+pub(super) const MAX_RESPONSE: usize = 32 * 1024;
 
-// Share one inference slot across windows. Remember only whether the last
-// request succeeded, never the state, questions or response.
-static LAST_REQUEST: Mutex<Option<bool>> = Mutex::new(None);
-
-pub(in crate::standalone) fn last_response() -> Option<bool> {
-    *LAST_REQUEST.try_lock().ok()?
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(in crate::standalone) enum Status {
+    Idle,
+    Starting,
+    Ready,
+    Answered(u64),
+    Unavailable,
 }
 
-pub(super) fn rank(
+// Never block the UI while warming, shutting down or answering a request.
+// In-flight requests own the sole worker slot. A newer request can use rules.
+static STATUS: Mutex<Status> = Mutex::new(Status::Idle);
+static ENABLED: AtomicBool = AtomicBool::new(false);
+static CLIENT: Mutex<Client> = Mutex::new(Client {
+    worker: None,
+    retry: None,
+});
+
+struct Client {
+    worker: Option<Worker>,
+    retry: Option<Instant>,
+}
+
+pub(in crate::standalone) fn status() -> Status {
+    *STATUS.lock().unwrap()
+}
+
+pub(super) fn set_enabled(enabled: bool) {
+    ENABLED.store(enabled, Ordering::Release);
+    *STATUS.lock().unwrap() = if enabled && worker::installed() {
+        Status::Starting
+    } else {
+        Status::Idle
+    };
+}
+
+pub(super) fn configure() {
+    let mut client = CLIENT.lock().unwrap();
+    client.retry = None;
+    if ENABLED.load(Ordering::Acquire) && worker::installed() {
+        if client.worker.is_none() {
+            client.worker = Worker::start().ok();
+        }
+        *STATUS.lock().unwrap() = if client.worker.is_some() {
+            Status::Ready
+        } else {
+            Status::Unavailable
+        };
+    }
+    if !ENABLED.load(Ordering::Acquire) {
+        client.worker = None;
+        *STATUS.lock().unwrap() = Status::Idle;
+    }
+}
+
+pub(super) fn scores(
     text: &str,
     questions: impl Iterator<Item = impl AsRef<str>>,
-    limit: usize,
-) -> Option<Vec<usize>> {
-    // Don't queue stale selections behind slow inference or occupy the
-    // executor with overlapping requests. Local rules remain available.
-    let mut last = LAST_REQUEST.try_lock().ok()?;
+) -> Option<Vec<f64>> {
+    if !ENABLED.load(Ordering::Acquire) {
+        return None;
+    }
+    let mut client = CLIENT.try_lock().ok()?;
+    if client.retry.is_some_and(|until| Instant::now() < until) {
+        return None;
+    }
+    if worker::installed() && client.worker.is_none() {
+        // After a broken pipe or timeout, attempt one clean restart on
+        // subsequent use. Use rules now and never replay a stale request.
+        if client.retry.take().is_some() {
+            *STATUS.lock().unwrap() = Status::Starting;
+            if std::thread::Builder::new()
+                .name("kev-restart".into())
+                .spawn(configure)
+                .is_err()
+            {
+                *STATUS.lock().unwrap() = Status::Unavailable;
+            }
+        }
+        return None;
+    }
     let request = request(text, questions);
     let count = request["questions"].as_object()?.len();
     if count == 0 {
-        return Some(Vec::new());
+        return Some(vec![]);
     }
-    let result = post(ENDPOINT, &serde_json::to_vec(&request).ok()?)
+    let data = serde_json::to_vec(&request).ok()?;
+    let started = Instant::now();
+    let raw = if worker::installed() {
+        // Never send text to another process on port 8009 if the private
+        // worker is still starting or failed. A timeout invalidates the pipe.
+        let answer = client.worker.as_mut()?.answer(&data);
+        if answer.is_err() {
+            client.worker = None;
+        }
+        answer
+    } else {
+        post(ENDPOINT, &data)
+    };
+    let result = raw
         .ok()
         .and_then(|raw| serde_json::from_slice(&raw).ok())
-        .and_then(|response| picks(&response, count, limit));
-    *last = Some(result.is_some());
+        .and_then(|response| probabilities(&response, count));
+    let elapsed = started.elapsed();
+    if !ENABLED.load(Ordering::Acquire) {
+        return None;
+    }
+    *STATUS.lock().unwrap() = if result.is_some() {
+        client.retry = None;
+        Status::Answered(elapsed.as_millis() as u64)
+    } else {
+        client.retry = Some(Instant::now() + Duration::from_secs(5));
+        Status::Unavailable
+    };
     result
 }
 
@@ -57,25 +149,22 @@ fn request(text: &str, questions: impl Iterator<Item = impl AsRef<str>>) -> Valu
     })
 }
 
-// A valid all-negative result is deliberate abstention. Fail closed to local
-// matching for incomplete or invalid answers. Never interpret returned text.
-fn picks(response: &Value, count: usize, limit: usize) -> Option<Vec<usize>> {
+// An all-negative answer is valid. An incomplete or malformed answer isn't.
+fn probabilities(response: &Value, count: usize) -> Option<Vec<f64>> {
     let answers = response.get("answers")?.as_object()?;
-    if answers.len() != count {
+    if answers.len() != count || response.get("truncated") == Some(&Value::Bool(true)) {
         return None;
     }
-    let mut scores = Vec::new();
-    for i in 0..count {
-        let p = answers.get(&format!("q{i}"))?.get("noul")?.as_f64()?;
-        if !(0.0..=1.0).contains(&p) {
-            return None;
-        }
-        if p >= MIN_PROBABILITY {
-            scores.push((i, p));
-        }
-    }
-    scores.sort_by(|a, b| b.1.total_cmp(&a.1));
-    Some(scores.into_iter().take(limit).map(|(i, _)| i).collect())
+    (0..count)
+        .map(|i| {
+            let answer = answers.get(&format!("q{i}"))?;
+            if answer.get("type").is_some_and(|ty| ty != "noul") {
+                return None;
+            }
+            let p = answer.get("noul")?.as_f64()?;
+            (0.0..=1.0).contains(&p).then_some(p)
+        })
+        .collect()
 }
 
 // Send user content only over stdin to the system HTTP client. Ignore curlrc,
@@ -91,9 +180,9 @@ fn post(endpoint: &str, request: &[u8]) -> io::Result<Vec<u8>> {
             "--proto",
             "=http",
             "--connect-timeout",
-            "0.5",
+            "0.15",
             "--max-time",
-            "4",
+            "0.9",
             "--max-filesize",
             &MAX_RESPONSE.to_string(),
             "--header",
@@ -139,14 +228,15 @@ mod tests {
     #[test]
     fn only_score_known_question_ids_and_allow_abstention() {
         let answers = json!({"answers": {"q0": {"noul": 0.1}, "q1": {"noul": 0.23}}});
-        assert_eq!(picks(&answers, 2, 2), Some(vec![]));
+        assert_eq!(probabilities(&answers, 2), Some(vec![0.1, 0.23]));
         for invalid in [
             json!({"q0": {"noul": 0.99}}),
+            json!({"q0": {"noul": 0.99, "type":"choice"}, "q1":{"noul":0.0}}),
             json!({"q0": {"noul": 0.9}, "invented": {"noul": 1.0}}),
             json!({"q0": {"noul": 0.9}, "q1": {"noul": -0.5}}),
             json!({"q0": {"noul": 0.9}, "q1": {"choice": "new tag"}}),
         ] {
-            assert_eq!(picks(&json!({"answers": invalid}), 2, 2), None);
+            assert_eq!(probabilities(&json!({"answers": invalid}), 2), None);
         }
     }
 
@@ -203,6 +293,6 @@ mod tests {
         )
         .unwrap();
         let result = serde_json::from_slice(&client.join().unwrap()).unwrap();
-        assert_eq!(picks(&result, 2, 1), Some(vec![1]));
+        assert_eq!(probabilities(&result, 2), Some(vec![0.76, 0.91]));
     }
 }

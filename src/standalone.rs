@@ -1134,6 +1134,7 @@ pub fn run() {
         println!("{}", help());
         return;
     }
+    decisions::detect_installation();
     let store = explorer::Store::native();
     let layout = store.layout();
     let folder = match arg.as_deref() {
@@ -1219,6 +1220,7 @@ pub fn run() {
                     let mut app = AppView::new(initial, w, cx);
                     app.inspector.settings = store.inspector();
                     app.load_preferences(&store, w, cx);
+                    app.configure_decisions(cx);
                     app.calendar.load(&store);
                     app.explorer.configure(store, &layout);
                     app.monitor_other_files(w, cx);

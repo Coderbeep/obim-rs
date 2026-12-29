@@ -58,3 +58,73 @@ fn matching_tag_is_considered_even_at_the_end_of_a_large_index() {
     options.push("Ocean".into());
     assert_eq!(rank_tags("ocean", &options, false), ["Ocean"]);
 }
+
+#[test]
+fn abstain_on_fragments_completed_tasks_urls_and_code() {
+    let choices = &[
+        NewTask,
+        Checklist,
+        Extract,
+        Link,
+        NumberedList,
+        Quote,
+        Equation,
+    ];
+    for note in [
+        "3 pm",
+        "the",
+        "See you soon.",
+        "It was raining all day yesterday.",
+        "I sent the budget yesterday.",
+        "Please do not call the office.",
+        "https://example.test/download?token=redacted",
+        "x == y",
+        "let x = 5;",
+        "status=active",
+        "No need to send that report anymore.",
+        "✓",
+        "v2.0.4",
+    ] {
+        assert!(rank_actions(note, choices, false).is_empty(), "{note}");
+    }
+    assert_eq!(
+        rank_actions("Could you send the draft?", choices, false),
+        [NewTask, Checklist]
+    );
+    assert_eq!(rank_actions("Alan Turing", choices, false), [Link]);
+    assert_eq!(
+        rank_actions("book the hotel", &[Checklist], false),
+        [Checklist]
+    );
+    assert_eq!(rank_actions("α² + β² = γ²", choices, false), [Equation]);
+}
+
+#[test]
+fn avoid_collisions_between_unrelated_terms_and_technical_tags() {
+    let options = ["C", "C++", "C#", "data-science", "research"].map(String::from);
+    assert_eq!(
+        rank_tags(
+            "I use C++ for data and physics for science.",
+            &options,
+            false
+        ),
+        ["C++"]
+    );
+    assert_eq!(
+        rank_tags("Data science with C# and #research.", &options, false),
+        ["data-science", "C#", "research"]
+    );
+    assert_eq!(
+        rank_tags("A single word data unrelated to science.", &options, false),
+        Vec::<String>::new()
+    );
+}
+
+#[test]
+fn bound_long_context_without_splitting_unicode() {
+    let text = format!("Heading {} next steps", "🪸".repeat(4_000));
+    let context = topic_excerpt(&text);
+    assert!(context.starts_with("Heading ") && context.ends_with("next steps"));
+    assert!(context.len() <= 5_128);
+    assert_eq!(topic_excerpt("Short"), "Short");
+}

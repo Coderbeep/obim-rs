@@ -354,18 +354,30 @@ impl Sheet {
             );
             previous = title;
         }
-        if self.section == "Suggestions"
-            && !self.searching_settings()
-            && app.decisions.kev
-            && let Some(answered) = decisions::last_response()
-        {
-            let (color, message) = if answered {
-                (p.success, "Kev answered the last request.")
-            } else {
-                (
+        if self.section == "Suggestions" && !self.searching_settings() && app.decisions.kev {
+            use decisions::Status;
+            let (color, message) = match decisions::status() {
+                Status::Starting => (p.muted, "Starting Kev 0.8B on this Mac…".to_string()),
+                Status::Ready => (p.success, "Kev 0.8B is ready on this Mac.".to_string()),
+                Status::Answered(ms) => (
+                    p.success,
+                    format!("Kev answered the last request in {ms} ms."),
+                ),
+                Status::Unavailable if decisions::installed() => (
                     p.muted,
-                    "Kev was unavailable for the last request. Obim used built-in rules.",
-                )
+                    "Using built-in rules. Switch Kev off and on to retry.".to_string(),
+                ),
+                Status::Unavailable => (
+                    p.muted,
+                    "Using built-in rules. Check the local Kev server on port 8009.".to_string(),
+                ),
+                Status::Idle if !app.decisions.tags && !app.decisions.selection => {
+                    (p.muted, "Enable a suggestion type to use Kev.".to_string())
+                }
+                Status::Idle => (
+                    p.muted,
+                    "Waiting for a selection or note to rank.".to_string(),
+                ),
             };
             list = list.child(
                 row()

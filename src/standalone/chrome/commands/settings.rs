@@ -318,7 +318,11 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
         (
             Setting::LocalKev,
             "Use local Kev",
-            "Send selected text or note excerpts and tag choices to Kev at 127.0.0.1:8009. Built-in rules work when Kev is off or unavailable.",
+            if decisions::installed() {
+                "Run Kev on this Mac for ambiguous selections and related tags. Built-in rules work while it starts."
+            } else {
+                "Send ambiguous selections or note excerpts and tag choices to Kev at 127.0.0.1:8009. Built-in rules work when offline."
+            },
             "decision model|system one|inference",
         ),
     ] {
@@ -770,7 +774,12 @@ impl AppView {
                     Self::error("Couldn’t save suggestions", &error.to_string(), w, cx);
                     return;
                 }
+                let active = |p: decisions::Preferences| p.kev && (p.selection || p.tags);
+                let changed = active(next) != active(self.decisions);
                 self.decisions = next;
+                if changed {
+                    self.configure_decisions(cx);
+                }
                 if setting != Setting::SelectionActions {
                     self.refresh_tag_suggestions(cx);
                 }
