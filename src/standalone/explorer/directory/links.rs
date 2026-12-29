@@ -103,20 +103,14 @@ pub(super) fn prepare(
 
 struct FolderIndex {
     root: Arc<Folder>,
-    names: Index,
+    names: Arc<Index>,
 }
 
 impl Folder {
-    pub(in crate::standalone::explorer) fn resources_from_paths(
+    pub(in crate::standalone::explorer) fn resources_from_index(
         self: &Arc<Self>,
-        paths: impl IntoIterator<Item = Arc<Path>>,
+        names: Arc<Index>,
     ) -> Arc<dyn FolderResources> {
-        let mut names = Index::default();
-        for path in paths {
-            if path.to_str().is_some() {
-                names.insert(path);
-            }
-        }
         Arc::new(FolderIndex {
             root: self.clone(),
             names,
@@ -127,22 +121,8 @@ impl Folder {
         self: &Arc<Self>,
         cancelled: impl Fn() -> bool,
     ) -> io::Result<Arc<dyn FolderResources>> {
-        let mut names = Index::default();
-        self.walk(|item| {
-            // Files can insert a reference to any regular file. Record its
-            // name for link status without extending which formats can open.
-            if item.kind != Kind::Folder && item.path.to_str().is_some() {
-                names.insert(item.path);
-            }
-            !cancelled()
-        })?;
-        if cancelled() {
-            return Err(super::invalid());
-        }
-        Ok(Arc::new(FolderIndex {
-            root: self.clone(),
-            names,
-        }))
+        let names = obim_search::fresh_links(self.as_ref(), cancelled)?;
+        Ok(self.resources_from_index(Arc::new(names)))
     }
 }
 

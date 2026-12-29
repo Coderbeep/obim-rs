@@ -2,53 +2,18 @@
 //! bounded header for visible notes. The live buffer takes precedence over
 //! saved data.
 use super::{AppView, Folder, Kind};
-use crate::standalone::tasks::note::{self as task_note, Status as TaskStatus};
+use crate::standalone::tasks::note as task_note;
 use gpui::Context;
-use obim_native_editor::Snapshot;
+#[cfg(test)]
+use obim_search::tasks::status;
+pub(super) use obim_search::tasks::{Status, live, source_status};
 use std::{
     io::{BufRead, BufReader, Read},
     path::Path,
     sync::Arc,
 };
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(super) enum Status {
-    #[default]
-    Plain,
-    Open,
-    Done,
-    Cancelled,
-}
-
-// A template can contain a complete task header. Its generated notes are
-// managed tasks, but a content match in the template must remain a plain hit.
-pub(super) fn source_status(path: &Path, text: &str) -> Status {
-    if crate::standalone::knap::is_template(path) {
-        Status::Plain
-    } else {
-        status(text)
-    }
-}
-
-fn status(text: &str) -> Status {
-    if text.len() > task_note::MAX_BYTES || !task_note::possible_header(text.as_bytes()) {
-        return Status::Plain;
-    }
-    explorer_status(task_note::status(text))
-}
-
-fn explorer_status(status: Option<TaskStatus>) -> Status {
-    match status {
-        Some(TaskStatus::Open) => Status::Open,
-        Some(TaskStatus::Done) => Status::Done,
-        Some(TaskStatus::Cancelled) => Status::Cancelled,
-        None => Status::Plain,
-    }
-}
-
-pub(super) fn live(note: &Snapshot) -> Status {
-    explorer_status(task_note::snapshot_status(note))
-}
+#[cfg(test)]
+use task_note::Status as TaskStatus;
 
 pub(super) fn saved(folder: &Folder, path: &Path) -> Status {
     let Ok(file) = folder.regular(path) else {

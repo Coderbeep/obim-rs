@@ -1,5 +1,7 @@
 use super::*;
+use obim_workspace::links::pdf_mentions;
 use std::os::unix::fs::{PermissionsExt, symlink};
+use std::sync::Arc;
 use tempfile::TempDir;
 
 struct Vault {

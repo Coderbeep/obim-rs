@@ -42,15 +42,15 @@ ui-catalog = [
 ]
 markdown-check = ["ui-catalog", "markdown-editor"]
 markdown-editor = [
-    "dep:obim-workspace", "dep:obim-tasks", "dep:obim-calendar", "dep:obim-canvas", "dep:obim-pdf",
+    "dep:obim-workspace", "dep:obim-tasks", "dep:obim-calendar", "dep:obim-canvas", "dep:obim-pdf", "dep:obim-search",
     "obim-core/frontmatter", "obim-core/json", "obim-core/html-tables",
-    "dep:icu_collator", "dep:icu_locale_core", "dep:percent-encoding", "dep:pulldown-cmark",
-    "dep:regex", "dep:ropey", "dep:unicode-normalization", "dep:url",
+    "dep:percent-encoding", "dep:pulldown-cmark",
+    "dep:regex", "dep:ropey", "dep:url",
     "ui", "dep:gpui_platform", "gpui_platform/runtime_shaders",
     "dep:core-text", "dep:core-foundation", "dep:core-graphics", "dep:foreign-types",
     "dep:latex-rust", "dep:resvg", "dep:image", "dep:syntect",
     "dep:tempfile", "dep:sha2", "dep:rustix", "dep:uuid", "dep:subtle", "dep:getrandom",
-    "dep:async-channel", "dep:notify", "dep:nucleo-matcher", "dep:regex-syntax", "dep:serde", "dep:serde_json",
+    "dep:async-channel", "dep:notify", "dep:nucleo-matcher", "dep:serde", "dep:serde_json",
     "dep:serde_yaml", "dep:toml_edit",
     "dep:raw-window-handle", "dep:objc2-app-kit", "dep:objc2-foundation", "dep:objc2",
     "dep:objc2-pdf-kit", "dep:objc2-core-graphics", "dep:zeroize",
@@ -65,13 +65,11 @@ obim-tasks = { path = "crates/obim-tasks", optional = true }
 obim-calendar = { path = "crates/obim-calendar", optional = true }
 obim-canvas = { path = "crates/obim-canvas", optional = true }
 obim-pdf = { path = "crates/obim-pdf", optional = true }
-icu_collator = { workspace = true, optional = true }
-icu_locale_core = { workspace = true, optional = true }
+obim-search = { path = "crates/obim-search", optional = true }
 percent-encoding = { workspace = true, optional = true }
 pulldown-cmark = { workspace = true, optional = true }
 regex = { workspace = true, optional = true }
 ropey = { workspace = true, optional = true }
-unicode-normalization = { workspace = true, optional = true }
 unicode-segmentation = { workspace = true, optional = true }
 url = { workspace = true, optional = true }
 serde = { workspace = true, optional = true }
@@ -88,7 +86,6 @@ rustix = { version = "=1.1.6", features = ["fs"], optional = true }
 nucleo-matcher = { version = "=0.3.1", optional = true }
 notify = { version = "=9.0.0", optional = true }
 async-channel = { version = "=2.5.0", optional = true }
-regex-syntax = { version = "=0.8.11", optional = true }
 gpui = { version = "=0.2.2", git = "https://github.com/zed-industries/zed", rev = "635026fabc38440fce5e1767d125026a17b12012", default-features = false, optional = true }
 gpui_platform = { git = "https://github.com/zed-industries/zed", rev = "635026fabc38440fce5e1767d125026a17b12012", default-features = false, features = ["font-kit"], optional = true }
 accesskit = { version = "=0.24.1", optional = true }

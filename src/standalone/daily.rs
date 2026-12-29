@@ -44,14 +44,7 @@ pub(super) enum Request {
     Create(Parent, Option<String>),
 }
 
-pub(super) fn date(path: &Path) -> Option<NaiveDate> {
-    let name = path.file_name()?.to_str()?.strip_suffix(".md")?;
-    if name.len() != 10 {
-        return None;
-    }
-    let day = NaiveDate::parse_from_str(name, "%Y-%m-%d").ok()?;
-    (day.year() >= 100 && day.to_string() == name).then_some(day)
-}
+pub(super) use obim_search::daily_date as date;
 
 fn adjacent(date: NaiveDate, next: bool) -> Option<NaiveDate> {
     let day = if next {

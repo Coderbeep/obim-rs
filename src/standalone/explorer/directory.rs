@@ -9,9 +9,7 @@ mod create;
 mod extract;
 pub(in crate::standalone) use extract::{Extraction, Published};
 mod links;
-pub(super) use obim_workspace::links::{
-    ActiveUpdate, Mention, may_have_pdf_mentions, pdf_mentions, rendered_links,
-};
+pub(super) use obim_workspace::links::ActiveUpdate;
 mod operations;
 mod replace;
 mod trash;
@@ -30,7 +28,6 @@ use std::{
     io,
     os::unix::{ffi::OsStrExt, fs::MetadataExt},
     path::{Component, Path, PathBuf},
-    sync::Arc,
 };
 pub(super) use trash::Trash;
 
@@ -58,7 +55,7 @@ pub(in crate::standalone) struct Folder {
 
 // Metadata for reusing a search filter, never authority to open a path.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
-pub(super) struct NoteVersion {
+pub(in crate::standalone) struct NoteVersion {
     device: i32,
     inode: u64,
     pub size: i64,

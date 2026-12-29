@@ -5,23 +5,19 @@ mod citations;
 mod references;
 pub(in crate::standalone) use citations::{Citation, CitationVersion};
 mod draft;
-use draft::Draft;
-mod engine;
 mod index;
 mod preview;
-pub(in crate::standalone) mod property;
-mod ranking;
-mod relevance;
 mod scope;
-mod trigrams;
+mod source;
+pub(in crate::standalone) use obim_search::property;
+pub(super) use obim_search::{Filter, Hit, Match, body_start, can_move};
+type Index = obim_search::Index<directory::NoteVersion>;
+type Query = obim_search::Query<super::Folder>;
 use super::{
     AppView, Item, Kind,
     directory::{self, Destination},
-    tasks::Status,
 };
 use crate::standalone::{OpenAt, PlainTextEditor, filename_lowercase, ui};
-pub(super) use engine::body_start;
-use engine::{Index, Query};
 use gpui::{prelude::*, *};
 pub(super) use index::Library;
 pub(in crate::standalone) use index::NoteFilter;
@@ -37,87 +33,6 @@ use std::{
     },
     time::Duration,
 };
-
-#[derive(Default, Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum Filter {
-    #[default]
-    All,
-    Notes,
-    Images,
-    Pdfs,
-}
-impl Filter {
-    pub const VALUES: [Self; 4] = [Self::All, Self::Notes, Self::Images, Self::Pdfs];
-    pub fn name(self) -> &'static str {
-        match self {
-            Self::All => "All",
-            Self::Notes => "Notes",
-            Self::Images => "Images",
-            Self::Pdfs => "PDFs",
-        }
-    }
-    fn admits(self, kind: Kind) -> bool {
-        match self {
-            Self::All => true,
-            Self::Notes => kind == Kind::Note,
-            Self::Images => kind == Kind::Image,
-            Self::Pdfs => kind == Kind::Pdf,
-        }
-    }
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) enum Match {
-    Recent,
-    Direct,
-    Fuzzy,
-    Content(String),
-    Both(String),
-    Yaml(String),
-    Property(String),
-    Day(String),
-    Folder,
-}
-
-impl Match {
-    pub fn excerpt(&self) -> Option<&str> {
-        match self {
-            Self::Content(s) | Self::Both(s) | Self::Yaml(s) | Self::Property(s) | Self::Day(s) => {
-                Some(s)
-            }
-            _ => None,
-        }
-    }
-}
-
-#[derive(Clone, Debug)]
-pub(super) struct Hit {
-    pub item: Item,
-    pub status: Status,
-    pub matched: Match,
-}
-
-impl Hit {
-    pub fn label(&self) -> String {
-        if self.item.path.as_os_str().is_empty() {
-            "Workspace root".into()
-        } else {
-            self.item.label()
-        }
-    }
-}
-
-pub(super) fn can_move(items: &[Item], target: &Path) -> bool {
-    items.iter().any(|item| item.path.parent() != Some(target))
-        && !items.iter().any(|item| {
-            item.kind.branch() && target.starts_with(&item.path)
-                || item.kind == Kind::Pdf
-                    && target.ancestors().any(|p| {
-                        p.extension().is_some_and(|s| s == "notes")
-                            && p.with_extension("") == item.path.as_ref()
-                    })
-        })
-}
 
 // Keep work and input for one request together. Replacing it, closing the
 // picker or changing folders cancels both its delay and its background scan.
@@ -225,7 +140,7 @@ impl super::Explorer {
                 return BTreeMap::new();
             };
             index
-                .items
+                .items()
                 .iter()
                 .filter(|item| item.kind == Kind::Note && matches(&item.path))
                 .map(|item| (item.path.clone(), item.inode))
@@ -630,7 +545,7 @@ impl AppView {
     fn start_search(&mut self, settle: Option<Task<()>>, w: &mut Window, cx: &mut Context<Self>) {
         let drafts = self
             .workspace_notes()
-            .map(|(path, id)| (path, Draft::from_tab(self, id, cx)))
+            .map(|(path, id)| (path, draft::from_tab(self, id, cx)))
             .collect();
         let panel = &mut self.explorer;
         let (Some(picker), Some(folder)) = (&mut panel.picker, panel.folder.clone()) else {
@@ -656,7 +571,7 @@ impl AppView {
         // Recent and Move do not need the workspace's file catalog.
         let catalog = (query.moving.is_empty()
             && (!query.text.is_empty() || query.constraint.is_some())
-            && index.as_ref().is_none_or(|i| i.notes.is_none()))
+            && index.as_ref().is_none_or(|i| i.notes().is_none()))
         .then(|| panel.library.catalog());
         let accept_first =
             pending.accept.is_some() && pending.navigation.is_empty() && !pending.keep_selection;
@@ -730,9 +645,9 @@ impl AppView {
                 else {
                     return;
                 };
-                picker.warning = index.as_ref().and_then(|i| i.warning.clone());
+                picker.warning = index.as_ref().and_then(|i| i.warning().map(str::to_owned));
                 if let Some(scope) = &mut picker.scope {
-                    scope.offset = engine::page_start(
+                    scope.offset = obim_search::page_start(
                         offset,
                         index.as_ref().and_then(Index::scope_count).unwrap_or(0),
                     );
@@ -983,7 +898,7 @@ impl AppView {
         // after search. Locate the match again in the view that actually won.
         let view = editor.read(cx);
         let note = view.input.session.snapshot();
-        if view.input.held() || note.len_bytes() as u64 > index::MAX_NOTE {
+        if view.input.held() || note.len_bytes() as u64 > obim_search::MAX_NOTE {
             return false;
         }
         let text = note.text().to_string();

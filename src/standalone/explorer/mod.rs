@@ -1178,7 +1178,7 @@ impl Explorer {
         &self,
         buffers: &[property::OpenBuffer<'_>],
     ) -> Vec<property::FieldOption> {
-        self.library.workspace_field_options(buffers)
+        self.library.properties().field_options(buffers)
     }
     pub(super) fn property_values(
         &self,
@@ -1186,6 +1186,7 @@ impl Explorer {
         buffers: &[property::OpenBuffer<'_>],
     ) -> Vec<String> {
         self.library
-            .workspace_value_suggestions(key, buffers, &[], || Some(self.project_names.clone()))
+            .properties()
+            .value_suggestions(key, buffers, &[], || Some(self.project_names.clone()))
     }
 }

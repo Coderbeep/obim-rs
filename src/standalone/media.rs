@@ -18,7 +18,7 @@ use std::{
     rc::Rc,
 };
 
-pub(super) const TEXT_LIMIT: u64 = 10 * 1024 * 1024;
+pub(super) use obim_search::MAX_NOTE as TEXT_LIMIT;
 const PREVIEW_BYTES: u64 = 2 * 1024 * 1024;
 
 /// Large previews and discovery of frontmatter keys must agree on the UTF-8

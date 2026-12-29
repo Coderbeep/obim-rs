@@ -1,102 +1,13 @@
-//! Share Quick Open's in-memory catalog and live buffers. Reuse unchanged
-//! note results while a PDF is visible.
-use super::{
-    AppView, Kind, directory,
-    index::{MAX_NOTE, read_text},
-};
+//! Present shared citation results and navigate to the correct editor.
+use super::AppView;
 use crate::standalone::{Document, tabs::Placement};
-use directory::NoteKey;
 use gpui::{App, Context, EntityId, Window};
-use obim_native_editor::{Session, markdown::PdfFocus, zoom};
-use std::{ops::Range, path::Path, sync::Arc};
+use obim_native_editor::{Session, zoom};
+use obim_search::{CitationScan, MAX_NOTE, ReferenceTarget};
+use std::{path::Path, sync::Arc};
 
 pub(in crate::standalone) use super::references::ReferenceVersion as CitationVersion;
-use super::references::excerpt;
-use uuid::Uuid;
-
-#[derive(Clone, Debug)]
-pub(in crate::standalone) struct Citation {
-    pub page: usize,
-    pub focus: PdfFocus,
-    /// Display name and base for relative links. When draft is present the
-    /// only valid navigation target is that live document, never a disk path.
-    pub note: Arc<Path>,
-    pub draft: Option<Uuid>,
-    pub excerpt: String,
-    pub line: usize,
-    pub inode: Option<u64>,
-    offset: usize,
-    target: Arc<Path>,
-    label: Arc<str>,
-    heading: Arc<str>,
-}
-
-impl Citation {
-    /// The group already displays the shared quotation. A note heading is
-    /// more useful than repeating those same words on every backlink.
-    pub(in crate::standalone) fn context(&self) -> &str {
-        if self.focus.is_quote() && !self.heading.is_empty() {
-            &self.heading
-        } else {
-            &self.excerpt
-        }
-    }
-
-    /// Resolve against the live Markdown, including its link definitions.
-    /// Never jump to a different surviving mention in another section.
-    pub(in crate::standalone::explorer) fn resolve(&self, source: &str) -> Option<Range<usize>> {
-        let text = source.strip_prefix('\u{feff}').unwrap_or(source);
-        let prefix = source.len() - text.len();
-        let mut candidate = None;
-        let mut ambiguous = false;
-        directory::pdf_mentions(text, &self.note, self.target.clone(), |hit| {
-            let range = hit.range;
-            if hit.reference.page != self.page as u64 + 1
-                || hit.reference.focus.as_ref() != Some(&self.focus)
-                || hit.heading != self.heading.as_ref()
-                || (!self.label.is_empty() && hit.label != self.label.as_ref())
-                || excerpt(&text[..range.start], hit.label, &text[range.end..]) != self.excerpt
-            {
-                return true;
-            }
-            let at = prefix + range.start;
-            let exact = at == self.offset;
-            ambiguous = !exact && candidate.is_some();
-            candidate = Some(at..prefix + range.end);
-            !exact
-        });
-        if ambiguous { None } else { candidate }
-    }
-}
-
-/// Keep projection costs bounded for pathological workspaces. A large
-/// number of ordinary short links is not itself a reason to truncate the
-/// result. Include the panel's group/index overhead in the estimate.
-const MAX_CITATION_BYTES: usize = 64 * 1024 * 1024;
-
-#[derive(Default)]
-pub(in crate::standalone) struct CitationScan {
-    pub rows: Vec<Citation>,
-    pub incomplete: bool,
-    bytes: usize,
-}
-
-impl CitationScan {
-    fn push(&mut self, row: Citation) -> bool {
-        let cost = std::mem::size_of::<Citation>()
-            + row.label.len()
-            + row.heading.len()
-            + row.excerpt.len()
-            + 256;
-        if self.bytes.saturating_add(cost) > MAX_CITATION_BYTES {
-            self.incomplete = true;
-            return false;
-        }
-        self.bytes += cost;
-        self.rows.push(row);
-        true
-    }
-}
+pub(in crate::standalone) use obim_search::Citation;
 
 impl AppView {
     // A parked copy of the note may sit behind the PDF while another
@@ -250,109 +161,11 @@ impl AppView {
         let folder = self.explorer.folder.clone()?;
         let target: Arc<Path> = pdf.strip_prefix(&folder.path).ok()?.into();
         let catalog = self.explorer.library.catalog();
-        let (version, sources) = CitationVersion::begin(self, None, previous, cx);
+        let (version, sources) =
+            CitationVersion::begin(self, ReferenceTarget::Pdf(target), previous, cx);
         Some((version, async move {
             let catalog = catalog.await?;
-            let mut out = CitationScan::default();
-            let changed = sources.reuse(
-                |row| {
-                    row.draft
-                        .map_or_else(|| NoteKey::File(row.note.clone()), NoteKey::Draft)
-                },
-                |row| out.push(row.clone()),
-            );
-            let files = catalog
-                .items
-                .iter()
-                .filter(|item| item.kind == Kind::Note)
-                .map(|item| (NoteKey::File(item.path.clone()), item.inode));
-            let unsaved = sources
-                .drafts
-                .keys()
-                .filter(|key| matches!(key, NoteKey::Draft(_)))
-                .cloned()
-                .map(|key| (key, None));
-            for (key, inode) in files.chain(unsaved) {
-                if sources.cancelled() {
-                    return None;
-                }
-                if out.incomplete {
-                    break;
-                }
-                if changed.as_ref().is_some_and(|paths| !paths.contains(&key)) {
-                    continue;
-                }
-                let (note, draft_id) = match &key {
-                    NoteKey::File(path) => (path.clone(), None),
-                    NoteKey::Draft(id) => (Arc::from(Path::new("Untitled.md")), Some(*id)),
-                };
-                let source = if let Some(draft) = sources.drafts.get(&key) {
-                    let draft = match &key {
-                        NoteKey::Draft(_) => &draft.snapshot,
-                        NoteKey::File(path) => {
-                            let Some(snapshot) = draft.verified(&folder, path) else {
-                                continue;
-                            };
-                            snapshot
-                        }
-                    };
-                    if draft.len_bytes() as u64 > MAX_NOTE {
-                        continue;
-                    }
-                    draft.text().to_string()
-                } else {
-                    if draft_id.is_some() {
-                        continue;
-                    }
-                    if catalog
-                        .notes
-                        .as_ref()
-                        .is_some_and(|notes| !notes.pdf_candidate(&note))
-                    {
-                        continue;
-                    }
-                    let Ok(file) = folder.regular(&note) else {
-                        continue;
-                    };
-                    let Some(text) = read_text(&file) else {
-                        continue;
-                    };
-                    text
-                };
-                // Parse after the BOM, but reveal in the original UTF-8 buffer.
-                let text = source.strip_prefix('\u{feff}').unwrap_or(&source);
-                let prefix = source.len() - text.len();
-                directory::pdf_mentions(text, &note, target.clone(), |hit| {
-                    if sources.cancelled() {
-                        return false;
-                    }
-                    let range = hit.range;
-                    out.push(Citation {
-                        page: hit.reference.page.saturating_sub(1) as usize,
-                        focus: hit.reference.focus.unwrap(),
-                        note: note.clone(),
-                        draft: draft_id,
-                        inode,
-                        offset: prefix + range.start,
-                        target: target.clone(),
-                        label: hit.label.into(),
-                        heading: hit.heading.into(),
-                        line: hit.line,
-                        excerpt: excerpt(&text[..range.start], hit.label, &text[range.end..]),
-                    })
-                });
-            }
-            if sources.cancelled() || folder.check().is_err() {
-                return None;
-            }
-            out.rows.sort_by(|a, b| {
-                a.page
-                    .cmp(&b.page)
-                    .then(a.note.cmp(&b.note))
-                    .then(a.draft.cmp(&b.draft))
-                    .then(a.offset.cmp(&b.offset))
-            });
-            Some(out)
+            sources.citations(folder.as_ref(), &catalog)
         }))
     }
 }

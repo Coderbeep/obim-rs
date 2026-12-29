@@ -8,15 +8,7 @@ use std::path::PathBuf;
 #[cfg(feature = "markdown-check")]
 mod check;
 
-#[derive(Clone, Debug, PartialEq)]
-pub(super) enum Constraint {
-    Property(PropertyQuery),
-    Days {
-        folder: PathBuf,
-        before: NaiveDate,
-        span: Option<i64>,
-    },
-}
+pub(super) use obim_search::Constraint;
 
 enum Options {
     Property { key: String, values: Vec<Scalar> },
@@ -107,7 +99,7 @@ impl NoteScope {
 impl Picker {
     pub(in crate::standalone::explorer) fn scope_pages(&self) -> Option<(usize, usize)> {
         let total = self.scope_result_count()?;
-        (total > engine::RESULTS).then_some((self.scope.as_ref()?.offset, total))
+        (total > obim_search::RESULTS).then_some((self.scope.as_ref()?.offset, total))
     }
 
     pub(super) fn turn_page(&mut self, forward: bool) -> bool {
@@ -115,9 +107,9 @@ impl Picker {
             return false;
         };
         let next = if forward {
-            start + engine::RESULTS
+            start + obim_search::RESULTS
         } else {
-            start.saturating_sub(engine::RESULTS)
+            start.saturating_sub(obim_search::RESULTS)
         };
         if next == start || next >= total {
             return false;

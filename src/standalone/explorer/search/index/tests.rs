@@ -1,4 +1,6 @@
 use super::*;
+use obim_search::{MAX_NOTE, Status, property::FrontmatterParser};
+use std::path::Path;
 
 #[derive(Clone, Debug)]
 pub(in crate::standalone::explorer) struct Sample {
@@ -20,7 +22,7 @@ impl Sample {
             first_batch_us: 0,
             half_us: 0,
             total_us: 0,
-            scheduled: worker.pending.len(),
+            scheduled: worker.pending().len(),
             ready: 0,
             filter_bytes: 0,
         }
@@ -38,20 +40,19 @@ impl Sample {
 
     pub(super) fn finish(mut self, worker: &Worker) -> Self {
         self.total_us = self.start.elapsed().as_micros();
-        for saved in worker.notes.0.values().filter_map(|s| s.saved.get()) {
+        for saved in worker.notes().ready() {
             self.ready += 1;
-            self.filter_bytes += saved.signature.bytes();
+            self.filter_bytes += saved.signature_bytes();
         }
         self
     }
 }
 
 use super::super::{
-    Filter, Match,
-    engine::Query,
+    Filter, Match, Query,
     property::{
-        self, FieldType, FrontmatterValue, IndexedFieldSet, NoteProperties, OpenBuffer,
-        ParsedFrontmatter, ParsedProperty, PropertyPageRequest, PropertyQuery, Scalar,
+        self, FieldObservation, FieldType, FrontmatterValue, IndexedFieldSet, NoteProperties,
+        OpenBuffer, ParsedFrontmatter, ParsedProperty, PropertyPageRequest, PropertyQuery, Scalar,
         TASK_PRIORITIES, TASK_PRIORITY_KEY, TASK_PROJECT_KEY,
     },
 };
@@ -70,11 +71,7 @@ impl Library {
 
 fn build(folder: &Arc<Folder>, previous: Option<&Notes>, budget: usize) -> (Index, Worker) {
     let cancel = Arc::new(AtomicBool::new(false));
-    let current = OnceLock::new();
-    let worker = Build::prepare(folder, previous, &cancel, budget)
-        .unwrap()
-        .publish(folder.clone(), cancel, &current);
-    (current.into_inner().unwrap(), worker)
+    Worker::prepare(folder.clone(), previous, cancel, budget).unwrap()
 }
 
 fn file_query(folder: &Arc<Folder>, text: &str) -> Query {
@@ -123,17 +120,18 @@ fn editor_and_search_share_the_ten_mib_boundary_and_large_notes_only_supply_keys
     let expected = search(&folder, None, query);
     assert_eq!(expected.len(), 1);
     assert_eq!(expected[0].0, "Full");
-    while !worker.pending.as_slice().is_empty() {
+    while !worker.pending().is_empty() {
         worker.batch();
     }
     assert_eq!(search(&folder, Some(&index), query), expected);
     assert_eq!(search(&folder, Some(&index), "Zenith").len(), 1);
-    let notes = index.notes.as_ref().unwrap();
+    let notes = index.notes().unwrap();
     let large = notes.saved(Path::new("Large.md")).unwrap();
     assert_eq!(large.status, Status::Plain);
     assert_eq!(
         large
-            .properties
+            .properties()
+            .unwrap()
             .match_query(&PropertyQuery::key("observatory")),
         Some(vec![])
     );
@@ -148,7 +146,7 @@ fn editor_and_search_share_the_ten_mib_boundary_and_large_notes_only_supply_keys
     );
     assert!(!large.pdf_candidate);
     let (refreshed, worker) = build(&folder, Some(notes), FILTER_BUDGET);
-    assert_eq!(worker.pending.len(), 0);
+    assert_eq!(worker.pending().len(), 0);
     assert_eq!(search(&folder, Some(&refreshed), query), expected);
 }
 
@@ -172,13 +170,10 @@ fn task_templates_are_plain_hits_even_when_late_content_matches_replace_a_full_p
     fs::write(root.join("Generated.md"), source).unwrap();
     let folder = Arc::new(Folder::open(root).unwrap());
     let (index, mut worker) = build(&folder, None, FILTER_BUDGET);
-    while !worker.pending.as_slice().is_empty() {
+    while !worker.pending().is_empty() {
         worker.batch();
     }
-    assert_eq!(
-        index.notes.as_ref().unwrap().status(path),
-        Some(Status::Plain)
-    );
+    assert_eq!(index.notes().unwrap().status(path), Some(Status::Plain));
     for page in [None, Some(index)] {
         for text in ["seed", "quasar", "unsaved"] {
             let mut query = file_query(&folder, text);
@@ -187,7 +182,7 @@ fn task_templates_are_plain_hits_even_when_late_content_matches_replace_a_full_p
                 let draft = Session::new("draft".into(), &format!("{source}unsaved")).snapshot();
                 query
                     .drafts
-                    .insert(path.into(), super::super::Draft::fixture(draft, &folder));
+                    .insert(path.into(), super::super::draft::fixture(draft, &folder));
             }
             let (_, hits, _) = query.run(page.clone(), false);
             assert_eq!(hits[0].item.path.as_ref(), path);
@@ -221,16 +216,7 @@ fn growing_index_matches_full_scans_before_during_and_after_population() {
     let folder = Arc::new(Folder::open(root).unwrap());
     let (index, mut worker) = build(&folder, None, FILTER_BUDGET);
     let cloned_before_first_batch = index.clone();
-    let ready = || {
-        index
-            .notes
-            .as_ref()
-            .unwrap()
-            .0
-            .values()
-            .filter(|s| s.saved.get().is_some())
-            .count()
-    };
+    let ready = || ready_notes(&index);
     let queries = [
         "planet",
         "note 045",
@@ -267,10 +253,9 @@ fn growing_index_matches_full_scans_before_during_and_after_population() {
     }
     assert!(
         index
-            .notes
-            .as_ref()
+            .notes()
             .unwrap()
-            .allows(Path::new("Note 001.md"), &Probe::new("planet"))
+            .may_contain(Path::new("Note 001.md"), "planet")
     );
 }
 
@@ -397,7 +382,7 @@ fn rank_uses_scalar_counts_in_unrelated_notes_and_live_drafts() {
     let draft = Session::new("draft".into(), &"x".repeat(30)).snapshot();
     query
         .drafts
-        .insert(path, super::super::Draft::fixture(draft, &folder));
+        .insert(path, super::super::draft::fixture(draft, &folder));
     let (narrow, hits, _) = query.run(narrow, false);
     assert_eq!(hits[0].label(), "B");
     query.drafts.clear();
@@ -428,11 +413,11 @@ fn a_stronger_late_match_displaces_a_full_page_without_retaining_note_bodies() {
     fs::write(dir.path().join("Z.md"), "sky sky sky").unwrap();
     let folder = Arc::new(Folder::open(dir.path()).unwrap());
     let (index, mut worker) = build(&folder, None, FILTER_BUDGET);
-    while !worker.pending.as_slice().is_empty() {
+    while !worker.pending().is_empty() {
         worker.batch();
     }
     let hits = search(&folder, Some(&index), "sky");
-    use super::super::engine::SOURCE_READS;
+    use super::super::source::SOURCE_READS;
     SOURCE_READS.set(0);
     assert_eq!(hits, search(&folder, None, "sky"));
     // The full page is displaced by exactly one late source. The other
@@ -458,13 +443,13 @@ fn changed_notes_and_files_beyond_the_budget_use_exact_verification() {
     symlink("B.md", root.join("Link.md")).unwrap();
     let folder = Arc::new(Folder::open(root).unwrap());
     let (index, mut worker) = build(&folder, None, 64);
-    assert_eq!(worker.pending.len(), 1);
+    assert_eq!(worker.pending().len(), 1);
     fs::write(root.join("staged"), "found after a replacement").unwrap();
     fs::rename(root.join("staged"), root.join("A.md")).unwrap();
     worker.batch();
-    let notes = index.notes.as_ref().unwrap();
+    let notes = index.notes().unwrap();
     assert!(notes.saved(Path::new("A.md")).is_none());
-    assert!(!notes.0.contains_key(Path::new("B.md")));
+    assert!(!notes.contains(Path::new("B.md")));
     let hits = search(&folder, Some(&index), "found");
     assert_eq!(
         hits.iter().map(|h| h.0.as_str()).collect::<Vec<_>>(),
@@ -483,26 +468,26 @@ fn refresh_reuses_only_verified_entries_and_stops_obsolete_batches() {
     let folder = Arc::new(Folder::open(root).unwrap());
     let (first, mut worker) = build(&folder, None, FILTER_BUDGET);
     worker.batch();
-    let prior = first.notes.as_deref().unwrap();
+    let prior = first.notes().map(Arc::as_ref).unwrap();
     fs::write(root.join("B.md"), "new data").unwrap();
     fs::remove_file(root.join("C.md")).unwrap();
     fs::write(root.join("D.md"), "new data").unwrap();
-    let (next, mut update) = build(&folder, Some(prior), FILTER_BUDGET);
-    assert_eq!(update.pending.len(), 2);
-    let notes = next.notes.as_deref().unwrap();
+    let cancel = Arc::new(AtomicBool::new(false));
+    let (next, mut update) =
+        Worker::prepare(folder.clone(), Some(prior), cancel.clone(), FILTER_BUDGET).unwrap();
+    assert_eq!(update.pending().len(), 2);
+    let notes = next.notes().map(Arc::as_ref).unwrap();
     assert!(std::ptr::eq(
         prior.saved(Path::new("A.md")).unwrap(),
         notes.saved(Path::new("A.md")).unwrap()
     ));
-    assert!(!notes.0.contains_key(Path::new("C.md")));
+    assert!(!notes.contains(Path::new("C.md")));
     assert_eq!(search(&folder, Some(&next), "new data").len(), 2);
-    update
-        .cancel
-        .store(true, std::sync::atomic::Ordering::Relaxed);
+    cancel.store(true, std::sync::atomic::Ordering::Relaxed);
     update.batch();
     assert!(notes.saved(Path::new("B.md")).is_none());
     assert!(notes.saved(Path::new("D.md")).is_none());
-    assert!(Build::prepare(&folder, None, &update.cancel, FILTER_BUDGET).is_none());
+    assert!(Worker::prepare(folder.clone(), None, cancel, FILTER_BUDGET).is_none());
 }
 
 #[test]
@@ -518,31 +503,26 @@ fn growing_past_the_budget_shrinks_filters_without_rereading_old_notes() {
     let folder = Arc::new(Folder::open(root).unwrap());
     let (one, mut worker) = build(&folder, None, 1024);
     worker.batch();
-    let first = one.notes.as_deref().unwrap();
+    let first = one.notes().map(Arc::as_ref).unwrap();
     assert_eq!(
-        first.saved(Path::new("A.md")).unwrap().signature.bytes(),
+        first.saved(Path::new("A.md")).unwrap().signature_bytes(),
         1024
     );
     for name in ["B.md", "C.md", "D.md"] {
         fs::write(root.join(name), &text).unwrap();
     }
     let (four, mut update) = build(&folder, Some(first), 1024);
-    assert_eq!(update.pending.len(), 3);
-    let all = four.notes.as_deref().unwrap();
+    assert_eq!(update.pending().len(), 3);
+    let all = four.notes().map(Arc::as_ref).unwrap();
     assert!(all.pdf_candidate(Path::new("A.md")));
     assert!(all.pdf_candidate(Path::new("B.md"))); // Still unindexed.
     update.batch();
     assert!(!all.pdf_candidate(Path::new("B.md")));
-    assert!(
-        all.0
-            .values()
-            .all(|slot| slot.saved.get().unwrap().signature.bytes() == 256)
-    );
+    assert!(all.ready().all(|saved| saved.signature_bytes() == 256));
     assert_eq!(search(&folder, Some(&four), "moon landing").len(), 4);
 }
 
-/// Test-only frontmatter codec. Production extraction stays behind
-/// `FrontmatterParser` until handoff 01 provides the shared parser.
+/// Small fixture codec for testing projection reuse independently of YAML parsing.
 fn test_frontmatter(source: &str) -> ParsedFrontmatter {
     let Some(rest) = source.strip_prefix("FM;") else {
         return ParsedFrontmatter::None;
@@ -599,29 +579,19 @@ fn build_with(
     extractor: FrontmatterParser,
 ) -> (Index, Worker) {
     let cancel = Arc::new(AtomicBool::new(false));
-    let current = OnceLock::new();
-    let worker = Build::prepare_with(
-        folder,
+    Worker::prepare_with(
+        folder.clone(),
         previous,
-        &cancel,
+        cancel,
         FILTER_BUDGET,
         property_budget,
         extractor,
     )
     .unwrap()
-    .publish(folder.clone(), cancel, &current);
-    (current.into_inner().unwrap(), worker)
 }
 
 fn ready_notes(index: &Index) -> usize {
-    index
-        .notes
-        .as_ref()
-        .unwrap()
-        .0
-        .values()
-        .filter(|slot| slot.saved.get().is_some())
-        .count()
+    index.notes().unwrap().ready().count()
 }
 
 #[test]
@@ -641,7 +611,7 @@ fn frontmatter_properties_collect_in_background_and_reuse_verified_entries() {
     let folder = Arc::new(Folder::open(root).unwrap());
     let (first, mut worker) =
         build_with(&folder, None, property::PROPERTY_BUDGET, test_frontmatter);
-    let notes = first.notes.as_deref().unwrap();
+    let notes = first.notes().map(Arc::as_ref).unwrap();
     assert_eq!(ready_notes(&first), 0);
     assert!(notes.field_observations().is_empty());
     assert!(
@@ -691,7 +661,7 @@ fn frontmatter_properties_collect_in_background_and_reuse_verified_entries() {
     worker.batch();
     assert_eq!(ready_notes(&first), 70);
     let library = library_with(first.clone());
-    let matches = library.property_matches(&PropertyQuery::key("Author"));
+    let matches = library.properties().matches(&PropertyQuery::key("Author"));
     assert_eq!(matches.len(), 70);
     assert_eq!(matches[0].file.relative_path, "A-000.md");
     assert_eq!(matches[69].file.relative_path, "A-069.md");
@@ -702,8 +672,8 @@ fn frontmatter_properties_collect_in_background_and_reuse_verified_entries() {
         property::PROPERTY_BUDGET,
         test_frontmatter,
     );
-    assert_eq!(refresh.pending.len(), 0);
-    let next = second.notes.as_deref().unwrap();
+    assert_eq!(refresh.pending().len(), 0);
+    let next = second.notes().map(Arc::as_ref).unwrap();
     assert!(std::ptr::eq(
         notes.saved(Path::new("A-000.md")).unwrap(),
         next.saved(Path::new("A-000.md")).unwrap()
@@ -711,7 +681,8 @@ fn frontmatter_properties_collect_in_background_and_reuse_verified_entries() {
     assert_eq!(next.field_observations(), notes.field_observations());
     assert_eq!(
         library_with(second.clone())
-            .property_matches(&PropertyQuery::key("Author"))
+            .properties()
+            .matches(&PropertyQuery::key("Author"))
             .len(),
         70
     );
@@ -753,11 +724,11 @@ fn frontmatter_extraction_runs_only_for_pending_background_notes() {
 
     let (unchanged, mut refresh) = build_with(
         &folder,
-        first.notes.as_deref(),
+        first.notes().map(Arc::as_ref),
         property::PROPERTY_BUDGET,
         counting_test_frontmatter,
     );
-    assert_eq!(refresh.pending.len(), 0);
+    assert_eq!(refresh.pending().len(), 0);
     refresh.batch();
     assert_eq!(
         TEST_PARSE_CALLS.load(std::sync::atomic::Ordering::Relaxed),
@@ -765,8 +736,8 @@ fn frontmatter_extraction_runs_only_for_pending_background_notes() {
     );
     assert_eq!(
         unchanged
-            .notes
-            .as_deref()
+            .notes()
+            .map(Arc::as_ref)
             .unwrap()
             .field_observations()
             .len(),
@@ -780,17 +751,17 @@ fn frontmatter_extraction_runs_only_for_pending_background_notes() {
     .unwrap();
     let (changed, mut update) = build_with(
         &folder,
-        unchanged.notes.as_deref(),
+        unchanged.notes().map(Arc::as_ref),
         property::PROPERTY_BUDGET,
         counting_test_frontmatter,
     );
-    assert_eq!(update.pending.len(), 1);
+    assert_eq!(update.pending().len(), 1);
     update.batch();
     assert_eq!(
         TEST_PARSE_CALLS.load(std::sync::atomic::Ordering::Relaxed),
         4
     );
-    let notes = changed.notes.as_deref().unwrap();
+    let notes = changed.notes().map(Arc::as_ref).unwrap();
     assert_eq!(
         notes.query_property_page(&PropertyPageRequest {
             key: "Author".into(),
@@ -830,30 +801,22 @@ fn property_budget_omits_excess_properties_without_affecting_search_or_readiness
     let (index, mut worker) = build_with(&folder, None, one * 2, test_frontmatter);
     worker.batch();
     assert_eq!(ready_notes(&index), 3);
-    let notes = index.notes.as_deref().unwrap();
-    assert!(
-        !notes
-            .saved(Path::new("A.md"))
-            .unwrap()
-            .properties
-            .observations()
-            .is_empty()
-    );
-    assert!(
-        !notes
-            .saved(Path::new("B.md"))
-            .unwrap()
-            .properties
-            .observations()
-            .is_empty()
-    );
+    let notes = index.notes().map(Arc::as_ref).unwrap();
+    for name in ["A.md", "B.md"] {
+        assert!(
+            !notes
+                .properties(Path::new(name))
+                .unwrap()
+                .observations()
+                .is_empty()
+        );
+    }
     assert!(
         notes
             .saved(Path::new("C.md"))
             .unwrap()
-            .properties
-            .observations()
-            .is_empty()
+            .properties()
+            .is_none()
     );
     assert_eq!(
         notes.field_observations(),
@@ -865,7 +828,8 @@ fn property_budget_omits_excess_properties_without_affecting_search_or_readiness
     );
     assert_eq!(
         library_with(index.clone())
-            .property_matches(&PropertyQuery::key("Author"))
+            .properties()
+            .matches(&PropertyQuery::key("Author"))
             .len(),
         2
     );
@@ -875,9 +839,13 @@ fn property_budget_omits_excess_properties_without_affecting_search_or_readiness
     );
 
     let (refresh, update) = build_with(&folder, Some(notes), one * 2, test_frontmatter);
-    assert_eq!(update.pending.len(), 0);
+    assert_eq!(update.pending().len(), 0);
     assert_eq!(
-        refresh.notes.as_deref().unwrap().field_observations(),
+        refresh
+            .notes()
+            .map(Arc::as_ref)
+            .unwrap()
+            .field_observations(),
         vec![FieldObservation {
             key: "Author".into(),
             field_type: FieldType::Text,
@@ -898,11 +866,12 @@ fn changed_removed_and_renamed_paths_invalidate_or_reuse_properties() {
     let (first, mut worker) =
         build_with(&folder, None, property::PROPERTY_BUDGET, test_frontmatter);
     worker.batch();
-    let prior = first.notes.as_deref().unwrap();
+    let prior = first.notes().map(Arc::as_ref).unwrap();
     let library = library_with(first.clone());
     assert_eq!(
         library
-            .property_matches(&PropertyQuery::key("Author"))
+            .properties()
+            .matches(&PropertyQuery::key("Author"))
             .into_iter()
             .map(|matched| matched.file.relative_path)
             .collect::<Vec<_>>(),
@@ -924,16 +893,15 @@ fn changed_removed_and_renamed_paths_invalidate_or_reuse_properties() {
     );
     assert_eq!(
         update
-            .pending
-            .as_slice()
+            .pending()
             .iter()
             .map(|path| path.to_string_lossy().into_owned())
             .collect::<Vec<_>>(),
         ["B.md", "D.md"]
     );
-    let next = second.notes.as_deref().unwrap();
-    assert!(!next.0.contains_key(Path::new("A.md")));
-    assert!(!next.0.contains_key(Path::new("C.md")));
+    let next = second.notes().map(Arc::as_ref).unwrap();
+    assert!(!next.contains(Path::new("A.md")));
+    assert!(!next.contains(Path::new("C.md")));
     assert!(next.saved(Path::new("B.md")).is_none());
     assert!(next.saved(Path::new("D.md")).is_none());
     assert!(std::ptr::eq(
@@ -943,7 +911,8 @@ fn changed_removed_and_renamed_paths_invalidate_or_reuse_properties() {
     let refreshed = library_with(second.clone());
     assert_eq!(
         refreshed
-            .property_matches(&PropertyQuery::key("Author"))
+            .properties()
+            .matches(&PropertyQuery::key("Author"))
             .into_iter()
             .map(|matched| matched.file.relative_path)
             .collect::<Vec<_>>(),
@@ -952,7 +921,9 @@ fn changed_removed_and_renamed_paths_invalidate_or_reuse_properties() {
 
     update.batch();
     assert_eq!(ready_notes(&second), 3);
-    let matches = refreshed.property_matches(&PropertyQuery::key("Author"));
+    let matches = refreshed
+        .properties()
+        .matches(&PropertyQuery::key("Author"));
     assert_eq!(
         matches
             .iter()
@@ -1013,7 +984,7 @@ fn library_pages_stably_beyond_100_and_overlays_live_buffers() {
     let library = library_with(index);
 
     let query = PropertyQuery::key("Status").with_value(Scalar::string(" open "));
-    let matches = library.property_matches(&query);
+    let matches = library.properties().matches(&query);
     assert_eq!(matches.len(), 125);
     assert_eq!(
         matches
@@ -1028,7 +999,7 @@ fn library_pages_stably_beyond_100_and_overlays_live_buffers() {
             .all(|matched| { matched.values == vec![Scalar::String("Open".into())] })
     );
     let page = |offset| {
-        library.property_page(&PropertyPageRequest {
+        library.properties().page(&PropertyPageRequest {
             key: "Status".into(),
             value: Some(Scalar::string("open")),
             scalar_only: false,
@@ -1041,7 +1012,9 @@ fn library_pages_stably_beyond_100_and_overlays_live_buffers() {
     assert!(page(125).is_empty());
     assert_eq!(page(100)[0].file.relative_path, expected_paths[100]);
 
-    let values = library.workspace_suggestions(&PropertyQuery::key("Author"), &[], &[]);
+    let values = library
+        .properties()
+        .suggestions(&PropertyQuery::key("Author"), &[], &[]);
     assert_eq!(values.len(), 125);
     assert_eq!(
         values,
@@ -1095,7 +1068,7 @@ fn library_overlays_live_markdown_buffers_and_ignores_non_markdown() {
         ),
     ];
 
-    let observations = library.workspace_fields(&buffers);
+    let observations = library.properties().fields(&buffers);
     assert_eq!(
         observations,
         vec![FieldObservation {
@@ -1104,7 +1077,7 @@ fn library_overlays_live_markdown_buffers_and_ignores_non_markdown() {
             count: 3,
         }]
     );
-    let options = library.workspace_field_options(&buffers);
+    let options = library.properties().field_options(&buffers);
     assert_eq!(
         options,
         vec![property::FieldOption {
@@ -1112,7 +1085,7 @@ fn library_overlays_live_markdown_buffers_and_ignores_non_markdown() {
             field_type: FieldType::Text,
         }]
     );
-    let suggestions = library.workspace_suggestions(
+    let suggestions = library.properties().suggestions(
         &PropertyQuery::key("Author"),
         &buffers,
         &["  Ada  ".into(), "Custom".into()],
@@ -1121,7 +1094,7 @@ fn library_overlays_live_markdown_buffers_and_ignores_non_markdown() {
 
     // A stale indexed value matched by a value query disappears when the live
     // buffer no longer satisfies that value.
-    let stale = library.workspace_suggestions(
+    let stale = library.properties().suggestions(
         &PropertyQuery::key("Author").with_value(Scalar::string("stale")),
         &buffers,
         &[],
@@ -1148,10 +1121,12 @@ fn library_task_project_and_priority_value_suggestions() {
     let library = library_with(index);
 
     let configured_calls = std::cell::Cell::new(0usize);
-    let priorities = library.workspace_value_suggestions(TASK_PRIORITY_KEY, &[], &[], || {
-        configured_calls.set(configured_calls.get() + 1);
-        Some(vec!["ignored".into()])
-    });
+    let priorities = library
+        .properties()
+        .value_suggestions(TASK_PRIORITY_KEY, &[], &[], || {
+            configured_calls.set(configured_calls.get() + 1);
+            Some(vec!["ignored".into()])
+        });
     assert_eq!(
         priorities,
         TASK_PRIORITIES
@@ -1161,21 +1136,25 @@ fn library_task_project_and_priority_value_suggestions() {
     );
     assert_eq!(configured_calls.get(), 0);
 
-    let merged = library.workspace_value_suggestions(TASK_PROJECT_KEY, &[], &[], || {
-        configured_calls.set(configured_calls.get() + 1);
-        Some(vec!["Research".into(), "Research notes".into()])
-    });
+    let merged = library
+        .properties()
+        .value_suggestions(TASK_PROJECT_KEY, &[], &[], || {
+            configured_calls.set(configured_calls.get() + 1);
+            Some(vec!["Research".into(), "Research notes".into()])
+        });
     assert_eq!(merged, ["Research", "Research notes", "Inbox", "Zeta"]);
     assert_eq!(configured_calls.get(), 1);
 
-    let fallback = library.workspace_value_suggestions(TASK_PROJECT_KEY, &[], &[], || None);
+    let fallback = library
+        .properties()
+        .value_suggestions(TASK_PROJECT_KEY, &[], &[], || None);
     assert_eq!(fallback, ["Inbox", "research", "Research  Notes", "Zeta"]);
     assert_eq!(configured_calls.get(), 1);
 }
 
 #[test]
 fn sqlite_rounding_and_real_path_ties_match_across_index_generations() {
-    use super::super::engine::SOURCE_READS;
+    use super::super::source::SOURCE_READS;
     for (documents, expected) in [(3, ["B", "A"]), (5, ["B", "A"]), (35, ["A", "B"])] {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
@@ -1233,9 +1212,9 @@ fn property_scope_checks_all_paths_before_ranking_cold_warm_and_over_budget() {
             PropertyQuery::key("tags").with_value(Scalar::string("Cafe\u{301}")),
         ));
         for _ in 0..4 {
-            super::super::engine::SOURCE_READS.set(0);
+            super::super::source::SOURCE_READS.set(0);
             let (page, hits, _) = q.run(Some(index.clone()), false);
-            let reads = super::super::engine::SOURCE_READS.get();
+            let reads = super::super::source::SOURCE_READS.get();
             let page = page.unwrap();
             assert_eq!(hits.len(), 30);
             assert_eq!(page.scope_count(), Some(140));
@@ -1302,7 +1281,7 @@ fn property_scope_replaces_indexed_values_with_unsaved_drafts_and_never_coerces_
         let draft = obim_native_editor::Session::new(name.into(), text);
         q.drafts.insert(
             Arc::from(Path::new(name)),
-            super::super::Draft::fixture(draft.snapshot(), &folder),
+            super::super::draft::fixture(draft.snapshot(), &folder),
         );
     }
     let (updated, hits, _) = q.run(first, false);
