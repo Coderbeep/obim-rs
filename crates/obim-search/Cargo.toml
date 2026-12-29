@@ -1,0 +1,18 @@
+[package]
+name = "obim-search"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+obim-core = { path = "../obim-core", features = ["frontmatter"] }
+obim-tasks = { path = "../obim-tasks" }
+obim-workspace = { path = "../obim-workspace" }
+chrono.workspace = true
+icu_collator.workspace = true
+icu_locale_core.workspace = true
+regex.workspace = true
+regex-syntax.workspace = true
+unicode-normalization.workspace = true
+uuid.workspace = true

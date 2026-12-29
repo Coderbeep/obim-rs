@@ -3640,6 +3640,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "obim-search"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "icu_collator",
+ "icu_locale_core",
+ "obim-core",
+ "obim-tasks",
+ "obim-workspace",
+ "regex",
+ "regex-syntax",
+ "unicode-normalization",
+ "uuid",
+]
+
+[[package]]
 name = "obim-tasks"
 version = "0.1.0"
 dependencies = [
