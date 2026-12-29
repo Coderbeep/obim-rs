@@ -144,6 +144,21 @@ impl Markdown {
             .saturating_sub(1)
     }
 
+    /// Syntax that is protected from inline edits but has no rendered span,
+    /// including comments, reference links and autolinks.
+    pub fn intersects_literal_syntax(&self, range: &Range<usize>) -> bool {
+        if range.is_empty() {
+            return false;
+        }
+        // A reference can contain another inline object, so checking only
+        // the nearest closing delimiter could miss the enclosing reference.
+        self.html
+            .iter()
+            .chain(&self.link_syntax)
+            .chain(self.overlay_links.iter().map(|s| &s.range))
+            .any(|r| r.start < range.end && range.start < r.end)
+    }
+
     pub fn text(&self, line: usize) -> &str {
         &self.source[self.lines[line].range.clone()]
     }

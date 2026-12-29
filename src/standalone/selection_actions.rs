@@ -166,51 +166,124 @@ impl AppView {
     }
 }
 
-// Block commands change entire source lines. Only offer them when the user
-// selected those lines, and never add a second prefix to an existing list.
-fn candidates(doc: &Markdown, range: Range<usize>, task: bool, extract: bool) -> Vec<Action> {
+// Keep the command's actual edit extent in mind. In particular, prefix
+// commands edit entire lines and Link can remove an existing destination.
+pub(super) fn candidates(
+    doc: &Markdown,
+    range: Range<usize>,
+    task: bool,
+    mut extract: bool,
+) -> Vec<Action> {
     let mut actions = Vec::new();
-    if doc.source[range.clone()].trim().is_empty() {
+    let text = doc.source[range.clone()].trim();
+    if text.is_empty() || doc.intersects_literal_syntax(&range) {
         return actions;
     }
     let first = doc.line_at(range.start);
     let last = doc.line_at(range.end - 1);
     let lines = &doc.lines[first..=last];
-    if lines.iter().any(|line| line.block != Block::Text) {
+    // A BOM hides the opening YAML fence from the ordinary Markdown index.
+    if doc.source.starts_with('\u{feff}')
+        && doc.text(0).trim_start_matches('\u{feff}').trim_end() == "---"
+        && !(1..first).any(|i| doc.text(i).trim_end() == "---")
+    {
         return actions;
     }
-    if task {
+    let mut includes_prefix = false;
+    for line in lines {
+        if line.block != Block::Text {
+            return actions;
+        }
+        // CommonMark consumes reference definitions without emitting a span.
+        let source = doc.source[line.range.clone()].trim_start();
+        if source.starts_with('[') && source.contains("]:") {
+            return actions;
+        }
+        let prefix = [
+            line.item.as_ref().map(|item| item.content),
+            line.quote.as_ref().map(|marker| marker.end),
+            line.callout.as_ref().map(|marker| marker.end),
+        ];
+        if prefix.into_iter().flatten().any(|end| range.start < end) {
+            // Moving a marker without its full row changes the rest of the list.
+            if range.start > line.range.start || range.end < line.range.end {
+                return actions;
+            }
+            includes_prefix = true;
+        }
+    }
+    let line = &doc.lines[first];
+    let mut link = !includes_prefix
+        && first == last
+        && range.end <= line.range.end
+        && !doc.source[..range.start].ends_with(['!', '\\']);
+    let mut equation = !text.contains('$');
+    for &id in lines.iter().flat_map(|l| &l.spans) {
+        let span = &doc.spans[id];
+        if span.range.end <= range.start || span.range.start >= range.end {
+            continue;
+        }
+        let whole = range.start <= span.range.start && span.range.end <= range.end;
+        match &span.kind {
+            Kind::Bold | Kind::Italic | Kind::Strike => {
+                // Styling may surround a selection, but never split a delimiter.
+                if !whole && (range.start < span.content.start || range.end > span.content.end) {
+                    return actions;
+                }
+                equation = false;
+            }
+            Kind::Escape if whole => link = false,
+            _ => {
+                // Complete inline objects can travel with surrounding prose.
+                // A selected fragment (or just the object) has no useful edit.
+                if !whole || text == &doc.source[span.range.clone()] {
+                    return actions;
+                }
+                if let Kind::Link {
+                    target,
+                    destination,
+                    ..
+                } = &span.kind
+                {
+                    if !target.closed {
+                        return actions;
+                    }
+                    // A text-only selection cannot take a local heading with it.
+                    extract &= !destination.starts_with('#');
+                }
+                link = false;
+                equation = false;
+            }
+        }
+    }
+
+    if task && !includes_prefix && line.item.as_ref().is_none_or(|item| item.task.is_none()) {
         actions.push(Action::NewTask);
     }
     if extract {
         actions.push(Action::Extract);
     }
-    if first == last
-        && range.end <= doc.lines[first].range.end
-        && !doc.lines[first].spans.iter().any(|&i| {
-            let span = &doc.spans[i];
-            span.range.start < range.end
-                && span.range.end > range.start
-                && matches!(
-                    span.kind,
-                    Kind::Code | Kind::Link { .. } | Kind::Math { .. }
-                )
-        })
-    {
+    if link {
         actions.push(Action::Link);
     }
-    let start = doc.lines[first].range.start;
     let end = doc.lines[last].range.end;
-    if doc.source[start..range.start].trim().is_empty()
+    if doc.source[line.range.start..range.start].trim().is_empty()
         && (range.end >= end || doc.source[range.end..end].trim().is_empty())
         && lines.iter().all(|l| l.item.is_none() && l.quote.is_none())
     {
-        actions.extend([
-            Action::Checklist,
-            Action::NumberedList,
-            Action::Quote,
-            Action::Equation,
-        ]);
+        if lines
+            .iter()
+            .all(|l| !doc.source[l.range.clone()].trim().is_empty())
+        {
+            actions.push(Action::Checklist);
+            if first != last {
+                actions.push(Action::NumberedList);
+            }
+        }
+        actions.push(Action::Quote);
+        if equation {
+            actions.push(Action::Equation);
+        }
     }
     actions
 }
@@ -219,10 +292,14 @@ fn candidates(doc: &Markdown, range: Range<usize>, task: bool, extract: bool) ->
 mod tests {
     use super::{Action, Markdown, Session, candidates};
 
-    fn for_text(source: &str, text: &str) -> Vec<Action> {
+    fn options(source: &str, text: &str, workspace: bool) -> Vec<Action> {
         let doc = Markdown::parse(&Session::new("selection".into(), source).snapshot());
         let at = source.find(text).unwrap();
-        candidates(&doc, at..at + text.len(), false, false)
+        candidates(&doc, at..at + text.len(), workspace, workspace)
+    }
+
+    fn for_text(source: &str, text: &str) -> Vec<Action> {
+        options(source, text, false)
     }
 
     #[test]
@@ -241,5 +318,53 @@ mod tests {
         assert!(!for_text("- [ ] Pack", "Pack").contains(&Action::Checklist));
         assert!(for_text("[site](https://example.org)", "site").is_empty());
         assert!(for_text("```rs\nlet a = 1;\n```", "let a = 1;").is_empty());
+    }
+
+    #[test]
+    fn protected_syntax_never_becomes_a_workspace_suggestion() {
+        for (source, selection) in [
+            ("---\nsecret: value\n---\nBody", "value"),
+            ("\u{feff}---\nsecret: value\n---\nBody", "value"),
+            ("Read [the paper](./Paper.pdf)", "the paper"),
+            ("Read [the paper](./Paper.pdf)", "Read [the paper"),
+            ("See [[draft|Title]]", "draft"),
+            ("See [[unfinished", "See [[unfinished"),
+            ("Use ![Map](./Map.png)", "Map.png"),
+            ("Check `x=y`", "x=y"),
+            ("Before $x=y$ after", "x=y"),
+            ("$x=y$", "$x=y$"),
+            ("Check **bold** text", "Check **bo"),
+            ("<!-- private -->", "private"),
+            ("Visit <https://example.org>", "example.org"),
+            ("Read [the paper][id]\n\n[id]: ./Paper.pdf", "the paper"),
+            ("Read [the paper][id]\n\n[id]: ./Paper.pdf", "Paper.pdf"),
+            ("- [x] Send report", "[x] Send report"),
+            ("- First\n- Second", "- First\n- Sec"),
+        ] {
+            assert!(options(source, selection, true).is_empty(), "{source}");
+        }
+    }
+
+    #[test]
+    fn preserve_existing_formatting_and_allow_complete_prose() {
+        let text = "Send **notes** and [figures](./Diagram.md)";
+        let actions = options(text, text, true);
+        assert!(actions.contains(&Action::Extract));
+        assert!(actions.contains(&Action::NewTask));
+        assert!(!actions.contains(&Action::Equation));
+        assert!(!actions.contains(&Action::Link));
+        assert_eq!(for_text(text, "notes"), [Action::Link]);
+        assert_eq!(
+            for_text("See <!-- private -->Label", "Label"),
+            [Action::Link]
+        );
+        assert!(!options("- [x] Send report", "Send report", true).contains(&Action::NewTask));
+        assert!(!for_text("> Quoted text", "> Quoted text").contains(&Action::Link));
+        let list = "- First\n- Second";
+        assert!(options(list, list, true).contains(&Action::Extract));
+        let local = "See [Methods](#methods)";
+        assert!(!options(local, local, true).contains(&Action::Extract));
+        let separated = "Check battery\n\nPack camera";
+        assert!(!for_text(separated, separated).contains(&Action::Checklist));
     }
 }
