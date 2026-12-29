@@ -64,11 +64,17 @@ Select a passage in an editable Markdown note and pause. Up to two buttons appea
 - Select several complete lines to turn them into a checklist or a numbered list. Other suggestions include formatting a quote or equation, inserting a link, and [extracting a linked note](#extract-a-linked-note). Use **⌘Z** to undo formatting.
 - To try [suggested tags](#note-properties), open **Add tag** in the Properties inspector or **+** in the note’s tags field. Obim can mark up to three existing workspace tags as **Suggested** and move them to the top. Tags already on the note are excluded. Click a suggestion or use the arrow keys and Return. You can still type a new tag yourself.
 
-Choose **Settings → Suggestions** to turn either feature off. These preferences apply across workspaces on this Mac. Built-in rules recognize common phrases and formatting patterns, and match words in the note body to existing tag names.
+Choose **Settings → Suggestions** to turn either feature off. These preferences apply across workspaces on this Mac. Built-in rules recognize formatting patterns, names and common task phrases. They match tag words and phrases in the first 12,000 characters of the note body, preserving the spelling in the workspace. A late answer won’t move the row under your pointer or override a typed filter or keyboard choice.
 
-**Use local Kev** is optional and starts off. To enable model ranking, [start a local Kev server](https://github.com/jaredpalmer/kev#run-it-locally) on port 8009, then turn on the switch. Obim sends the selected text for actions, or a note body excerpt and up to 32 candidate tags when adding a tag, to `http://127.0.0.1:8009/v1/systemone`. Only enable this for a server you trust. Input can include unsaved edits. Each request uses up to 12,000 characters of text and skips the note’s YAML header.
+**Use local Kev** starts off. On an Apple Silicon Mac with [uv](https://docs.astral.sh/uv/) installed, run [`scripts/setup-kev.sh`](../scripts/setup-kev.sh) once from the repository. It installs [Kev 0.8B](https://github.com/jaredpalmer/kev/tree/kev-1.0) in `~/Library/Application Support/Obim/Kev`, downloads the model into the Hugging Face cache and verifies an offline start. Reopen Obim and turn on **Use local Kev**. The first launch may take several seconds. Settings shows the model’s readiness or the time it took to answer the last request.
 
-Kev scores the available choices. It can return no suggestions. When the server is busy or unavailable, Obim uses the built-in rules. Open **Settings → Suggestions** to see whether Kev answered the last request. The full tag list and regular editing commands stay available.
+Obim runs this installation privately on the Mac. It starts with the editor when enabled, opens no network port and exits when you turn it off or quit. If you have **no managed installation**, the same switch uses an [independently started Kev server](https://github.com/jaredpalmer/kev#run-it-locally) at `http://127.0.0.1:8009/v1/systemone`. Only enable that option with a server you trust.
+
+- Clear actions such as lists, equations and explicit to-dos use the built-in rules immediately after the selection settles. Kev checks short, ambiguous passages for commitments, including ones phrased indirectly. Code blocks, YAML and protected inline syntax can suppress actions.
+- Kev can add related topics when the tag names don’t occur in the text. It sees up to 32 remaining candidates from the workspace. Its note excerpt contains up to 5,120 bytes of the body, taking the beginning and end of the locally scanned text for a long note. It can include unsaved edits. YAML is excluded.
+- When the model is warming up, busy or unavailable, the built-in rules and the complete tag list still work. No suggestion changes the note until you accept it.
+
+See the [local comparison and reproduction steps](features/local-kev.md) for example results and limits.
 
 ### Autosave
 
