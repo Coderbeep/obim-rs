@@ -203,6 +203,23 @@ impl PlainTextEditor {
         let state = self.markdown.as_mut()?;
         state.synchronize(&self.input.session.snapshot(), &self.list)
     }
+    /// Apply the exact transaction that was previewed in a fork of this revision.
+    pub fn apply_markdown_preview(&mut self, tx: Transaction, link: bool, cx: &mut Context<Self>) {
+        if self.input.held()
+            || self.input.marked().is_some()
+            || self.input.session.selections().is_multiple()
+        {
+            return;
+        }
+        let before = self.input.session.snapshot();
+        let result = self.input.session.apply(tx).map(Some);
+        let suggest = link && result.is_ok();
+        self.changed(before, result, cx);
+        if suggest {
+            self.suggest_resources(false, cx);
+        }
+    }
+
     pub fn markdown_command(&mut self, command: Command, cx: &mut Context<Self>) -> bool {
         if self.input.held() {
             return false;

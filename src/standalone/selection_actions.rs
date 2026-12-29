@@ -2,7 +2,10 @@
 //! the note. Each button revalidates the target before using a native command.
 #[cfg(feature = "markdown-check")]
 pub(super) mod check;
+mod list;
 mod marker;
+mod preview;
+mod rewrite;
 
 use super::*;
 use decisions::Action;
@@ -16,7 +19,8 @@ pub(super) type State = Option<Offer>;
 
 pub(super) struct Offer {
     target: Rc<Target>,
-    actions: Vec<Action>,
+    prepared: rewrite::Prepared,
+    preview: Option<Action>,
     // Dropping the offer cancels a pending delay or delivery.
     _job: Task<()>,
 }
@@ -28,6 +32,7 @@ struct Target {
     revision: Revision,
     selection: Selection,
     kev: bool,
+    dark: bool,
 }
 
 impl Target {
@@ -51,6 +56,8 @@ impl AppView {
         let editor = self.editor.read(cx);
         self.decisions.selection
             && !editor.input.dragging
+            && !editor.input.session.selections().is_multiple()
+            && editor.input.marked().is_none()
             && !editor.is_source_mode()
             && !editor.frontmatter_source()
             && editor.has_focus(w)
@@ -71,18 +78,28 @@ impl AppView {
             && self.selection_ready(w, cx)
     }
 
+    fn clear_selection_actions(&mut self, w: &mut Window) {
+        if let Some(old) = self.selection_actions.take() {
+            for picture in old.prepared.rewrites.into_iter().filter_map(|r| r.picture) {
+                let _ = w.drop_image(picture.image);
+            }
+        }
+    }
+
     pub(super) fn prepare_selection_actions(&mut self, w: &mut Window, cx: &mut Context<Self>) {
         if !self.selection_ready(w, cx) {
-            self.selection_actions = None;
+            self.clear_selection_actions(w);
             return;
         }
+        let dark = ui::Palette::resolve(self.dark, w.appearance()).dark();
         if self
             .selection_actions
             .as_ref()
-            .is_some_and(|offer| offer.target.current(self, cx))
+            .is_some_and(|offer| offer.target.current(self, cx) && offer.target.dark == dark)
         {
             return;
         }
+        self.clear_selection_actions(w);
         let session = &self.editor.read(cx).input.session;
         let target = Rc::new(Target {
             editor: self.editor.entity_id(),
@@ -91,48 +108,46 @@ impl AppView {
             revision: session.snapshot().revision,
             selection: session.selection(),
             kev: self.decisions.kev,
+            dark,
         });
         let request = target.clone();
         let job = cx.spawn_in(w, async move |app, cx| {
             cx.background_executor()
                 .timer(Duration::from_millis(220))
                 .await;
-            let Ok(Some((text, choices))) = app.update_in(cx, |app, w, cx| {
+            let Ok(Some((session, task, extract))) = app.update_in(cx, |app, w, cx| {
                 if !app.active_target(&request, w, cx) {
                     return None;
                 }
-                let doc = app.editor.update(cx, |ed, _| ed.markdown_snapshot())?;
-                let range = request.selection.bytes();
-                let choices = candidates(
-                    &doc,
-                    range.clone(),
+                Some((
+                    app.editor.read(cx).input.session.fork_view(),
                     app.explorer
                         .folder
                         .as_ref()
                         .is_some_and(|folder| app.file.accepts_workspace_links(folder)),
                     app.can_offer_extraction(w, cx),
-                );
-                (!choices.is_empty()).then(|| (doc.source[range].to_owned(), choices))
+                ))
             }) else {
                 return;
             };
             let kev = request.kev;
-            let actions = cx
+            let prepared = cx
                 .background_executor()
                 .spawn_with_priority(Priority::Low, async move {
-                    decisions::rank_actions(&text, &choices, kev)
+                    rewrite::prepare(&session, task, extract, kev, dark)
                 })
                 .await;
             let _ = app.update_in(cx, |app, w, cx| {
-                if app.active_target(&request, w, cx) && !actions.is_empty() {
-                    app.selection_actions.as_mut().unwrap().actions = actions;
+                if app.active_target(&request, w, cx) && !prepared.actions.is_empty() {
+                    app.selection_actions.as_mut().unwrap().prepared = prepared;
                     cx.notify();
                 }
             });
         });
         self.selection_actions = Some(Offer {
             target,
-            actions: vec![],
+            prepared: Default::default(),
+            preview: None,
             _job: job,
         });
     }
@@ -148,21 +163,44 @@ impl AppView {
             || !self
                 .selection_actions
                 .as_ref()
-                .is_some_and(|offer| offer.actions.contains(&action))
+                .is_some_and(|offer| offer.prepared.actions.contains(&action))
         {
             return;
         }
-        let command = match action {
-            Action::NewTask => return self.capture_selection_task(w, cx),
-            Action::Extract => return self.extract_selection(w, cx),
-            Action::Checklist => Command::Task,
-            Action::NumberedList => Command::Numbered,
-            Action::Quote => Command::Quote,
-            Action::Link => Command::Link,
-            Action::Equation => Command::Math,
+        match action {
+            Action::NewTask => self.capture_selection_task(w, cx),
+            Action::Extract => self.extract_selection(w, cx),
+            _ => {
+                self.selection_actions.as_mut().unwrap().preview = Some(action);
+                cx.notify();
+            }
+        }
+    }
+
+    fn confirm_rewrite(
+        &mut self,
+        target: &Rc<Target>,
+        action: Action,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if !self.active_target(target, w, cx) {
+            return;
+        }
+        let Some(plan) = self
+            .selection_actions
+            .as_ref()
+            .filter(|o| o.preview == Some(action))
+            .and_then(|o| o.prepared.get(action))
+        else {
+            return;
         };
-        self.editor
-            .update(cx, |ed, cx| ed.markdown_command(command, cx));
+        let tx = plan.transaction.clone();
+        self.clear_selection_actions(w);
+        self.editor.update(cx, |ed, cx| {
+            ed.apply_markdown_preview(tx, action == Action::Link, cx)
+        });
+        cx.notify();
     }
 }
 
@@ -218,19 +256,22 @@ pub(super) fn candidates(
         && range.end <= line.range.end
         && !doc.source[..range.start].ends_with(['!', '\\']);
     let mut equation = !text.contains('$');
+    let mut crosses_rows = false;
     for &id in lines.iter().flat_map(|l| &l.spans) {
         let span = &doc.spans[id];
         if span.range.end <= range.start || span.range.start >= range.end {
             continue;
         }
         let whole = range.start <= span.range.start && span.range.end <= range.end;
+        // A marker on each line would split a single inline object in two.
+        crosses_rows |= first != last && doc.source[span.range.clone()].contains('\n');
         match &span.kind {
             Kind::Bold | Kind::Italic | Kind::Strike => {
                 // Styling may surround a selection, but never split a delimiter.
                 if !whole && (range.start < span.content.start || range.end > span.content.end) {
                     return actions;
                 }
-                equation = false;
+                equation &= whole && text.contains('\\') && !matches!(span.kind, Kind::Strike);
             }
             Kind::Escape if whole => link = false,
             _ => {
@@ -257,7 +298,12 @@ pub(super) fn candidates(
         }
     }
 
-    if task && !includes_prefix && line.item.as_ref().is_none_or(|item| item.task.is_none()) {
+    if task
+        && !text.contains(char::is_control)
+        && text.chars().count() <= 160
+        && !includes_prefix
+        && line.item.as_ref().is_none_or(|item| item.task.is_none())
+    {
         actions.push(Action::NewTask);
     }
     if extract {
@@ -271,19 +317,39 @@ pub(super) fn candidates(
         && (range.end >= end || doc.source[range.end..end].trim().is_empty())
         && lines.iter().all(|l| l.item.is_none() && l.quote.is_none())
     {
-        if lines
-            .iter()
-            .all(|l| !doc.source[l.range.clone()].trim().is_empty())
+        // Even after a blank line Markdown may pull indented code, prose or
+        // another list into the new final item. Keep that content independent.
+        let indented_after = (last + 1..doc.lines.len())
+            .map(|i| doc.text(i))
+            .find(|row| !row.trim().is_empty())
+            .is_some_and(|row| {
+                row.starts_with("  ") || row.trim_start_matches(' ').starts_with('\t')
+            });
+        if !crosses_rows
+            && !indented_after
+            && lines
+                .iter()
+                .all(|l| !doc.source[l.range.clone()].trim().is_empty())
         {
             actions.push(Action::Checklist);
             if first != last {
                 actions.push(Action::NumberedList);
+                actions.push(Action::BulletList);
             }
         }
         actions.push(Action::Quote);
         if equation {
             actions.push(Action::Equation);
         }
+    } else if equation
+        && decisions::math::looks_like_math(text)
+        && first == last
+        && !includes_prefix
+        && range.end <= line.range.end
+        && !doc.source[..range.start].ends_with(['$', '\\'])
+        && !doc.source[range.end..].starts_with('$')
+    {
+        actions.push(Action::InlineMath);
     }
     actions
 }

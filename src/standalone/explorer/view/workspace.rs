@@ -317,7 +317,9 @@ impl AppView {
                     } else {
                         self.workspace_item(id, width, p, w, cx)
                     })
-                    .children(self.selection_marker(id, p, cx)),
+                    .children(self.selection_marker(id, p, cx))
+                    .children(self.selection_preview(id, p, w, cx))
+                    .capture_key_down(cx.listener(Self::preview_key)),
             )
     }
 

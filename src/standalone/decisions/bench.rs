@@ -178,7 +178,10 @@ impl Action {
             Self::NumberedList => "Are these lines consecutive steps of an ordered procedure?",
             Self::Quote => "Is this a quotation from a source or another speaker?",
             Self::Link => "Is this a named reference or resource suitable as a link label?",
-            Self::Equation => "Is this a mathematical expression suitable for equation formatting?",
+            Self::BulletList => "Are these lines an unordered list of facts or items?",
+            Self::InlineMath | Self::Equation => {
+                "Is this a mathematical expression suitable for equation formatting?"
+            }
         }
     }
 }

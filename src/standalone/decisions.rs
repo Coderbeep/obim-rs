@@ -1,6 +1,7 @@
 //! Rank only actions the editor can currently perform and tag names already
 //! stored in this workspace. Both the model and the built-in rules may abstain.
 mod kev;
+pub(super) mod math;
 mod worker;
 use super::{AppView, Context};
 pub(super) use kev::{Status, status};
@@ -54,14 +55,36 @@ pub(super) enum Action {
     Extract,
     Checklist,
     NumberedList,
+    BulletList,
     Quote,
     Link,
     Equation,
+    InlineMath,
+}
+
+impl Action {
+    pub(super) fn list(self) -> bool {
+        matches!(
+            self,
+            Self::Checklist | Self::NumberedList | Self::BulletList
+        )
+    }
 }
 
 // Give structural cues priority. A model should not turn a formula into a
 // task, replace a clear checklist with a different action, or slow either down.
+#[cfg(test)]
 pub(super) fn rank_actions(text: &str, candidates: &[Action], kev: bool) -> Vec<Action> {
+    rank_selection(text, "", None, candidates, kev)
+}
+
+pub(super) fn rank_selection(
+    text: &str,
+    before: &str,
+    nearby: Option<Action>,
+    candidates: &[Action],
+    kev: bool,
+) -> Vec<Action> {
     use Action::*;
     let text = text.trim();
     let offer = |actions: &[Action]| {
@@ -74,6 +97,11 @@ pub(super) fn rank_actions(text: &str, candidates: &[Action], kev: bool) -> Vec<
     };
     if candidates.is_empty() || text.is_empty() || !text.contains(char::is_alphanumeric) {
         return vec![];
+    }
+    // TeX environments and aligned equations often look like short list rows.
+    // Never fall through to a list if a formula cannot be edited safely.
+    if math::looks_like_math(text) {
+        return offer(&[Equation, InlineMath]);
     }
     let lower = text.to_lowercase();
     let starts = |prefixes: &[&str]| prefixes.iter().any(|p| lower.starts_with(p));
@@ -95,41 +123,142 @@ pub(super) fn rank_actions(text: &str, candidates: &[Action], kev: bool) -> Vec<
     let words = text.split_whitespace().count();
     let lines = text.lines().count();
     if lines > 1 {
-        let compact = text
-            .lines()
-            .all(|l| !l.trim().is_empty() && l.split_whitespace().count() <= 14);
-        if compact
-            && (starts(&["first ", "first,", "step ", "1. ", "1) "])
-                || lower
-                    .lines()
-                    .filter(|l| {
-                        [" until ", " before ", " after ", " once ", " then "]
-                            .iter()
-                            .any(|cue| l.contains(cue))
-                    })
-                    .take(2)
-                    .count()
-                    == 2
-                || lower.lines().skip(1).any(|l| {
-                    let l = l.trim_start();
-                    ["then ", "next,", "finally,", "step 2", "second,"]
-                        .iter()
-                        .any(|p| l.starts_with(p))
-                }))
-        {
-            return offer(&[NumberedList, Checklist]);
+        let rows = || lower.lines().map(str::trim);
+        if rows().any(|s| {
+            s.starts_with('\\')
+                || s.contains(" = ")
+                || s.starts_with("https://")
+                || s.starts_with("http://")
+                || s.contains("\\\\")
+                || s.contains("\\begin{")
+                || s.contains("\\end{")
+                || s.starts_with("\x60\x60\x60")
+        }) {
+            return vec![];
         }
-        if compact
-            && !text.lines().all(|l| {
-                l.trim_end().ends_with(['.', '?', '!']) && l.split_whitespace().count() > 5
+        let context = before.trim().trim_start_matches('#').trim().to_lowercase();
+        let sequential = rows()
+            .filter(|l| {
+                matches!(
+                    l.split_whitespace().next(),
+                    Some(
+                        "open"
+                            | "create"
+                            | "choose"
+                            | "select"
+                            | "set"
+                            | "press"
+                            | "click"
+                            | "drag"
+                            | "add"
+                            | "remove"
+                            | "connect"
+                            | "disconnect"
+                            | "restart"
+                            | "restore"
+                            | "install"
+                            | "run"
+                            | "save"
+                    )
+                )
             })
-        {
-            return offer(&[Checklist, NumberedList]);
-        }
-        return if words >= 12 {
-            offer(&[Extract])
+            .take(2)
+            .count()
+            == 2;
+        let ordered = sequential
+            || starts(&["first ", "first,", "step ", "1. ", "1) "])
+            || [
+                "steps",
+                "procedure",
+                "instructions",
+                "method",
+                "sequence",
+                "workflow",
+                "kroki",
+            ]
+            .iter()
+            .any(|cue| {
+                context
+                    .split(|c: char| !c.is_alphabetic())
+                    .any(|s| s == *cue)
+            })
+            || rows()
+                .filter(|l| {
+                    [" until ", " before ", " after ", " once ", " then "]
+                        .iter()
+                        .any(|cue| l.contains(cue))
+                })
+                .take(2)
+                .count()
+                == 2
+            || rows().skip(1).any(|l| {
+                ["then ", "next,", "finally,", "step 2", "second,"]
+                    .iter()
+                    .any(|p| l.starts_with(p))
+            });
+        let tasks = [
+            "todo",
+            "to do",
+            "checklist",
+            "tasks",
+            "shopping",
+            "packing",
+            "zadania",
+        ]
+        .iter()
+        .any(|cue| context.contains(cue))
+            || rows()
+                .filter(|line| {
+                    matches!(
+                        line.split_whitespace().next(),
+                        Some(
+                            "confirm"
+                                | "verify"
+                                | "send"
+                                | "buy"
+                                | "check"
+                                | "call"
+                                | "pay"
+                                | "book"
+                                | "pack"
+                                | "prepare"
+                                | "finish"
+                                | "review"
+                                | "reply"
+                                | "schedule"
+                                | "email"
+                                | "fix"
+                                | "update"
+                                | "write"
+                                | "submit"
+                        )
+                    )
+                })
+                .take(2)
+                .count()
+                == 2;
+        let compact = rows().all(|l| !l.is_empty() && l.split_whitespace().count() <= 14);
+        let prose = !compact
+            || rows().all(|l| l.ends_with(['.', '?', '!']) && l.split_whitespace().count() > 5);
+        let short_items =
+            rows().all(|l| l.split_whitespace().count() <= 4 && !l.ends_with(['.', '!', '?', ':']));
+        let list = if ordered {
+            NumberedList
+        } else if tasks {
+            Checklist
+        } else if let Some(style) = nearby {
+            style
+        } else if short_items {
+            Checklist
         } else {
-            vec![]
+            BulletList
+        };
+        // A single list control exposes all validated variants. Keep Extract
+        // available for paragraphs which might simply be wrapped prose.
+        return if prose && !ordered && !tasks && nearby.is_none() && words >= 12 {
+            offer(&[Extract, list])
+        } else {
+            offer(&[list])
         };
     }
     if text.contains("://")
@@ -140,9 +269,6 @@ pub(super) fn rank_actions(text: &str, candidates: &[Action], kev: bool) -> Vec<
         || text.contains("=>")
     {
         return vec![];
-    }
-    if equation(text) {
-        return offer(&[Equation]);
     }
     if text.contains('=') || text.contains(" --") {
         return vec![];
@@ -240,32 +366,6 @@ pub(super) fn rank_actions(text: &str, candidates: &[Action], kev: bool) -> Vec<
         return offer(&[Extract]);
     }
     vec![]
-}
-
-fn equation(text: &str) -> bool {
-    if text.contains(['∫', '∑', '≈', '≤', '≥', '√', '±', '≠'])
-        || text.contains("\\frac")
-        || text.contains("\\sum")
-    {
-        return true;
-    }
-    let Some((lhs, rhs)) = text.split_once('=') else {
-        return false;
-    };
-    let (lhs, rhs) = (lhs.trim(), rhs.trim());
-    !lhs.is_empty()
-        && !rhs.is_empty()
-        && !rhs.contains('=')
-        && (lhs.chars().count() <= 2
-            || lhs.contains(['(', '+', '-', '*', '^', '/'])
-            || lhs.starts_with('\\'))
-        && !text.contains([';', '"'])
-        && (!text.contains(['{', '}'])
-            || ((text.contains("_{") || text.contains("^{"))
-                && text.matches('{').count() == text.matches('}').count()))
-        && text
-            .split_whitespace()
-            .all(|s| s.chars().filter(|c| c.is_alphabetic()).count() <= 5)
 }
 
 // Keep the topic and closing context without making a large paste monopolize

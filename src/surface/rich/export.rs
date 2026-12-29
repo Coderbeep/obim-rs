@@ -79,6 +79,16 @@ pub struct PrintMath(Option<latex_rust::MathFont>);
 
 impl PrintMath {
     pub fn typeset(&mut self, expression: &str, display: bool, dark: bool) -> Option<PrintImage> {
+        PrintImage::from_picture(self.preview(expression, display, dark)?)
+    }
+
+    /// The same bounded renderer as the editor, retaining its native preview texture.
+    pub fn preview(
+        &mut self,
+        expression: &str,
+        display: bool,
+        dark: bool,
+    ) -> Option<super::PreviewImage> {
         let tree = objects::typeset(
             &mut self.0,
             expression.trim(),
@@ -86,6 +96,6 @@ impl PrintMath {
             dark,
             if display { 17 } else { 14 },
         )?;
-        PrintImage::from_picture(objects::rasterize(&tree, &[])?)
+        objects::rasterize(&tree, &[])
     }
 }

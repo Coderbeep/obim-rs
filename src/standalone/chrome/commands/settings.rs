@@ -306,8 +306,8 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
         (
             Setting::SelectionActions,
             "Selection actions",
-            "Show relevant actions in the margin when you select Markdown text",
-            "selected text|contextual actions|checklist|extract",
+            "Show actions and formatting previews for selected Markdown text",
+            "selected text|contextual actions|checklist|extract|lists|math|equations",
         ),
         (
             Setting::TagSuggestions,

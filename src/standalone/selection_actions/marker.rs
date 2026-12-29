@@ -8,12 +8,16 @@ const QUOTE: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16
 const EQUATION: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" fill="none" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 4V2.5H3l5 5.5-5 5.5h9.5V12"/></svg>"#;
 const NUMBERED: &[u8] = br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" fill="none" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h8M7 8h8M7 12h8M1.5 3l1.5-1v4M1 10.5c0-2 3.5-2 3 .1-.2 1-2 1.8-3 3.4h3.5"/></svg>"#;
 
+const BULLETS: &[u8]=br#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" stroke="black" stroke-width="1.5" stroke-linecap="round"><path d="M6 4h8M6 8h8M6 12h8M2 4h.3M2 8h.3M2 12h.3"/></svg>"#;
+
 fn presentation(action: Action) -> (&'static str, &'static [u8]) {
     match action {
         Action::NewTask => ("New task from selection…", icons::TASK),
         Action::Extract => ("Extract selection to note…", icons::FILE_PLUS),
-        Action::Checklist => ("Turn lines into a checklist", icons::LIST_CHECK),
-        Action::NumberedList => ("Number selected lines", NUMBERED),
+        Action::Checklist => ("Format as list…", icons::LIST_CHECK),
+        Action::NumberedList => ("Format as list…", NUMBERED),
+        Action::BulletList => ("Format as list…", BULLETS),
+        Action::InlineMath => ("Format as inline math…", EQUATION),
         Action::Quote => ("Format as a quotation", QUOTE),
         Action::Link => ("Insert link", icons::LINK),
         Action::Equation => ("Format as an equation", EQUATION),
@@ -42,13 +46,14 @@ impl AppView {
         cx: &Context<Self>,
     ) -> Option<AnyElement> {
         let offer = self.selection_actions.as_ref()?;
-        if offer.actions.is_empty() || id != offer.target.editor {
+        if offer.prepared.actions.is_empty() || id != offer.target.editor {
             return None;
         }
         let editor = self.editor.clone();
         let paper = rgb(p.document().paper);
         let ink = p.accent;
         let buttons = offer
+            .prepared
             .actions
             .iter()
             .map(|&action| {
