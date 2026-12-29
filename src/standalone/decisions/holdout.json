@@ -1,0 +1,154 @@
+[
+  {
+    "type": "action",
+    "text": "Maybe Leo will take the early ferry.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "Pick up the prescription on the way home.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "A useful way to spot selection bias in an oral history collection is to reconstruct the invitation process. The people who declined to be interviewed leave no recording, yet the invitation letters can tell us whose experience is missing and which questions might have gone unanswered.",
+    "expected": ["Extract"]
+  },
+  {
+    "type": "action",
+    "text": "« Le quartier change de visage après le départ du dernier bus », raconte la libraire.",
+    "expected": ["Quote"]
+  },
+  {
+    "type": "action",
+    "text": "Δx = v₀t + ½at²",
+    "expected": ["Equation"]
+  },
+  {
+    "type": "action",
+    "text": "Printed boarding passes\nPassport\nPhone charger\nApartment keys",
+    "expected": ["Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "The last payment went through on Monday.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "Do piątku muszę zarezerwować salę na warsztaty.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "The Stanford Encyclopedia of Philosophy",
+    "expected": ["Link"]
+  },
+  {
+    "type": "action",
+    "text": "Create a new layer above the photograph\nChoose Multiply from the blend menu\nPaint the shadow with a soft brush\nLower the opacity until the edges disappear",
+    "expected": ["NumberedList"]
+  },
+  {
+    "type": "action",
+    "text": "At dinner we talked about getting a dog someday.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "“The first week I played every note twice as fast as I could hear it. Slowing down was the hardest part of learning to listen.”",
+    "expected": ["Quote"]
+  },
+  {
+    "type": "action",
+    "text": "f'(x) = lim_{h → 0} (f(x + h) − f(x)) / h",
+    "expected": ["Equation"]
+  },
+  {
+    "type": "action",
+    "text": "The community center needs my signed consent form by 5 pm today. I said I’d drop it off at reception.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "A silent rehearsal is a run through the whole performance without making a sound. The players mime their entrances, watch the conductor and count every rest. It isolates timing problems that are easy to miss when everyone is concentrating on pitch.",
+    "expected": ["Extract"]
+  },
+  {
+    "type": "action",
+    "text": "It could have been either of them.",
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "## Pottery log\n\nThe celadon glaze pooled at the base of the bowls. Next time leave a wider band of unglazed clay above the foot and put a catch plate on the kiln shelf.",
+    "options": ["textiles", "woodworking", "glazes", "landscape", "pottery", "sculpture", "printmaking", "kiln-firing"],
+    "expected": ["pottery", "glazes", "kiln-firing"]
+  },
+  {
+    "type": "tag",
+    "text": "The 6:40 bus now stops on the opposite side of the road. I left the new timetable on the fridge.",
+    "options": ["linear-algebra", "fiction", "job-search", "thesis", "climbing", "meal-prep", "archaeology"],
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "Chaque jeudi, je fais six répétitions de 400 mètres sur la piste, avec une minute de récupération entre les efforts. Les deux dernières séries étaient plus rapides cette semaine.",
+    "options": ["swimming", "yoga", "running", "interval-training", "strength-training", "physiotherapy", "sleep", "dance"],
+    "expected": ["running", "interval-training"]
+  },
+  {
+    "type": "tag",
+    "text": "Three overlapping accounts describe the same flood. I placed the newspaper reports alongside the municipal minutes, then used the dated entries in a shopkeeper’s diary to settle the sequence of events. The water reached the station a day earlier than the official account suggests.",
+    "options": ["climate-modeling", "transport-policy", "historical-research", "disaster-recovery", "fiction-writing", "primary-sources", "journalism", "floods", "maps", "project-management"],
+    "expected": ["historical-research", "primary-sources", "floods"]
+  },
+  {
+    "type": "tag",
+    "text": "Most of the delay comes from fetching each customer separately. Joining the orders and customers tables in one SQL query reduced the response time from 1.8 seconds to 140 milliseconds.",
+    "options": ["authentication", "CSS", "unit-testing", "SQL", "databases", "incident-response", "performance", "privacy", "email", "mobile"],
+    "expected": ["SQL", "databases", "performance"]
+  },
+  {
+    "type": "tag",
+    "text": "The purple one fits much better.",
+    "options": ["biology", "wedding", "painting", "clothes", "feedback", "furniture", "shopping", "gifts"],
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "## Dissertation revision\n\nMy supervisor asked me to distinguish the sampling frame from the sample itself in chapter three. The methods section also needs a paragraph explaining why only public schools were eligible.",
+    "options": ["conference-talks", "research-methods", "sampling", "public-speaking", "teaching", "grant-budget", "dissertation", "seminars", "outreach"],
+    "expected": ["dissertation", "sampling", "research-methods"]
+  },
+  {
+    "type": "tag",
+    "text": "Für den Umzug am Samstag sind jetzt acht Kartons mit Büchern gepackt. Der Transporter steht ab sieben Uhr vor der alten Wohnung. Die Möbel kommen zuletzt hinein.",
+    "options": ["reading-list", "apartment-search", "moving-house", "car-maintenance", "family-history", "book-reviews", "home-renovation"],
+    "expected": ["moving-house"]
+  },
+  {
+    "type": "tag",
+    "text": "Dad showed me the passenger list from the ship that brought his grandmother to Halifax in 1922. Her surname is spelled differently on the census form, but the birth date and the names of her siblings match.",
+    "options": ["shipbuilding", "travel-plans", "family-history", "photography", "genealogy", "Canada", "current-events", "migration", "recipes", "holidays"],
+    "expected": ["family-history", "genealogy", "migration"]
+  },
+  {
+    "type": "tag",
+    "text": "The old fountain in the courtyard has been dry since last Tuesday.",
+    "options": ["compiler", "violin", "econometrics", "payroll", "poetry", "running", "journals", "board-games", "image-processing"],
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "Added two new panels to the comic. The pause between them reads better without a caption, so I moved the dialogue into the next page’s first speech bubble.",
+    "options": ["podcasting", "novels", "typography", "comics", "animation", "dialogue", "photography", "lectures", "translation"],
+    "expected": ["comics", "dialogue"]
+  },
+  {
+    "type": "tag",
+    "text": "The beehives on the south roof are much busier now that the lime trees are flowering. The new queen has laid an even pattern across three frames. We left the honey supers in place for another week.",
+    "options": ["birds", "herb-garden", "beekeeping", "roof-repairs", "mushrooms", "livestock", "forestry", "allergies", "pollution", "chickens", "weather", "cooking"],
+    "expected": ["beekeeping"]
+  }
+]

@@ -79,3 +79,38 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     select(&mut host, TASK);
     host.update(|app, _, _| assert!(app.selection_actions.is_none()));
 }
+
+// The regular UI suite is offline. The opt-in benchmark also goes through
+// actual selection observation, background delivery, mouse hit testing and
+// the editable New Task dialog with a commitment missed by the lexical rule.
+#[cfg(test)]
+pub(in crate::standalone) fn live_kev(output: Option<PathBuf>) {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().canonicalize().unwrap();
+    let line = "Anna has to finish the draft by Friday.";
+    fs::write(folder.join("Follow-up.md"), line).unwrap();
+    let mut host = Check::new(output, 980., 650.);
+    host.choose(&folder);
+    host.row("Follow-up.md");
+    host.update(|app, w, cx| {
+        app.decisions.kev = true;
+        w.activate_window();
+        app.editor.update(cx, |editor, cx| {
+            editor.go_to_offset(0, cx);
+            editor.input.select(line.len(), true).unwrap();
+            cx.notify();
+        });
+    });
+    host.draw();
+    host.advance(300);
+    let at = first(&mut host, &[Action::NewTask, Action::Checklist]);
+    host.capture("kev-task.png");
+    host.click(at.x.into(), at.y.into());
+    host.update(|app, _, cx| {
+        assert!(app.tasks.editing());
+        assert_eq!(app.editor.read(cx).input.text(), line);
+    });
+    host.key("cmd-c");
+    host.update(|_, _, cx| assert_eq!(cx.read_from_clipboard().unwrap().text().unwrap(), line));
+    host.key("escape");
+}

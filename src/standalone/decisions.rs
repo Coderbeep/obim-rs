@@ -372,3 +372,6 @@ pub(super) fn rank_tags(body: &str, candidates: &[String], kev: bool) -> Vec<Str
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod bench;

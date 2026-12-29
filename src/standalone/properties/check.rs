@@ -1136,3 +1136,48 @@ fn details_inspector_token_handoff_respects_composition_and_changed_indices() {
 fn details_editor_and_properties_interact_in_a_real_layout() {
     run(None);
 }
+
+#[cfg(test)]
+pub(in crate::standalone) fn live_kev(output: Option<PathBuf>) {
+    let dir = tempfile::tempdir().unwrap();
+    let folder = dir.path().canonicalize().unwrap();
+    let note = "---\ntags: [Diary]\n---\nPhotos from my recent trip to Florence and Rome.";
+    std::fs::write(folder.join("Italy.md"), note).unwrap();
+    std::fs::write(
+        folder.join("Index.md"),
+        "---\ntags: [Baking, Diary, Gardening, Photography, Travel]\n---\n",
+    )
+    .unwrap();
+    let mut host = Check::new(output, 1160., 700.);
+    host.choose(&folder);
+    host.row("Italy.md");
+    host.update(|app, w, cx| {
+        app.decisions.kev = true;
+        app.edit_property(Some("tags"), w, cx);
+    });
+    host.draw();
+    host.advance(200);
+    host.update(|app, _, cx| {
+        let d = app.details.draft(Site::Header).unwrap();
+        let tags: Vec<_> = d
+            .tags
+            .ranked
+            .iter()
+            .map(|&i| d.options[i].key.as_str())
+            .collect();
+        assert!(
+            tags.contains(&"Travel") && tags.contains(&"Photography"),
+            "{tags:?}"
+        );
+        assert!(!tags.contains(&"Diary") && d.suggestion().is_none());
+        assert_eq!(app.editor.read(cx).input.text(), note);
+    });
+    host.capture("kev-tags.png");
+    host.click_first_match();
+    host.update(|app, _, cx| {
+        let text = app.editor.read(cx).input.text();
+        assert!(text.contains("Travel") || text.contains("Photography"));
+    });
+    host.key("cmd-z");
+    host.update(|app, _, cx| assert_eq!(app.editor.read(cx).input.text(), note));
+}

@@ -111,7 +111,7 @@ roles() {
     reject 'subagents' env OBIM_BUILD_ROLE=worker "$driver" --coordinator check
     (
         export CODEX_THREAD_ID=worker
-        for action in core workspace tasks calendar check check-app ui-lib drivers preview lint integration verify; do
+        for action in core workspace tasks calendar check check-app ui-lib drivers kev-bench preview lint integration verify; do
             reject 'subagents' "$driver" --coordinator "$action"
         done
         reject 'subagents' "$driver" --coordinator test filter
@@ -132,7 +132,7 @@ lock() {
     lockfile="$root/obim-native-iterate-$(id -u).lock"
     /usr/bin/shlock -p "$$" -f "$lockfile"
     cp "$lockfile" "$root/owner"
-    for action in core workspace tasks calendar check check-app ui-lib preview verify; do
+    for action in core workspace tasks calendar check check-app ui-lib kev-bench preview verify; do
         reject 'Obim build lock' "$driver" --coordinator "$action"
     done
     reject 'Obim build lock' "$driver" --coordinator package --final
@@ -186,6 +186,8 @@ iteration() {
     "$driver" --coordinator core
     grep -Fq -- 'test --locked --release --package obim-core --no-default-features' "$root/cargo.log"
     grep -Fq -- 'test --locked --release --package obim-core --all-features' "$root/cargo.log"
+    "$driver" --coordinator kev-bench
+    grep -Fq -- '--ignored --nocapture standalone::decisions::bench::compare_local_kev' "$root/cargo.log"
     "$driver" --coordinator test filter
     "$driver" --coordinator ui editor "$root/visual checks"
     "$driver" --coordinator ui canvas "$root/visual checks"

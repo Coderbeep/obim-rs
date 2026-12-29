@@ -4,7 +4,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 usage() {
-    echo 'Usage: scripts/iterate.sh [--coordinator] [core | workspace | tasks | calendar | canvas | pdf | search | check | check-app | ui-lib | drivers | preview | test FILTER | lib FILTER | suite NAME FILTER | integration | lint | verify]'
+    echo 'Usage: scripts/iterate.sh [--coordinator] [core | workspace | tasks | calendar | canvas | pdf | search | check | check-app | ui-lib | drivers | kev-bench | preview | test FILTER | lib FILTER | suite NAME FILTER | integration | lint | verify]'
     echo '       scripts/iterate.sh [--coordinator] ui {catalog|editor|details|explorer|explorer-watch|inspector|pdf|tasks|canvas|all} [OUTPUT_DIR]'
     echo '       scripts/iterate.sh [--coordinator] package --final'
 }
@@ -18,7 +18,7 @@ case "${1:-check}" in
     -h|--help) usage; exit 0 ;;
     package)
         if [ "$#" -ne 2 ] || [ "$2" != --final ]; then usage >&2; exit 2; fi ;;
-    core|workspace|tasks|calendar|canvas|pdf|search|check|check-app|ui-lib|drivers|preview|integration|lint|verify) if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi ;;
+    core|workspace|tasks|calendar|canvas|pdf|search|check|check-app|ui-lib|drivers|kev-bench|preview|integration|lint|verify) if [ "$#" -gt 1 ]; then usage >&2; exit 2; fi ;;
     test|lib)
         if [ "$#" -ne 2 ]; then usage >&2; exit 2; fi
         case "$2" in ''|-*) usage >&2; exit 2 ;; esac ;;
@@ -111,6 +111,8 @@ case "${1:-check}" in
         mv -f "$target/preview/obim-editor.next" "$target/preview/obim-editor"
         printf 'Preview ready. Run "%s/preview/obim-editor" --demo\n' "$target"
         ;;
+    kev-bench) iterate test --locked --release --all-features --bin obim-editor -- \
+        --ignored --nocapture standalone::decisions::bench::compare_local_kev ;;
     test) iterate test --locked --release --all-features --bin obim-editor -- "$2" ;;
     lib) iterate test --locked --release --all-features --lib -- "$2" ;;
     suite) iterate test --locked --release --all-features --test "$2" -- "$3" ;;

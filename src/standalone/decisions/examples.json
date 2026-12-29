@@ -1,0 +1,198 @@
+[
+  {
+    "type": "action",
+    "text": "Before Thursday’s walkthrough, I owe Sam a copy of the revised floor plan.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "The original entrance was on the east side.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "Wash the rice until the water runs clear\nCover with cold water and leave for twenty minutes\nDrain before adding it to the pan",
+    "expected": ["NumberedList"]
+  },
+  {
+    "type": "action",
+    "text": "World Health Organization",
+    "expected": ["Link"]
+  },
+  {
+    "type": "action",
+    "text": "“No one told us the second elevator was working. We carried the boxes up six flights.”",
+    "expected": ["Quote"]
+  },
+  {
+    "type": "action",
+    "text": "The useful distinction between a backup and an archive is the question each answers. A backup restores a working system after a failure. An archive lets a future reader understand an earlier version, even if the system that produced it no longer exists.",
+    "expected": ["Extract"]
+  },
+  {
+    "type": "action",
+    "text": "P(A | B) = P(B | A) P(A) / P(B)",
+    "expected": ["Equation"]
+  },
+  {
+    "type": "action",
+    "text": "Spare inner tubes\nPatch kit\nHand pump\nRear light\nWater bottles",
+    "expected": ["Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "Mina already returned the keys yesterday.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "Renew the library card before the summer break.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "The Design of Everyday Things by Don Norman",
+    "expected": ["Link"]
+  },
+  {
+    "type": "action",
+    "text": "Disconnect the old drive\nConnect the replacement drive\nRestore the most recent snapshot\nRestart the machine and verify the restored files",
+    "expected": ["NumberedList", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "During the interview, Li said, “I keep a paper copy because the basement has no signal.”",
+    "expected": ["Quote"]
+  },
+  {
+    "type": "action",
+    "text": "Seasonal hiring masks a recurring flaw in our retention metric. Dividing departures by December headcount makes busy summers look unusually bad. Comparing cohorts by month of hire would keep the exposure period consistent and make the year-to-year trend easier to interpret.",
+    "expected": ["Extract"]
+  },
+  {
+    "type": "action",
+    "text": "The lights went out briefly.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "Tengo que enviarle a Marta el presupuesto actualizado antes del lunes.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "\\int_{0}^{1} x^2 \\, dx = \\frac{1}{3}",
+    "expected": ["Equation"]
+  },
+  {
+    "type": "action",
+    "text": "Confirm all speakers have badges\nVerify the captions are working\nCheck for dietary restrictions\nMake sure both exits are clear",
+    "expected": ["Checklist"]
+  },
+  {
+    "type": "action",
+    "text": "If only we had more time.",
+    "expected": []
+  },
+  {
+    "type": "action",
+    "text": "I promised Rina a written estimate by noon tomorrow and still need to put it together.",
+    "expected": ["NewTask", "Checklist"]
+  },
+  {
+    "type": "tag",
+    "text": "The new garden beds dry out by noon. A layer of leaf mulch around the tomato plants seems to keep the soil damp until evening.",
+    "options": ["orchards", "vegetable-gardening", "cooking", "soil", "houseplants", "architecture", "grocery-list", "insects"],
+    "expected": ["vegetable-gardening", "soil"]
+  },
+  {
+    "type": "tag",
+    "text": "Tried a finer grind for the Ethiopia beans. With 18 grams in the basket, the shot took 28 seconds and tasted much sweeter.",
+    "options": ["baking", "nutrition", "cycling", "wine", "travel", "coffee", "teas"],
+    "expected": ["coffee"]
+  },
+  {
+    "type": "tag",
+    "text": "I found a single orange mitten on the stairs and left it on the windowsill.",
+    "options": ["robotics", "dissertation", "job-hunt", "marine-biology", "taxes", "web-design", "running", "book-reviews"],
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "## Accessibility audit\n\nThe settings dialog traps keyboard focus on the last switch. VoiceOver also announces each icon twice. Add these cases to the regression checklist.",
+    "options": ["branding", "animation", "accessibility", "billing", "localization", "testing", "deployment", "analytics", "typography", "screen-readers"],
+    "expected": ["accessibility", "screen-readers", "testing"]
+  },
+  {
+    "type": "tag",
+    "text": "From the hide at sunrise we counted 14 avocets and a pair of curlews. The curlews spent most of the morning probing the tidal mud.",
+    "options": ["geology", "portraiture", "botany", "birdwatching", "public-transit", "telescopes", "fishing", "weather"],
+    "expected": ["birdwatching"]
+  },
+  {
+    "type": "tag",
+    "text": "Next month’s budget\n\nThe rent increase adds 85 a month. Cancel the unused subscriptions so the emergency savings transfer can stay at its current level.",
+    "options": ["budget", "mortgage", "rent", "travel", "savings", "salary", "retirement", "insurance", "investments", "tuition"],
+    "expected": ["budget", "rent", "savings"]
+  },
+  {
+    "type": "tag",
+    "text": "En la clase de español practicamos el subjuntivo con expresiones de duda. Para la próxima sesión voy a repasar las conjugaciones irregulares.",
+    "options": ["Portuguese", "translation", "literature", "Spanish", "geography", "grammar", "phonetics", "French"],
+    "expected": ["Spanish", "grammar"]
+  },
+  {
+    "type": "tag",
+    "text": "We put the spare screws in a glass jar beside the sink.",
+    "options": ["proposal", "sports", "microbiology", "classical-music", "publishing", "mobile-apps"],
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "A Rust lifetime ties the borrowed slice to its owner. Returning a reference to a temporary fails because the temporary disappears when the function exits.",
+    "options": ["compilers", "audio", "Swift", "memory-management", "CSS", "release-notes", "Rust", "networking", "database", "scheduling", "math", "Python"],
+    "expected": ["Rust", "memory-management"]
+  },
+  {
+    "type": "tag",
+    "text": "The two reviewers disagreed on 11 of the 86 abstracts. We resolved the disagreements together and documented the exclusion reasons before screening the full texts.",
+    "options": ["peer-review", "statistical-power", "systematic-review", "grant-writing", "experiments", "participant-recruitment", "interviews", "data-visualization", "literature-screening"],
+    "expected": ["systematic-review", "literature-screening"]
+  },
+  {
+    "type": "tag",
+    "text": "Film scan notes\n\nThe negatives are sharp, but the scanner clips the deepest shadows. A second pass at a lower contrast preserves the brickwork on the left.",
+    "options": ["drawing", "film-photography", "darkroom-printing", "cinema", "scanning", "architecture", "oil-painting", "video-editing", "watercolor", "sculpture"],
+    "expected": ["film-photography", "scanning"]
+  },
+  {
+    "type": "tag",
+    "text": "The summer edition will use an uncoated stock with a stitched binding. The printer needs the final cover size by Wednesday.",
+    "options": ["ecology", "sailing", "quantum-physics", "bicycle-repair", "astronomy", "statistics", "language-learning"],
+    "expected": []
+  },
+  {
+    "type": "tag",
+    "text": "## Kyoto itinerary\n\nTake the early train from Osaka to Kyoto. The railway museum is closed on Wednesday, so move that visit to Thursday and keep the return tickets flexible.",
+    "options": ["Seoul", "flights", "hotels", "museum-visits", "Kyoto", "recipes", "packing", "rail-travel", "Taipei", "gardens", "hiking"],
+    "expected": ["Kyoto", "rail-travel", "museum-visits"]
+  },
+  {
+    "type": "tag",
+    "text": "The grant application was rejected in April. We are using this meeting to plan a smaller pilot study, agree on the control group and define the primary outcome.",
+    "options": ["pilot-study", "lab-safety", "conference", "meeting-notes", "experimental-design", "journal-submission", "thesis-defense", "qualitative-coding", "book-club", "ethics-approval"],
+    "expected": ["pilot-study", "experimental-design", "meeting-notes"]
+  },
+  {
+    "type": "tag",
+    "text": "Sourdough trial 4\n\nAt 75 percent hydration the dough held its shape better. The overnight bulk fermentation gave the crumb a mild acidity and a more open texture.",
+    "options": ["coffee", "desserts", "fermentation", "bread", "sourdough", "grilling", "pastry", "spices", "cheese", "meal-planning", "cookbooks", "preserves", "restaurants", "drinks"],
+    "expected": ["sourdough", "bread", "fermentation"]
+  },
+  {
+    "type": "tag",
+    "text": "The sofa was delivered at nine. It fits through the front door if we remove the feet first.",
+    "options": ["backend", "mobile", "app-store", "frontend", "documentation", "user-research", "infrastructure", "product-launch"],
+    "expected": []
+  }
+]
