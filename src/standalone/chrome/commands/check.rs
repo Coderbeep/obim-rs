@@ -134,7 +134,7 @@ fn creation_menus(output: Option<PathBuf>) {
     h.choose(&root);
     h.row("Journal.md");
     h.key("cmd-,");
-    settings_click(&mut h, true, 3, None);
+    settings_click(&mut h, true, 4, None);
     settings_click(&mut h, false, 2, Some(41.));
     h.draw();
     h.update(|app, _, _| {
@@ -360,11 +360,12 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>, root: &Path, plan: &st
     for (index, section) in [
         (1, "Shortcuts"),
         (2, "Integrations"),
-        (3, "Workspace"),
-        (4, "Task Board"),
-        (5, "Obim MCP"),
-        (6, "Backup & export"),
-        (7, "About & help"),
+        (3, "Suggestions"),
+        (4, "Workspace"),
+        (5, "Task Board"),
+        (6, "Obim MCP"),
+        (7, "Backup & export"),
+        (8, "About & help"),
         (0, "Appearance"),
     ] {
         settings_click(&mut h, true, index, None);
@@ -380,6 +381,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>, root: &Path, plan: &st
             );
         });
         match section {
+            "Suggestions" => h.capture("workspace-settings-suggestions.png"),
             "Task Board" => h.capture("workspace-settings-tasks.png"),
             "Workspace" => {
                 let initial = h.update(|app, _, _| app.autosave.enabled);

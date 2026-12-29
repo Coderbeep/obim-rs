@@ -5,6 +5,7 @@ mod calendar;
 mod canvas;
 mod chrome;
 mod daily;
+mod decisions;
 mod disk;
 mod explorer;
 mod external;
@@ -17,6 +18,7 @@ mod pdf;
 mod properties;
 mod public_http;
 mod reminders;
+mod selection_actions;
 mod tabs;
 mod tasks;
 
@@ -124,6 +126,8 @@ struct AppView {
     calendar: calendar::State,
     canvases: canvas::Views,
     day_state: daily::State,
+    decisions: decisions::Preferences,
+    selection_actions: selection_actions::State,
     pdf: pdf::Host,
     media: media::Previews,
     inspector: inspector::Inspector,
@@ -197,6 +201,8 @@ impl AppView {
             calendar: calendar::State::new(cx),
             canvases: Default::default(),
             day_state: daily::State::default(),
+            decisions: Default::default(),
+            selection_actions: Default::default(),
             pdf: pdf::Host::default(),
             media: Default::default(),
             inspector: inspector::Inspector::new(cx),
@@ -226,6 +232,12 @@ impl AppView {
         cx: &mut Context<Self>,
     ) -> [Subscription; 5] {
         let initial = editor.read(cx).input.session.snapshot();
+        let current_selection = |editor: &PlainTextEditor| {
+            let session = &editor.input.session;
+            (!session.selection().is_empty() && !session.selections().is_multiple())
+                .then(|| (session.selection(), editor.input.dragging))
+        };
+        let mut selection = current_selection(editor.read(cx));
         let mut observed = initial.revision;
         let mut empty = initial.len_bytes() == 0;
         let mut display = (editor.read(cx).mode(), editor.read(cx).frontmatter_source());
@@ -235,7 +247,13 @@ impl AppView {
             let snapshot = view.input.session.snapshot();
             let revision = snapshot.revision;
             let mode = (view.mode(), view.frontmatter_source());
-            if revision != observed || display != mode {
+            let next_selection = current_selection(view);
+            let changed = selection != next_selection;
+            selection = next_selection;
+            if revision != observed
+                || display != mode
+                || (changed && owner == app.editor && app.decisions.selection)
+            {
                 display = mode;
                 cx.notify();
             }
@@ -1002,6 +1020,7 @@ impl Render for AppView {
         self.prepare_inspector(w, cx);
         self.prepare_calendar(w, cx);
         self.prepare_keyboard(w, cx);
+        self.prepare_selection_actions(w, cx);
         self.workspace(w, cx)
     }
 }

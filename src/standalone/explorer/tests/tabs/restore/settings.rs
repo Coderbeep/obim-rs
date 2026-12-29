@@ -23,6 +23,7 @@ fn settings_sections_wrap_search_across_categories_and_return_focus_to_the_edito
     for (keys, title) in [
         ("alt-down", "New note"),
         ("alt-down", "Apple Calendar"),
+        ("alt-down", "Selection actions"),
         ("alt-down", "Autosave"),
         ("alt-down", "Open tasks in"),
         ("alt-down", "Agent access"),
@@ -218,7 +219,7 @@ fn settings_recent_workspaces_recheck_identity_protect_drafts_and_forget_only_th
             Some(other.canonicalize().unwrap().as_path())
         )
     });
-    h.keys("cmd-, alt-down alt-down alt-down end");
+    h.keys("cmd-, alt-down alt-down alt-down alt-down end");
     assert_eq!(h.settings_label(), Some("Open recent workspace"));
     h.keys("cmd-backspace");
     assert_ne!(h.settings_label(), Some("Open recent workspace"));
@@ -632,6 +633,7 @@ fn settings_search_finds_controls_by_section_vocabulary() {
     for (keys, title) in [
         ("p a n e l s", "Sidebar placement"),
         ("s e r v e r", "Agent access"),
+        ("s y s t e m space o n e", "Use local Kev"),
         ("a g e n t space t a s k", "Agent access"),
         ("p r o j e c t s", "Open tasks in"),
     ] {
@@ -797,7 +799,7 @@ fn forgetting_one_recent_does_not_arm_its_neighbour_for_deletion_or_opening() {
     let mut h = Host::restart(&first, &Store::at(&dir.path().join("preferences")));
     h.switch_to(Some(&second));
     h.switch_to(Some(&current));
-    h.keys("cmd-, alt-down alt-down alt-down end");
+    h.keys("cmd-, alt-down alt-down alt-down alt-down end");
     assert_eq!(h.settings_label(), Some("Open recent workspace"));
     h.keys("cmd-backspace cmd-backspace enter");
     h.update(|app, _, _| {

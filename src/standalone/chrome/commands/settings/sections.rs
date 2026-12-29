@@ -2,7 +2,10 @@
 use super::*;
 
 const GROUPS: &[(&str, &[&str])] = &[
-    ("Preferences", &["Appearance", "Shortcuts", "Integrations"]),
+    (
+        "Preferences",
+        &["Appearance", "Shortcuts", "Integrations", "Suggestions"],
+    ),
     ("Workspace", &["Workspace", "Task Board", "Obim MCP"]),
     ("Data", &["Backup & export"]),
     ("Help", &["About & help"]),
@@ -16,6 +19,7 @@ fn icon(section: &str) -> &'static [u8] {
         "Appearance" => icons::THEMES,
         "Shortcuts" => icons::KEY,
         "Integrations" => icons::LINK,
+        "Suggestions" => icons::INPUT_SELECTION,
         "Workspace" => icons::FOLDERS,
         "Task Board" => icons::BOARD,
         "Backup & export" => icons::FILE_EXPORT,
@@ -28,6 +32,7 @@ fn description(section: &str) -> &'static str {
     match section {
         "Appearance" => "Choose how Obim looks and arranges your workspace.",
         "Shortcuts" => "Find and change the keys you use across Obim.",
+        "Suggestions" => "Choose the help you want while editing notes on this Mac.",
         "Workspace" => "Choose where Obim keeps and creates your files.",
         "Task Board" => "Choose how task cards open.",
         "Obim MCP" => {
@@ -73,6 +78,10 @@ fn group_title(entry: &Entry) -> Option<&'static str> {
             Run::RecentWorkspace => "Recent workspaces",
             Run::Setting(Setting::Creation(_)) => "Creation locations",
             _ => "Current workspace",
+        }),
+        "Suggestions" => Some(match entry.run {
+            Run::Setting(Setting::LocalKev) => "Decision model",
+            _ => "In the editor",
         }),
         "Task Board" => Some("Behavior"),
         "Obim MCP" => Some(match entry.run {
@@ -344,6 +353,29 @@ impl Sheet {
                     )),
             );
             previous = title;
+        }
+        if self.section == "Suggestions"
+            && !self.searching_settings()
+            && app.decisions.kev
+            && let Some(answered) = decisions::last_response()
+        {
+            let (color, message) = if answered {
+                (p.success, "Kev answered the last request.")
+            } else {
+                (
+                    p.muted,
+                    "Kev was unavailable for the last request. Obim used built-in rules.",
+                )
+            };
+            list = list.child(
+                row()
+                    .gap(px(7.))
+                    .pt(px(8.))
+                    .text_size(px(metrics::DETAIL))
+                    .text_color(rgb(p.muted))
+                    .child(dot(color))
+                    .child(message),
+            );
         }
         if self.section == "Obim MCP" && !self.searching_settings() && app.agent_enabled() {
             list = list.child(

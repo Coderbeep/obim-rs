@@ -443,6 +443,21 @@ impl Paragraph {
         rows.partition_point(|r| r.end < at || (r.end == at && pos.affinity == Affinity::Right))
             .min(rows.len() - 1)
     }
+    /// Vertical span of the selected visual lines, relative to the list item.
+    pub(super) fn selection_span(&self, range: Range<usize>) -> Option<Range<f32>> {
+        if range.start >= self.view.source.end || range.end <= self.view.source.start {
+            return None;
+        }
+        let display = self.view.display_range(range);
+        if display.is_empty() {
+            return None;
+        }
+        let rows = self.layout.rows();
+        let first = rows.partition_point(|r| r.end <= display.start);
+        let end = rows.partition_point(|r| r.start < display.end);
+        (first < end).then(|| self.top(first)..self.top(end))
+    }
+
     pub fn position(&self, pos: TextPoint) -> Point<Pixels> {
         let row = self.row_index(pos);
         let index = self.view.to_display(pos.offset.0, pos.affinity);

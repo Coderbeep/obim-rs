@@ -159,6 +159,15 @@ impl Element for RichElement {
         self.frame.queue_images(self.index, &self.owner, cx);
         let row = self.frame.row(self.index, zoom::base_px(bounds.size.width));
         let mut viewport = self.viewport.borrow_mut();
+        let selection = self.frame.selection.primary();
+        if !selection.is_empty()
+            && !row.hidden
+            && let Some(margin) = row.selection_margin(selection.bytes(), bounds)
+        {
+            viewport
+                .selection_margins
+                .push((self.index, bounds.bottom(), margin));
+        }
         if let Some(head) = viewport.reveal
             && let Some(p) = row.position(head)
         {

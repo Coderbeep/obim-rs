@@ -94,6 +94,8 @@ impl Setting {
         if let Some((id, label)) = match self {
             Self::WindowControls => Some(("window-controls", "macOS window controls")),
             Self::Autosave => Some(("autosave", "Autosave")),
+            Self::SelectionActions => Some(("selection-actions", "Selection actions")),
+            Self::LocalKev => Some(("local-kev", "Use local Kev")),
             Self::Calendar(action) => Some((
                 match action {
                     CalendarSetting::Enabled => "calendar-enabled",
@@ -255,6 +257,8 @@ impl Setting {
             | Self::Calendar(_)
             | Self::WindowControls
             | Self::Autosave
+            | Self::SelectionActions
+            | Self::LocalKev
             | Self::ConnectReminders
             | Self::Section(_)
             | Self::Creation(_)

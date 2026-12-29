@@ -28,6 +28,8 @@ pub(super) enum Setting {
     Zoom,
     WindowControls,
     Autosave,
+    SelectionActions,
+    LocalKev,
     AgentAccess,
     AgentMode,
     AddToCodex,
@@ -68,6 +70,8 @@ impl Setting {
                 usize::from(!app.chrome.hide_window_controls),
             ),
             Self::Autosave => (&["Off", "On"], usize::from(app.autosave.enabled)),
+            Self::SelectionActions => (&["Off", "On"], usize::from(app.decisions.selection)),
+            Self::LocalKev => (&["Off", "On"], usize::from(app.decisions.kev)),
             Self::TaskOpen => (
                 &["New tab", "Hover window"],
                 usize::from(app.tasks.open_in_window()),
@@ -118,6 +122,8 @@ impl Entry {
             Run::Setting(
                 Setting::WindowControls
                     | Setting::Autosave
+                    | Setting::SelectionActions
+                    | Setting::LocalKev
                     | Setting::AgentAccess
                     | Setting::Reminder(ReminderAction::Toggle | ReminderAction::Notes)
                     | Setting::Calendar(
@@ -292,6 +298,30 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
         }
         entry.recent_workspace = Some(target.clone());
         list.push(entry);
+    }
+    for (setting, label, detail, tags) in [
+        (
+            Setting::SelectionActions,
+            "Selection actions",
+            "Show relevant actions in the margin when you select Markdown text",
+            "selected text|contextual actions|checklist|extract",
+        ),
+        (
+            Setting::LocalKev,
+            "Use local Kev",
+            "Send selected text to Kev at 127.0.0.1:8009. Built-in rules work when Kev is off or unavailable.",
+            "decision model|system one|inference",
+        ),
+    ] {
+        list.push(Entry::new(
+            label,
+            "Suggestions",
+            detail,
+            tags,
+            String::new(),
+            true,
+            Run::Setting(setting),
+        ));
     }
     list.extend(sections::pages());
     for (action, detail, enabled) in app.calendar.integration_rows() {
@@ -530,6 +560,7 @@ impl AppView {
             self.appearance(dark, cx);
         }
         self.autosave.enabled = store.autosave();
+        self.decisions = store.load("suggestions.json");
         self.apply_zoom(store.zoom(), cx);
     }
 
@@ -716,6 +747,20 @@ impl AppView {
                 if !enabled {
                     self.autosave.reset();
                 }
+                cx.notify();
+            }
+            Setting::SelectionActions | Setting::LocalKev => {
+                let mut next = self.decisions;
+                let enabled = choice == Some(1);
+                match setting {
+                    Setting::SelectionActions => next.selection = enabled,
+                    _ => next.kev = enabled,
+                }
+                if let Err(error) = self.explorer.store.save("suggestions.json", &next) {
+                    Self::error("Couldn’t save suggestions", &error.to_string(), w, cx);
+                    return;
+                }
+                self.decisions = next;
                 cx.notify();
             }
             Setting::AgentAccess => {

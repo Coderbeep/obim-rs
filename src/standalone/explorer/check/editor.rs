@@ -196,6 +196,8 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>) {
     host.key("cmd-z");
     host.update(|app, _, cx| assert_eq!(app.editor.read(cx).input.text(), LINKS));
 
+    crate::standalone::selection_actions::check::run(output.clone());
+
     let mut compact = Check::new(output, 344., 466.);
     compact.update(|app, w, cx| {
         app.appearance(Some(true), cx);

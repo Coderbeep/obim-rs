@@ -206,6 +206,30 @@ fn body(notes: &str, link: Option<&str>, excerpt: Option<&str>) -> String {
 }
 
 impl AppView {
+    /// Only the explicit selection suggestion starts with a proposed title.
+    /// Including the source in the task body remains a separate choice.
+    pub(in crate::standalone) fn capture_selection_task(
+        &mut self,
+        w: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.new_task(w, cx);
+        let Some(form) = &self.tasks.form else { return };
+        let Some(title) = form.source.as_ref().and_then(|s| s.excerpt.as_deref()) else {
+            return;
+        };
+        let title = title.trim();
+        if title.chars().count() > 160 || title.contains(char::is_control) {
+            return;
+        }
+        form.items[0].1.update(cx, |field, cx| {
+            if field.input.replace(None, title).is_ok() {
+                let _ = field.input.select(0, true);
+                cx.notify();
+            }
+        });
+    }
+
     pub(in crate::standalone::tasks) fn toggle_task_source(
         &mut self,
         owner: EntityId,

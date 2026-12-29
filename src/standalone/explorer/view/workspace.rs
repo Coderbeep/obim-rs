@@ -316,7 +316,8 @@ impl AppView {
                         self.file_preview(id, source, width, p, cx)
                     } else {
                         self.workspace_item(id, width, p, w, cx)
-                    }),
+                    })
+                    .children(self.selection_marker(id, p, cx)),
             )
     }
 

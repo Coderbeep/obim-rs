@@ -477,6 +477,29 @@ impl RichRow {
         Ok(())
     }
 
+    pub(super) fn selection_margin(
+        &self,
+        range: Range<usize>,
+        bounds: Bounds<Pixels>,
+    ) -> Option<Bounds<Pixels>> {
+        let span = self
+            .parts
+            .iter()
+            .filter_map(|part| part.selection_span(range.clone()))
+            .reduce(|a, b| a.start.min(b.start)..a.end.max(b.end))?;
+        // Use the entire column, even for short lines and individual cells.
+        let right = if self.grid() {
+            let width = zoom::base(bounds.size.width);
+            bounds.right() - px(PlainTextEditor::markdown_end_inset(width))
+        } else {
+            bounds.left() + px(self.left + self.width)
+        };
+        Some(Bounds::from_corners(
+            point(right, bounds.top() + px(span.start)),
+            point(bounds.right(), bounds.top() + px(span.end)),
+        ))
+    }
+
     pub(super) fn margin_caret(&self, below: bool) -> Point<Pixels> {
         let y = if below {
             self.height - self.bottom + 16.

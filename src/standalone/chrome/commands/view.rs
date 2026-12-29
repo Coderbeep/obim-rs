@@ -172,6 +172,8 @@ impl Sheet {
             "Inline code" => icons::CODE,
             "Insert Link" | "Insert link" => icons::LINK,
             "Open settings" => icons::SETTINGS,
+            "Selection actions" => icons::INPUT_SELECTION,
+            "Use local Kev" => icons::DESKTOP,
             "Apple Calendar" | "Apple Calendar settings" | "Daily notes" => icons::CALENDAR,
             "Apple Reminders" | "Apple Reminders settings" => icons::LIST_CHECK,
             _ if matches!(item.run, Run::Setting(settings::Setting::Calendar(_))) => {

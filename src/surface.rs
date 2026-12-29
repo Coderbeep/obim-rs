@@ -367,11 +367,51 @@ impl VisibleRow {
 
 #[derive(Default)]
 struct Viewport {
+    // Measured during prepaint so a host can attach controls in the same frame.
+    selection_margins: Vec<(usize, Pixels, Bounds<Pixels>)>,
     rows: BTreeMap<usize, VisibleRow>,
     bounds: Option<Bounds<Pixels>>,
     file_target: Option<Hitbox>,
     reveal: Option<TextPoint>,
 }
+impl PlainTextEditor {
+    /// Free space to the right of the visible selection, including the scrollbar.
+    /// Read from a sibling's prepaint, after the document list has laid out.
+    pub fn selection_margin(&self, minimum_height: Pixels) -> Option<Bounds<Pixels>> {
+        let clip = self.list.viewport_bounds();
+        let mut margin = self
+            .viewport
+            .borrow()
+            .selection_margins
+            .iter()
+            .filter_map(|&(index, bottom, margin)| {
+                // Autoscroll can retry prepaint. Match the bottom because the
+                // first list item can include a header above the text.
+                let line = self.list.bounds_for_item(index)?;
+                let visible = margin.intersect(&clip);
+                // Include even a full-width line: it leaves no safe margin.
+                ((line.bottom() - bottom).abs() < px(1.) && visible.size.height > px(0.))
+                    .then_some(visible)
+            })
+            .reduce(|a, b| {
+                // Span all selected rows, but use only their common free width.
+                Bounds::from_corners(
+                    point(a.left().max(b.left()), a.top().min(b.top())),
+                    point(a.right().min(b.right()), a.bottom().max(b.bottom())),
+                )
+            })?;
+        // Only a fixed page gutter is also clear above and below a short line.
+        if margin.size.height < minimum_height && self.markdown.as_ref().is_some_and(|m| !m.large) {
+            let center = margin.center().y;
+            margin.size.height = minimum_height.min(clip.size.height);
+            margin.origin.y = (center - margin.size.height / 2.)
+                .max(clip.top())
+                .min(clip.bottom() - margin.size.height);
+        }
+        Some(margin)
+    }
+}
+
 impl Viewport {
     fn position(&self, point: TextPoint) -> Option<Point<Pixels>> {
         self.rows.values().find_map(|row| row.position(point))
@@ -2259,8 +2299,11 @@ impl Render for PlainTextEditor {
         });
         let clearing_viewport = self.viewport.clone();
         let clear_geometry = canvas(
-            |_, _, _| (),
-            move |_, _, _, _| clearing_viewport.borrow_mut().rows.clear(),
+            move |_, _, _| {
+                clearing_viewport.borrow_mut().selection_margins.clear();
+                clearing_viewport
+            },
+            |_, viewport, _, _| viewport.borrow_mut().rows.clear(),
         )
         .absolute()
         .inset_0();
