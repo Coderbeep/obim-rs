@@ -13,3 +13,4 @@ ropey.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 unicode-normalization.workspace = true
+uuid.workspace = true

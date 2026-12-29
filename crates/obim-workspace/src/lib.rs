@@ -26,6 +26,8 @@
 pub mod attachments;
 pub mod bookmarks;
 pub mod external;
+mod item;
+pub use item::{Item, NoteKey};
 pub mod links;
 pub mod paths;
 pub use paths::{Changes, Kind, NewKind};
