@@ -1,41 +1,25 @@
 //! Rank only actions the editor can currently perform and tag names already
 //! stored in this workspace. Both the model and the built-in rules may abstain.
+mod install;
 mod kev;
+mod setup;
+mod storage;
+pub(super) use setup::{Installation, Manage, Progress, Setup, VERSION, supported};
+const RELEASE: &str = "kev-0.8b-v1.0-1";
 pub(super) mod math;
 mod worker;
 use super::{AppView, Context};
 pub(super) use kev::{Status, status};
 use serde::{Deserialize, Serialize};
 
-impl AppView {
-    // The native launch path opts into discovering the private worker. UI
-    // fixtures and unit tests never start a model when loading preferences.
-    pub(super) fn configure_decisions(&self, cx: &mut Context<Self>) {
-        let enabled = self.decisions.kev && (self.decisions.selection || self.decisions.tags);
-        kev::set_enabled(enabled);
-        cx.spawn(async move |app, cx| {
-            cx.background_executor()
-                .spawn(async { kev::configure() })
-                .await;
-            let _ = app.update(cx, |_, cx| cx.notify());
-        })
-        .detach();
-    }
-}
-
-pub(super) fn installed() -> bool {
-    worker::installed()
-}
-
-pub(super) fn detect_installation() {
-    worker::detect();
-}
-
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct Preferences {
     pub selection: bool,
     pub tags: bool,
     pub kev: bool,
+    // A missing managed runtime must never silently select another process.
+    #[serde(default)]
+    pub server: bool,
 }
 
 impl Default for Preferences {
@@ -44,6 +28,7 @@ impl Default for Preferences {
             selection: true,
             tags: true,
             kev: false,
+            server: false,
         }
     }
 }

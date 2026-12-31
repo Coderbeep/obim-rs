@@ -51,6 +51,22 @@ pub(super) fn set_enabled(enabled: bool) {
     };
 }
 
+// Serialize the switch with scoring and process recovery. A newly tested
+// worker can serve the very first request without another cold start.
+pub(super) fn replace(runtime: Option<super::storage::Runtime>, ready: Option<Worker>) {
+    let mut client = CLIENT.lock().unwrap();
+    ENABLED.store(false, Ordering::Release);
+    client.worker = ready;
+    client.retry = None;
+    worker::set(runtime);
+    *STATUS.lock().unwrap() = Status::Idle;
+}
+
+pub(super) fn restart() {
+    CLIENT.lock().unwrap().worker = None;
+    configure();
+}
+
 pub(super) fn configure() {
     let mut client = CLIENT.lock().unwrap();
     client.retry = None;
@@ -78,7 +94,8 @@ pub(super) fn scores(
         return None;
     }
     let mut client = CLIENT.try_lock().ok()?;
-    if client.retry.is_some_and(|until| Instant::now() < until) {
+    if !ENABLED.load(Ordering::Acquire) || client.retry.is_some_and(|until| Instant::now() < until)
+    {
         return None;
     }
     if worker::installed() && client.worker.is_none() {

@@ -8,6 +8,7 @@ use explorer::CreationFolder;
 use menus::bindings::{Bindings, SHORTCUTS, display};
 
 pub(super) mod folders;
+pub(super) mod kev;
 pub(super) mod keyboard;
 mod reminder_list;
 mod search;
@@ -31,6 +32,8 @@ pub(super) enum Setting {
     SelectionActions,
     TagSuggestions,
     LocalKev,
+    KevServer,
+    Kev(decisions::Manage),
     AgentAccess,
     AgentMode,
     AddToCodex,
@@ -74,6 +77,11 @@ impl Setting {
             Self::SelectionActions => (&["Off", "On"], usize::from(app.decisions.selection)),
             Self::TagSuggestions => (&["Off", "On"], usize::from(app.decisions.tags)),
             Self::LocalKev => (&["Off", "On"], usize::from(app.decisions.kev)),
+            Self::KevServer => (
+                &["Off", "On"],
+                usize::from(app.decisions.kev && app.decisions.server),
+            ),
+            Self::Kev(_) => return None,
             Self::TaskOpen => (
                 &["New tab", "Hover window"],
                 usize::from(app.tasks.open_in_window()),
@@ -127,6 +135,7 @@ impl Entry {
                     | Setting::SelectionActions
                     | Setting::TagSuggestions
                     | Setting::LocalKev
+                    | Setting::KevServer
                     | Setting::AgentAccess
                     | Setting::Reminder(ReminderAction::Toggle | ReminderAction::Notes)
                     | Setting::Calendar(
@@ -315,16 +324,6 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
             "Use the title and note body to suggest existing workspace tags",
             "note properties|tagging|metadata",
         ),
-        (
-            Setting::LocalKev,
-            "Use local Kev",
-            if decisions::installed() {
-                "Run Kev on this Mac for ambiguous selections and related tags. Built-in rules work while it starts."
-            } else {
-                "Send ambiguous selections or note titles, excerpts and tag choices to Kev at 127.0.0.1:8009. Rules work offline."
-            },
-            "decision model|system one|inference",
-        ),
     ] {
         list.push(Entry::new(
             label,
@@ -336,6 +335,7 @@ pub(super) fn catalog(app: &AppView) -> Vec<Entry> {
             Run::Setting(setting),
         ));
     }
+    kev::add_entries(&mut list, app);
     list.extend(sections::pages());
     for (action, detail, enabled) in app.calendar.integration_rows() {
         let terms = match action {
@@ -762,29 +762,12 @@ impl AppView {
                 }
                 cx.notify();
             }
-            Setting::SelectionActions | Setting::TagSuggestions | Setting::LocalKev => {
-                let mut next = self.decisions;
-                let enabled = choice == Some(1);
-                match setting {
-                    Setting::SelectionActions => next.selection = enabled,
-                    Setting::TagSuggestions => next.tags = enabled,
-                    _ => next.kev = enabled,
-                }
-                if let Err(error) = self.explorer.store.save("suggestions.json", &next) {
-                    Self::error("Couldn’t save suggestions", &error.to_string(), w, cx);
-                    return;
-                }
-                let active = |p: decisions::Preferences| p.kev && (p.selection || p.tags);
-                let changed = active(next) != active(self.decisions);
-                self.decisions = next;
-                if changed {
-                    self.configure_decisions(cx);
-                }
-                if setting != Setting::SelectionActions {
-                    self.refresh_tag_suggestions(cx);
-                }
-                cx.notify();
-            }
+            Setting::Kev(action) => self.kev_action(action, field_id, w, cx),
+            Setting::KevServer if choice == Some(1) => self.confirm_kev(field_id, setting, w, cx),
+            Setting::SelectionActions
+            | Setting::TagSuggestions
+            | Setting::LocalKev
+            | Setting::KevServer => self.set_suggestion(setting, choice == Some(1), w, cx),
             Setting::AgentAccess => {
                 self.set_agent_access(choice == Some(1), field_id, w, cx);
             }

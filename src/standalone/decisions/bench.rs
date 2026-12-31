@@ -128,9 +128,12 @@ fn compare(data: &[Example], kind: &str, mode: Mode) {
 }
 
 #[test]
-#[ignore = "requires local MLX weights from scripts/setup-kev.sh"]
+#[ignore = "requires Kev installed in Settings → Suggestions"]
 fn compare_local_kev() {
-    assert!(worker::detect(), "Run scripts/setup-kev.sh first");
+    assert!(
+        worker::detect(),
+        "Install Kev in Settings → Suggestions first"
+    );
     let started = Instant::now();
     kev::set_enabled(true);
     kev::configure();

@@ -1057,16 +1057,93 @@ fn suggestions_are_independent_device_preferences_and_kev_requires_opt_in() {
         assert!(!app.decisions.tags && app.decisions.selection && !app.decisions.kev);
     });
     h.keys("cmd-, s e l e c t i o n space a c t i o n s enter escape");
-    h.keys("cmd-, k e v enter escape");
+    h.keys("cmd-, k e v");
+    assert_eq!(h.settings_label(), Some("Use local Kev"));
+    h.keys("space s e r v e r enter");
+    h.answer("Cancel");
+    h.update(|app, _, _| assert!(!app.decisions.kev && !app.decisions.server));
+    h.keys("enter");
+    h.answer("Connect");
+    h.keys("escape");
     drop(h);
     let mut h = Host::restart(&root, &store);
     h.update(|app, _, _| {
         assert!(!app.decisions.selection && !app.decisions.tags && app.decisions.kev);
+        assert!(app.decisions.server);
     });
-    h.keys("cmd-, k e v enter escape");
-    h.update(|app, _, _| assert!(!app.decisions.kev));
+    h.keys("cmd-, k e v space s e r v e r enter escape");
+    h.update(|app, _, _| assert!(!app.decisions.kev && !app.decisions.server));
     assert_eq!(
         fs::read_to_string(root.join("A.md")).unwrap(),
         "Field notes"
     );
+}
+
+#[test]
+fn kev_removal_and_reinstall_require_confirmation_and_a_current_settings_page() {
+    use crate::standalone::decisions::Installation;
+    let mut h = Host::new();
+    h.update(|app, _, _| app.kev_setup.installation = Installation::Current);
+    h.keys("cmd-, r e m o v e space k e v enter");
+    assert_eq!(
+        h.cx.pending_prompt().unwrap().0,
+        "Remove Kev from this Mac?"
+    );
+    h.answer("Cancel");
+    h.update(|app, _, _| {
+        assert_eq!(app.kev_setup.installation, Installation::Current);
+        assert!(app.kev_setup.progress.is_none());
+    });
+    if crate::standalone::decisions::supported() {
+        h.keys("cmd-f r e i n s t a l l space k e v enter");
+        assert_eq!(h.cx.pending_prompt().unwrap().0, "Reinstall Kev?");
+        h.answer("Cancel");
+    }
+    h.keys("cmd-f r e m o v e space k e v enter");
+    // A changed installation invalidates a response to an old prompt.
+    h.update(|app, _, _| app.kev_setup.installation = Installation::Missing);
+    h.answer("Remove");
+    h.update(|app, _, _| {
+        assert!(app.kev_setup.progress.is_none() && app.kev_setup.error.is_none());
+        assert!(!app.decisions.kev && !app.decisions.server);
+    });
+}
+
+#[test]
+fn kev_settings_keep_recovery_and_progress_visible_without_a_device_folder() {
+    use crate::standalone::decisions::{self, Progress, Setup};
+    if !decisions::supported() {
+        return;
+    }
+    let mut h = Host::new();
+    // A default Setup has no storage location. No operation can touch a
+    // real installation or launch a download from this virtual window.
+    h.update(|app, _, _| app.kev_setup = Setup::default());
+    h.keys("cmd-, d o w n l o a d space k e v");
+    assert_eq!(h.settings_label(), Some("Use local Kev"));
+    h.update(|app, _, _| assert!(app.kev_setup.error.is_none()));
+    h.keys("enter");
+    h.update(|app, _, _| {
+        assert!(app.kev_setup.error.is_some());
+        assert!(!app.decisions.kev && !app.decisions.server);
+    });
+    h.keys("home");
+    assert_eq!(h.settings_label(), Some("Selection actions"));
+    h.update(|app, _, cx| {
+        app.kev_setup.error = None;
+        app.kev_setup.progress = Some(Progress {
+            message: "Starting Kev…".into(),
+            fraction: None,
+            cancellable: false,
+        });
+        app.refresh_provider_settings(cx);
+    });
+    h.keys("end enter");
+    h.update(|app, _, _| {
+        assert!(app.kev_setup.progress.is_some());
+        assert!(!app.decisions.kev && !app.decisions.server);
+    });
+    h.keys("escape cmd-, k e v");
+    assert_eq!(h.settings_label(), Some("Use local Kev"));
+    assert!(!h.cx.has_pending_prompt());
 }

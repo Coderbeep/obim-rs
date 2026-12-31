@@ -127,6 +127,7 @@ struct AppView {
     canvases: canvas::Views,
     day_state: daily::State,
     decisions: decisions::Preferences,
+    kev_setup: decisions::Setup,
     selection_actions: selection_actions::State,
     pdf: pdf::Host,
     media: media::Previews,
@@ -202,6 +203,7 @@ impl AppView {
             canvases: Default::default(),
             day_state: daily::State::default(),
             decisions: Default::default(),
+            kev_setup: Default::default(),
             selection_actions: Default::default(),
             pdf: pdf::Host::default(),
             media: Default::default(),
@@ -1134,7 +1136,6 @@ pub fn run() {
         println!("{}", help());
         return;
     }
-    decisions::detect_installation();
     let store = explorer::Store::native();
     let layout = store.layout();
     let folder = match arg.as_deref() {
@@ -1220,7 +1221,7 @@ pub fn run() {
                     let mut app = AppView::new(initial, w, cx);
                     app.inspector.settings = store.inspector();
                     app.load_preferences(&store, w, cx);
-                    app.configure_decisions(cx);
+                    app.start_decisions(cx);
                     app.calendar.load(&store);
                     app.explorer.configure(store, &layout);
                     app.monitor_other_files(w, cx);

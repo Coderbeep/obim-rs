@@ -80,7 +80,8 @@ fn group_title(entry: &Entry) -> Option<&'static str> {
             _ => "Current workspace",
         }),
         "Suggestions" => Some(match entry.run {
-            Run::Setting(Setting::LocalKev) => "Decision model",
+            Run::Setting(Setting::LocalKev | Setting::Kev(_)) => "Decision model",
+            Run::Setting(Setting::KevServer) => "Advanced",
             _ => "In the editor",
         }),
         "Task Board" => Some("Behavior"),
@@ -298,6 +299,7 @@ impl Sheet {
             );
         }
         let mut previous = None;
+        let mut kev_status = false;
         for (i, &index) in self.hits.iter().enumerate() {
             let entry = &self.entries[index];
             let title = if !self.searching_settings() {
@@ -308,6 +310,9 @@ impl Sheet {
                 Some(entry.group)
             };
             let heading = title != previous && title.is_some();
+            let show_kev = !kev_status
+                && matches!(entry.run, Run::Setting(Setting::LocalKev | Setting::Kev(_)));
+            kev_status |= show_kev;
             let reminders = entry.label == "Apple Reminders" && !self.searching_settings();
             let separator = i != 0 && !heading;
             let agent_status_visible = !self.searching_settings()
@@ -342,6 +347,9 @@ impl Sheet {
                     .child(self.row(app, i, p, layout.narrow, cx)
                         .relative()
                         .children(self.keyboard_marker(i, keyboard, p)))
+                    .when(show_kev, |el| el.children(kev::summary(app, p, layout.narrow)))
+                    .when(matches!(entry.run, Run::Setting(Setting::KevServer)) && app.decisions.server,
+                        |el| el.children(kev::runtime_status(app, p, layout.narrow)))
                     .when(agent_status_visible, |el| {
                         el.child(agent_status(app, layout.narrow, p))
                     })
@@ -353,41 +361,6 @@ impl Sheet {
                     )),
             );
             previous = title;
-        }
-        if self.section == "Suggestions" && !self.searching_settings() && app.decisions.kev {
-            use decisions::Status;
-            let (color, message) = match decisions::status() {
-                Status::Starting => (p.muted, "Starting Kev 0.8B on this Mac…".to_string()),
-                Status::Ready => (p.success, "Kev 0.8B is ready on this Mac.".to_string()),
-                Status::Answered(ms) => (
-                    p.success,
-                    format!("Kev answered the last request in {ms} ms."),
-                ),
-                Status::Unavailable if decisions::installed() => (
-                    p.muted,
-                    "Using built-in rules. Switch Kev off and on to retry.".to_string(),
-                ),
-                Status::Unavailable => (
-                    p.muted,
-                    "Using built-in rules. Check the local Kev server on port 8009.".to_string(),
-                ),
-                Status::Idle if !app.decisions.tags && !app.decisions.selection => {
-                    (p.muted, "Enable a suggestion type to use Kev.".to_string())
-                }
-                Status::Idle => (
-                    p.muted,
-                    "Waiting for a selection or note to rank.".to_string(),
-                ),
-            };
-            list = list.child(
-                row()
-                    .gap(px(7.))
-                    .pt(px(8.))
-                    .text_size(px(metrics::DETAIL))
-                    .text_color(rgb(p.muted))
-                    .child(dot(color))
-                    .child(message),
-            );
         }
         if self.section == "Obim MCP" && !self.searching_settings() && app.agent_enabled() {
             list = list.child(

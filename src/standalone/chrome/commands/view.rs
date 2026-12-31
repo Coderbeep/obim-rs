@@ -175,6 +175,15 @@ impl Sheet {
             "Selection actions" => icons::INPUT_SELECTION,
             "Suggested tags" => icons::TAG,
             "Use local Kev" => icons::DESKTOP,
+            _ if matches!(item.run, Run::Setting(settings::Setting::KevServer)) => icons::TERMINAL,
+            _ if matches!(
+                item.run,
+                Run::Setting(settings::Setting::Kev(decisions::Manage::Remove))
+            ) =>
+            {
+                icons::TRASH
+            }
+            _ if matches!(item.run, Run::Setting(settings::Setting::Kev(_))) => icons::REFRESH,
             "Apple Calendar" | "Apple Calendar settings" | "Daily notes" => icons::CALENDAR,
             "Apple Reminders" | "Apple Reminders settings" => icons::LIST_CHECK,
             _ if matches!(item.run, Run::Setting(settings::Setting::Calendar(_))) => {

@@ -36,6 +36,9 @@ impl Setting {
         narrow: bool,
         cx: &Context<AppView>,
     ) -> Option<AnyElement> {
+        if let Self::Kev(action) = self {
+            return Some(kev::button(app, action, p, cx).into_any_element());
+        }
         if let Some((id, label, caption)) = match self {
             Self::ConnectReminders => Some((
                 "connect-reminders",
@@ -97,6 +100,7 @@ impl Setting {
             Self::SelectionActions => Some(("selection-actions", "Selection actions")),
             Self::TagSuggestions => Some(("tag-suggestions", "Suggested tags")),
             Self::LocalKev => Some(("local-kev", "Use local Kev")),
+            Self::KevServer => Some(("kev-server", "Use a separate Kev server on port 8009")),
             Self::Calendar(action) => Some((
                 match action {
                     CalendarSetting::Enabled => "calendar-enabled",
@@ -261,6 +265,8 @@ impl Setting {
             | Self::SelectionActions
             | Self::TagSuggestions
             | Self::LocalKev
+            | Self::KevServer
+            | Self::Kev(_)
             | Self::ConnectReminders
             | Self::Section(_)
             | Self::Creation(_)
