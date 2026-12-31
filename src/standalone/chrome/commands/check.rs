@@ -296,6 +296,7 @@ pub(in crate::standalone) fn run(output: Option<PathBuf>, root: &Path, plan: &st
     compose::check::run(output.clone());
     crate::standalone::reminders::check::run(output.clone());
     keyboard_settings(output.clone());
+    settings::kev::check(output.clone());
     templates::check::run(output.clone());
     creation_menus(output.clone());
     export::check::run(output.clone());

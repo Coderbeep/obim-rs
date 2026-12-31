@@ -103,13 +103,13 @@ fn invalid_data_or_replaced_root_cannot_be_opened() {
     assert!(folder.scan(Path::new("")).is_err());
 }
 
-struct Host {
+pub(in crate::standalone) struct Host {
     cx: TestAppContext,
     window: WindowHandle<AppView>,
 }
 
 impl Host {
-    fn new() -> Self {
+    pub(in crate::standalone) fn new() -> Self {
         let mut cx = TestAppContext::build_with_text_system(
             TestDispatcher::new(73),
             None,
@@ -123,20 +123,20 @@ impl Host {
         host.draw();
         host
     }
-    fn update<R>(
+    pub(in crate::standalone) fn update<R>(
         &mut self,
         f: impl FnOnce(&mut AppView, &mut Window, &mut Context<AppView>) -> R,
     ) -> R {
         self.window.update(&mut self.cx, f).unwrap()
     }
-    fn draw(&mut self) {
+    pub(in crate::standalone) fn draw(&mut self) {
         self.cx.run_until_parked();
         AnyWindowHandle::from(self.window)
             .update(&mut self.cx, |_, w, cx| w.draw(cx).clear(cx))
             .unwrap();
         self.cx.run_until_parked();
     }
-    fn keys(&mut self, keys: &str) {
+    pub(in crate::standalone) fn keys(&mut self, keys: &str) {
         self.cx.simulate_keystrokes(self.window.into(), keys);
         self.draw();
     }
@@ -155,7 +155,7 @@ impl Host {
             assert!(app.explorer.shown && app.explorer.focus.is_focused(w));
         });
     }
-    fn answer(&mut self, button: &str) {
+    pub(in crate::standalone) fn answer(&mut self, button: &str) {
         assert!(self.cx.has_pending_prompt(), "{button}");
         self.cx.simulate_prompt_answer(button);
         self.draw();

@@ -404,3 +404,59 @@ impl AppView {
         .detach();
     }
 }
+
+// Synthetic state only. The virtual window never starts the installer.
+#[cfg(feature = "markdown-check")]
+pub(in crate::standalone::chrome::commands) fn check(output: Option<PathBuf>) {
+    use crate::standalone::explorer::check::Check;
+    for (width, dark) in [(1060., false), (390., true)] {
+        let mut h = Check::new(output.clone(), width, 730.);
+        h.update(|app, _, cx| app.appearance(Some(dark), cx));
+        h.key("cmd-,");
+        h.update(|app, w, cx| app.select_settings_section("Suggestions", w, cx));
+        h.advance(160);
+        let mode = if dark { "narrow-dark" } else { "light" };
+        h.capture(&format!("kev-download-{mode}.png"));
+        for state in [
+            Installation::Legacy,
+            Installation::Current,
+            Installation::Broken,
+        ] {
+            h.update(|app, _, cx| {
+                app.kev_setup.installation = state;
+                app.refresh_provider_settings(cx);
+                let sheet = app.chrome.sheet.as_ref().unwrap();
+                for action in [Manage::Update, Manage::Remove] {
+                    assert!(sheet.hits.iter().any(|&i| matches!(sheet.entries[i].run, Run::Setting(Setting::Kev(a)) if a == action)));
+                }
+                assert!(sheet.hits.iter().all(|&i| !matches!(sheet.entries[i].run, Run::Setting(Setting::KevServer))));
+            });
+            let screen = match state {
+                Installation::Legacy => "update",
+                Installation::Current => "installed",
+                _ => "repair",
+            };
+            h.capture(&format!("kev-{screen}-{mode}.png"));
+        }
+        h.update(|app, _, cx| {
+            app.kev_setup.progress = Some(decisions::Progress {
+                message: "Preparing model files (904 of 1815 MB)".to_owned(),
+                fraction: Some(0.498),
+                cancellable: true,
+            });
+            app.refresh_provider_settings(cx);
+            let sheet = app.chrome.sheet.as_ref().unwrap();
+            assert!(sheet.hits.iter().any(|&i| matches!(
+                sheet.entries[i].run,
+                Run::Setting(Setting::Kev(Manage::Cancel))
+            )));
+            assert!(sheet.hits.iter().all(|&i| !matches!(
+                sheet.entries[i].run,
+                Run::Setting(Setting::Kev(Manage::Remove | Manage::Update))
+            )));
+        });
+        h.capture(&format!("kev-progress-{mode}.png"));
+        h.key("escape");
+        h.update(|app, _, _| assert!(app.kev_setup.progress.is_some()));
+    }
+}

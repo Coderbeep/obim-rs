@@ -272,4 +272,104 @@ mod tests {
         prefs.reconcile(Installation::Broken);
         assert!(!prefs.kev && !prefs.server);
     }
+
+    #[test]
+    #[ignore = "downloads the complete pinned Kev runtime into an isolated folder"]
+    fn live_install() {
+        use super::super::storage::Runtime;
+        use crate::standalone::{
+            explorer::{Host, Store},
+            properties, selection_actions,
+        };
+        use std::{fs, time::Instant};
+        assert!(supported());
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("Application Support/Obim/Kev");
+        let store = Store::at(&temp.path().join("device"));
+        let mut host = Host::new();
+        host.update(|app, _, _| {
+            app.explorer.store = store.clone();
+            app.kev_setup.root = Some(root.clone());
+        });
+        let run = |host: &mut Host, action| {
+            let time = Instant::now();
+            let label = match action {
+                Manage::Download => "Use local Kev",
+                Manage::Update => "Update Kev",
+                Manage::Remove => "Remove Kev",
+                _ => unreachable!(),
+            };
+            host.update(|app, w, cx| app.show_provider_settings("Suggestions", label, w, cx));
+            host.draw();
+            host.keys("enter");
+            if action == Manage::Remove {
+                host.answer("Remove");
+            }
+            host.keys("escape");
+            host.update(|app, _, _| {
+                assert!(app.kev_setup.progress.is_none());
+                assert_eq!(app.kev_setup.error, None);
+            });
+            eprintln!(
+                "{action:?} completed in {:.1}s",
+                time.elapsed().as_secs_f32()
+            );
+        };
+        run(&mut host, Manage::Download);
+        let (Installation::Current, Some(Runtime::Managed(first))) = storage::inspect(&root) else {
+            panic!("missing private installation")
+        };
+        let prefs: Preferences = store.load("suggestions.json");
+        assert!(prefs.kev && !prefs.server);
+        assert_eq!(kev::status(), kev::Status::Ready);
+        // Force a cold, offline restart, with no home-directory data.
+        kev::set_enabled(false);
+        kev::configure();
+        host.update(|app, _, cx| app.manage_kev(Manage::Restart, cx));
+        host.draw();
+        assert_eq!(kev::status(), kev::Status::Ready);
+        selection_actions::check::live_kev(None);
+        properties::check::live_kev(None);
+        eprintln!("Offline restart, selection and tag inference passed");
+        // A cancelled update after staging must leave the live worker and
+        // the existing receipt usable, with no second runtime left behind.
+        let cancelled = AtomicBool::new(false);
+        let job = install::Job {
+            cancelled: &cancelled,
+            report: &|_| cancelled.store(true, Ordering::Release),
+        };
+        assert_eq!(
+            job.run(&root, Installation::Current, Manage::Update),
+            Err(install::CANCELLED.into())
+        );
+        assert_eq!(
+            storage::inspect(&root).1,
+            Some(Runtime::Managed(first.clone()))
+        );
+        assert!(kev::scores("a pear", ["Is it a fruit?"].into_iter()).unwrap()[0] > 0.5);
+        let marker = root.join("installed");
+        let current = fs::read_to_string(&marker).unwrap();
+        fs::write(
+            &marker,
+            current.replace(super::super::RELEASE, "previous-release"),
+        )
+        .unwrap();
+        assert_eq!(storage::inspect(&root).0, Installation::Outdated);
+        host.update(|app, _, _| app.kev_setup.installation = Installation::Outdated);
+        run(&mut host, Manage::Update);
+        assert!(!first.exists());
+        assert_eq!(storage::inspect(&root).0, Installation::Current);
+        assert_eq!(kev::status(), kev::Status::Ready);
+        assert!(kev::scores("a pear", ["Is it a fruit?"].into_iter()).unwrap()[0] > 0.5);
+        run(&mut host, Manage::Remove);
+        assert_eq!(storage::inspect(&root), (Installation::Missing, None));
+        assert!(
+            fs::read_dir(&root)
+                .unwrap()
+                .all(|e| e.unwrap().file_name() == "setup.lock")
+        );
+        let prefs: Preferences = store.load("suggestions.json");
+        assert!(!prefs.kev && !prefs.server && !worker::installed());
+        assert_eq!(kev::status(), kev::Status::Idle);
+    }
 }

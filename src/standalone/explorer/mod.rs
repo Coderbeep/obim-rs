@@ -27,6 +27,8 @@ mod state;
 mod tasks;
 #[cfg(all(test, feature = "markdown-check"))]
 mod tests;
+#[cfg(all(test, feature = "markdown-check"))]
+pub(super) use tests::Host;
 mod tree;
 mod watch;
 mod workspaces;
