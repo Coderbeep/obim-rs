@@ -2,13 +2,23 @@
 
 The [Suggestions settings](../editor.md#selection-actions-and-suggested-tags) work without a model. Turn on Kev for help recognizing indirect commitments and finding tags whose names do not appear in the note.
 
-## Setup on an Apple Silicon Mac
+## Install and manage Kev
 
-Install [uv](https://docs.astral.sh/uv/) and run `scripts/setup-kev.sh` from the repository. The script checks out [Kev 1.0](https://github.com/jaredpalmer/kev/tree/6b719c3c3f367295f6ef336f4f751cf5ff970abc), installs its locked serving dependencies, downloads the 0.8B adapter and its base model and runs an offline probe on MLX. Reopen Obim after setup. Enable **Settings → Suggestions → Use local Kev**. The status shows when the model is ready and the time of its latest request.
+On Apple silicon with macOS 14 or later, open **Settings → Suggestions** and choose **Download and enable**. Allow 2–3 GB of downloads and 6 GB of free disk space. Obim handles the Python runtime, MLX libraries and model files. You can keep editing and reopen Settings to see progress. Cancel stops the transfer and discards incomplete files. Closing the Settings panel leaves the download running.
 
-The editor launches a private subprocess with a local socket pair. The Python bridge reads one request at a time, calls Kev’s System One server implementation and returns its scores. It has no listening port. Runtime downloads, model telemetry and Kev’s prefix cache are disabled. The editor keeps the worker warm until local assistance is disabled or Obim quits. You can remove the managed installation by quitting Obim and removing `~/Library/Application Support/Obim/Kev`. The shared Hugging Face model cache is separate. Turn off **Use local Kev** first if you don’t intend to use an external server.
+The first startup includes a test decision using a fixed example. When setup succeeds, Obim enables Kev and displays its status. If both selection actions and tag suggestions are off, turn on the one you want. The worker starts with Obim while enabled and a suggestion type is active. Switching off **Use local Kev** stops it and preserves the installation.
 
-Without the managed installation, Obim can use the [local HTTP server](https://github.com/jaredpalmer/kev#run-it-locally) on port 8009. Obim’s client uses only the loopback address and ignores proxies and redirects. A missing or failed managed worker never redirects your note to a server on that port.
+- **Update** installs the compatible version specified by this release of Obim. It also migrates installations made by the older setup script. Obim can reuse existing model files after checking their hashes. A cancelled or failed update keeps the prior installation. Updating preserves the on/off preference.
+- **Retry** restarts a worker that failed to start. **Repair** replaces an incomplete installation. **Reinstall** refreshes a current installation. If a download fails, check your connection and free space, then retry it.
+- **Remove** turns off Kev and deletes Obim’s private model and runtime files after confirmation. It leaves notes, tags, shared Hugging Face caches and any old source checkout alone. For an older installation, Obim removes the generated virtual environment.
+
+### Files and connections
+
+The app carries the installer, release metadata and inference bridge. It downloads [uv](https://github.com/astral-sh/uv/releases/tag/0.12.5) and [Kev 1.0](https://github.com/jaredpalmer/kev/tree/6b719c3c3f367295f6ef336f4f751cf5ff970abc) over HTTPS, checks both archives, then uses a private Python and the frozen wheel dependencies. It verifies the [Kev adapter](https://huggingface.co/jaredpalmer/kev-0.8b) and [base model](https://huggingface.co/Qwen/Qwen3.5-0.8B-Base) against [pinned checksums](../../src/standalone/decisions/weights.txt). Installation runs in a separate directory under `~/Library/Application Support/Obim/Kev`. The active version changes only after a successful offline probe. Setup uses no note content.
+
+The editor launches a private subprocess and exchanges questions through a local socket pair. The worker opens no listening port. Runtime downloads, model telemetry and Kev’s prefix cache are disabled. The model stays warm until disabled or Obim quits.
+
+If Kev is absent, advanced users can explicitly connect to a [separately started local server](https://github.com/jaredpalmer/kev#run-it-locally) on `127.0.0.1:8009`. Only enable this option for a server you trust. A failed, missing or removed private runtime never grants that permission.
 
 ## How a suggestion is chosen
 
@@ -16,6 +26,10 @@ Without the managed installation, Obim can use the [local HTTP server](https://g
 - Clear signals such as a formula, an attributed quotation, or a checklist take the fast path. For an ambiguous short selection, both of Kev’s task questions must agree before it can become a task suggestion. The first asks about future action, the other about a to-do or reminder. Neither can create a task.
 - The tag picker takes its vocabulary from indexed workspace values. It excludes tags already present, matches words and phrases in the saved title and body, then lets Kev add at most one related topic. Only the filename stem can contribute a title. Empty bodies stay quiet. Model replies map to candidate indices. No generated name can enter the picker. A late answer can add a badge without displacing a row you are using.
 - Warming up, overlapping requests and unavailable inference leave the normal controls usable. The worker has a 900 ms response timeout. A broken connection is discarded before another request can use it. Changing a selection or switching documents discards obsolete results.
+
+## Verify installation
+
+Run `scripts/iterate.sh --coordinator kev-install-check` on a supported Mac with internet access to perform a real download, offline restart, selection and tag inference, update and removal. The check uses a temporary application directory and synthetic notes. It simulates an older release receipt before installing the current version again. The standard test suite skips this download.
 
 ## Reproduce the comparison
 
