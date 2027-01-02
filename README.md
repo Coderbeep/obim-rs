@@ -34,11 +34,13 @@ Build Obim from source on an **Apple Silicon Mac** with Git, a recent stable Rus
 ```sh
 git clone https://github.com/Coderbeep/obim-rs.git
 cd obim-rs
-scripts/iterate.sh package --final
+make build
 open "dist/Obim Editor.app"
 ```
 
 The first build downloads the dependencies pinned in `Cargo.lock`, bundles the Apple Calendar and Reminders helpers, and signs the app locally with an ad hoc signature. You can move **Obim Editor.app** from `dist` to Applications.
+
+Run `make` to list shortcuts or `make run` to build and open the app. Quit Obim before running `make uninstall`. It moves recognized copies of **Obim Editor.app** and the older **Obim Native.app** launcher in `/Applications` and `~/Applications` to Trash. `make clean` moves only the app in `dist` to Trash. Both keep your notes, settings and Cargo cache.
 
 On first launch, try the welcome note or press <kbd>⇧⌘O</kbd> to open a folder. Use <kbd>⌘P</kbd> to find a file, <kbd>⇧⌘P</kbd> to search commands and <kbd>⌘/</kbd> to see shortcuts. [Autosave](docs/editor.md#autosave) is on by default for existing editable files in your workspace.
 

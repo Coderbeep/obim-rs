@@ -9,6 +9,8 @@ trap 'exit 130' INT
 trap 'exit 143' TERM HUP
 mkdir -p "$root/bin" "$root/editor/scripts" "$root/editor/.cargo"
 cp scripts/*.sh "$root/editor/scripts/"
+cp Makefile "$root/editor/"
+cp packaging/Info.plist "$root/Obim.plist"
 cp .cargo/config.toml "$root/editor/.cargo/"
 cd "$root/editor"
 mkdir src packaging licenses
@@ -56,6 +58,8 @@ cat > "$root/bin/probe" <<'STUB'
 set -eu
 printf '%s %s\n' "${0##*/}" "$*" >> "$TMPDIR/probes"
 case "${0##*/}" in
+    plutil) if [ "$1" = -extract ]; then exec /usr/bin/plutil "$@"; fi ;;
+    trash) test "$1" = -v; test "$#" = 2; printf '%s\n' "$2" >> "$TMPDIR/trashed" ;;
     xcode-select) echo /default ;;
     rustc) [ "$1" = --probe ] || echo 'fake rustc' ;;
     xcrun)
@@ -86,7 +90,7 @@ case "${0##*/}" in
 esac
 STUB
 chmod +x "$root/bin/cargo" "$root/bin/probe"
-for tool in plutil codesign xcode-select xcrun rustc mv; do
+for tool in plutil codesign xcode-select xcrun rustc mv trash open; do
     ln -s probe "$root/bin/$tool"
 done
 
@@ -215,7 +219,8 @@ iteration() {
 
 final() {
     : > "$root/cargo.log"
-    "$driver" --coordinator package --final > "$root/package.log"
+    (unset CODEX_THREAD_ID CODEX_SESSION_ID; make run) > "$root/package.log"
+    grep -Fxq "open $app" "$root/probes"
     cp "$app/Contents/Resources/ObimBuildInputs.sha256" "$root/original"
     grep -Fxq '1|1|1|UNSET|build --jobs 1 --locked --release --features markdown-editor --bin obim-editor' "$root/cargo.log"
     grep -Fxq 'apple-calendar --self-test' "$root/probes"
@@ -273,9 +278,29 @@ final() {
     test "$(ls -A dist)" = 'Obim Editor.app'
 }
 
+shortcuts() {
+    unset DEVELOPER_DIR
+    export HOME="$root/user"
+    system="$root/Applications"
+    installed="$system/Obim Editor.app"
+    launcher="$HOME/Applications/Obim Native.app"
+    other="$HOME/Applications/Obim Editor.app"
+    mkdir -p "$installed/Contents" "$launcher/Contents" "$other/Contents" "$app"
+    cp "$root/Obim.plist" "$installed/Contents/Info.plist"
+    sed 's/com.coderbeep.obim.native-editor/local.coderbeep.obim-native.launcher/' "$root/Obim.plist" > "$launcher/Contents/Info.plist"
+    sed 's/com.coderbeep.obim.native-editor/example.other/' "$root/Obim.plist" > "$other/Contents/Info.plist"
+    make uninstall SYSTEM_APPS="$system" 2> "$root/uninstall.log"
+    grep -Fq "Skipping unrecognized app: $other" "$root/uninstall.log"
+    printf '%s\n' "$installed" "$launcher" > "$root/expected"
+    cmp "$root/expected" "$root/trashed"
+    make clean
+    echo "$app" >> "$root/expected"
+    cmp "$root/expected" "$root/trashed"
+}
+
 case "${1:-all}" in
-    roles|lock|iteration|final) "$1" ;;
-    all) roles; lock; iteration; final ;;
+    roles|lock|iteration|final|shortcuts) "$1" ;;
+    all) roles; lock; iteration; final; shortcuts ;;
     *) exit 2 ;;
 esac
 echo "Passed iteration checks (${1:-all})"
